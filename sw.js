@@ -1,8 +1,8 @@
 // Offline cache. Bump VERSION when you change any file so phones pick up the update.
-const VERSION = 'cycle-v1';
+const VERSION = 'cycle-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/app.js', 'js/store.js', 'js/cycle.js', 'js/health.js', 'js/content.js',
+  'js/app.js', 'js/store.js', 'js/cycle.js', 'js/health.js', 'js/content.js', 'js/coach.js',
   'fonts/fraunces-latin-wght-normal.woff2', 'fonts/fraunces-latin-wght-italic.woff2', 'fonts/plus-jakarta-sans-latin-wght-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];

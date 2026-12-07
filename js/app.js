@@ -1,10 +1,11 @@
 import { D, S, load, save, day, setDay, hasLog, uid, exportJSON, importJSON, wipe, persist, onChange } from './store.js';
 import { analyze, estimatedDays, fertileDays, periodsPerYear, patternNotes, REF } from './cycle.js';
 import { parseHealth, applyHealth, shortcutURL, SHORTCUT_NAME, minutesBetween, hm } from './health.js';
-import { OPTS, label, PHASES, MOVE, NOURISH, RITUALS, LEARN, ENERGY_SCORE, MOOD_DELTA } from './content.js';
+import { OPTS, label, PHASES, PHASE_ORDER, BLEED_INFO, ENERGY_SCORE, MOOD_DELTA } from './content.js';
+import { context, movement, food, routines, explain, LEVEL_NAME } from './coach.js';
 
 load();
-const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'sleep', showRange: false, sheet: null };
+const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'phase', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const A = () => analyze(S());
@@ -144,15 +145,42 @@ function healthCard(t) {
 }
 
 function planItems(a) {
-  const t = a.today, phase = a.phase || 'unknown', sl = S().sleep[t];
-  const low = sl && sl.asleepMin < 360;
-  const rit = RITUALS.find(r => r.when.includes(low ? 'lowsleep' : phase)) || RITUALS[0];
-  const mv = low ? ['Gentle walk', 'Short on sleep — keep it easy', 20] : MOVE[phase][0];
+  const c = context(S(), a), t = a.today, r = routines(c)[0], mv = movement(c).items[0];
   return [
-    { id: 'r:' + rit.id, text: rit.name, min: rit.min, a: 'ritual', d: rit.id },
+    { id: 'r:' + r.id, text: r.name, min: r.min || 5, a: 'well', d: 'routines' },
     { id: 'log', text: "Log today's mood and symptoms", min: 2, a: 'log', d: t, auto: hasLog(t) },
-    { id: 'm:' + mv[0], text: `${mv[0]}`, min: mv[2], a: 'well', d: 'move' },
+    { id: 'm:' + mv[0], text: mv[0], min: mv[2] || 15, a: 'well', d: 'move' },
   ];
+}
+
+const CONF = { estimated: 'estimated from your cycles', likely: 'likely, from days since your period', bleeding: 'you\'re bleeding' };
+function phaseCard(a, c, full) {
+  const ph = PHASES[c.phase], ex = explain(c);
+  const feel = full ? ph.feel : ph.feel.slice(0, 3);
+  return `<section class="card phase-card ph-${c.phase}">
+    <div class="pc-h"><span class="phase-pill">${ph.name}${c.phase === 'luteal' && c.sub === 'late' ? ' · late' : ''}</span>${c.conf ? `<small>${CONF[c.conf]}</small>` : ''}</div>
+    <p class="pc-what">${ph.what}</p>
+    ${ex.length ? `<div class="pc-you">${ex.map(l => `<p>✦ ${esc(l)}</p>`).join('')}</div>` : ''}
+    <h4 class="pc-sub">If you're feeling…</h4>
+    <ul class="feel">${feel.map(([f, why]) => `<li><b>${f}</b> — it might be because ${why}</li>`).join('')}</ul>
+    ${full ? '' : `<button class="link" data-a="well" data-d="phase">More about your phase ${ic('right')}</button>`}
+  </section>`;
+}
+const LVL_IC = { rest: '🛋️', easy: '🌿', moderate: '⚖️', hard: '🔥' };
+function basedOn(c) {
+  const ph = PHASES[c.phase];
+  return `<div class="based"><span class="ph-${c.phase}">${ph.name}</span><span class="sl-${c.sl.level ? c.sl.level.replace(' ', '') : 'none'}">${ic('moon')} ${c.sl.has ? hm(c.sl.min) : 'no sleep data'}</span>${c.energy ? `<span>Energy: ${label('energy', c.energy).toLowerCase()}</span>` : ''}</div>`;
+}
+function todayFor(a, c) {
+  const mv = movement(c), fd = food(c), rt = routines(c);
+  return `<section class="card for-today">
+    <div class="ft-h"><span class="lvl lvl-${c.level}">${LVL_IC[c.level]} ${LEVEL_NAME[c.level]}</span></div>
+    ${basedOn(c)}
+    <ul class="why">${c.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    <button class="ft-row" data-a="well" data-d="move"><span class="ft-ic mv">🏃‍♀️</span><div class="grow"><small>Move</small><b>${mv.items[0][0]}${mv.items[0][2] ? ` · ${mv.items[0][2]} min` : ''}</b></div>${ic('right')}</button>
+    <button class="ft-row" data-a="well" data-d="food"><span class="ft-ic nr">${fd[0][2]}</span><div class="grow"><small>Eat</small><b>${fd[0][0]}</b></div>${ic('right')}</button>
+    <button class="ft-row" data-a="well" data-d="routines"><span class="ft-ic rt">🌙</span><div class="grow"><small>Routine</small><b>${rt[0].name}</b></div>${ic('right')}</button>
+  </section>`;
 }
 
 function medsToday(t) {
@@ -171,7 +199,7 @@ function viewToday() {
   const a = A(), t = a.today, s = S();
   const pk = a.phase || 'unknown', ph = PHASES[pk];
   const notes = patternNotes(s, a);
-  const plan = planItems(a), done = day(t).plan || [];
+  const plan = planItems(a), done = day(t).plan || [], ctx = context(s, a);
   const since = a.last ? (a.last.kind === 'withdrawal' ? 'withdrawal bleed' : 'last period') : '';
   return `
   <header class="top greet"><div><p class="sub">${D.long(t)}</p><h1>${greeting()}${s.profile.name ? `,<br><em>${esc(s.profile.name)}</em>` : ''}</h1></div>
@@ -194,12 +222,10 @@ function viewToday() {
   ${weekStrip(a, t)}
   ${healthCard(t)}
   ${notes.length ? `<button class="card notice" data-a="goInsights">${ic('steth')}<div class="grow"><small>Worth mentioning to a clinician</small><b>${esc(notes[0].title)}${notes.length > 1 ? ` + ${notes.length - 1} more` : ''}</b></div>${ic('right')}</button>` : ''}
-  <h2 class="sec">Today's outlook</h2>
-  <div class="outlook">
-    <div class="ol c1"><span>🍓</span><b>Cravings</b><p>${ph.cravings}</p></div>
-    <div class="ol c2"><span>🏃‍♀️</span><b>Movement</b><p>${ph.move}</p></div>
-    <div class="ol c3"><span>🌙</span><b>Sleep</b><p>${ph.sleep}</p></div>
-  </div>
+  <h2 class="sec">Your phase today</h2>
+  ${phaseCard(a, ctx)}
+  <h2 class="sec">For today</h2>
+  ${todayFor(a, ctx)}
   <h2 class="sec">Your gentle plan for today</h2>
   <section class="card list plan">${plan.map((p, i) => {
     const on = p.auto || done.includes(p.id);
@@ -395,11 +421,29 @@ function viewDoctor() {
 }
 
 function viewWellness() {
-  const tabs = [['sleep', 'Sleep & steps'], ['meds', 'Medications'], ['move', 'Move'], ['nourish', 'Nourish'], ['rituals', 'Rituals']];
-  const a = A(), pk = a.phase || 'unknown';
+  const tabs = [['phase', 'Your phase'], ['move', 'Move'], ['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep & steps'], ['meds', 'Medications']];
+  const a = A(), c = context(S(), a), pk = c.phase;
   const seg = `<div class="seg scroll">${tabs.map(([v, l]) => `<button class="${ui.well === v ? 'on' : ''}" data-a="well" data-d="${v}">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (ui.well === 'sleep') {
+  if (ui.well === 'phase') {
+    body = phaseCard(a, c, true) + `<h2 class="sec">The four phases</h2>` + PHASE_ORDER.map(p => {
+      const ph = PHASES[p];
+      return `<details class="card guide-ph ${p === pk ? 'cur' : ''}" ${p === pk ? 'open' : ''}><summary><span class="phase-dot ph-${p}"></span><div class="grow"><b>${ph.name} · ${ph.short}</b><small>${ph.days}</small></div>${p === pk ? '<em class="badge">now</em>' : ''}</summary>
+        <p>${ph.what}</p><ul class="feel">${ph.feel.map(([f, why]) => `<li><b>${f}</b> — ${why}</li>`).join('')}</ul></details>`;
+    }).join('') + `<p class="tiny muted pad">${ic('info')} Phases are estimates. When your cycles vary, Cycle only names a phase it can reasonably tell, and leans on your sleep and symptoms instead.</p>`;
+  } else if (ui.well === 'move') {
+    const mv = movement(c);
+    body = `<section class="card for-today"><div class="ft-h"><span class="lvl lvl-${c.level}">${LVL_IC[c.level]} ${mv.title}</span></div>${basedOn(c)}<ul class="why">${c.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>
+      <h2 class="sec">Workouts for today</h2><section class="card list">${mv.items.map(w => `<div class="row"><span class="row-ic mv">${ic('chart')}</span><div class="grow"><b>${w[0]}</b><small>${w[1]}</small>${w[2] ? `<span class="tags"><em>${w[2]} min</em></span>` : ''}</div></div>`).join('')}</section>
+      <section class="card soft-note"><p>${mv.note}</p></section>
+      <p class="tiny muted pad">If you feel better than this once you start, it's fine to do more — and fine to stop early if you feel worse.</p>`;
+  } else if (ui.well === 'food') {
+    const TAG = { sleep: ['After short sleep', 'sky'], you: ['For what you logged', 'coral'], phase: [`${PHASES[pk].name} phase`, 'ph'] };
+    body = `${basedOn(c)}<section class="card list">${food(c).map(f => `<div class="row"><span class="row-ic nr">${f[2]}</span><div class="grow"><b>${f[0]}</b><small>${f[1]}</small><span class="tags"><em class="t-${TAG[f[3]][1]}">${TAG[f[3]][0]}</em></span></div></div>`).join('')}</section>
+      <p class="tiny muted pad">Ideas, not rules — eat in a way that feels good.</p>`;
+  } else if (ui.well === 'routines') {
+    body = basedOn(c) + routines(c).map(r => `<section class="card ritual"><div class="rt-h"><b class="serif">${r.name}</b>${r.min ? `<span class="mins">${r.min} min</span>` : ''}</div><p class="muted rt-why">${r.why}</p><ol>${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>${r.min ? `<button class="btn small soft" data-a="timer" data-min="${r.min}" data-name="${esc(r.name)}">▶ Start ${r.min}-min timer</button>` : ''}</section>`).join('');
+  } else if (ui.well === 'sleep') {
     const s = S(), keys = seriesFor(14).reverse();
     body = `<section class="card hs-sync"><div class="grow"><b>Apple Health</b><small>${s.lastSync ? 'Synced ' + ago(s.lastSync) : 'Not connected yet'} · your edits are never overwritten</small></div>
       ${s.lastSync ? `<button class="btn small primary" data-a="sync">${ic('sync')} Sync</button>` : ''}<button class="btn small soft" data-a="guide">${s.lastSync ? 'Setup' : 'Connect'}</button></section>
@@ -410,7 +454,7 @@ function viewWellness() {
           ${n ? `<em class="badge ${n.edited ? '' : n.source === 'health' ? 'hb' : 'mb'}">${n.edited ? 'edited' : n.source === 'health' ? 'Health' : 'manual'}</em>` : ''}
           <span class="stp">${st != null ? ic('feet') + nf(st) : ''}</span></button>`;
       }).join('')}</section>`;
-  } else if (ui.well === 'meds') {
+  } else {
     const s = S(), meds = s.meds;
     let sched = 0, taken = 0;
     for (const m of meds.filter(m => m.active !== false)) for (let i = 0; i < 30; i++) {
@@ -421,34 +465,8 @@ function viewWellness() {
       ${medsToday(D.today()) || ''}
       <h2 class="sec">Your list</h2><section class="card list">${meds.length ? meds.map(m => `<button class="row" data-a="medEdit" data-id="${m.id}"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b><small>${esc(m.dose || '')} ${m.times.join(' · ')}${m.active === false ? ' · paused' : ''}</small></div>${ic('right')}</button>`).join('') : '<p class="muted pad">Nothing added yet.</p>'}</section>
       <button class="btn soft wide" data-a="medEdit">${ic('plus')} Add medication or supplement</button>`;
-  } else if (ui.well === 'move') {
-    body = `<section class="card phase-head ph-${pk}"><b class="serif">${PHASES[pk].name} · ${PHASES[pk].short}</b><p>${PHASES[pk].move}</p></section>
-      <h2 class="sec">Workouts for you</h2><section class="card list">${MOVE[pk].map(w => `<div class="row"><span class="row-ic mv">${ic('chart')}</span><div class="grow"><b>${w[0]}</b><small>${w[1]}</small><span class="tags"><em>${w[2]} min</em><em>${w[3]}</em></span></div></div>`).join('')}</section>
-      <h2 class="sec">Exercise by phase</h2><section class="card list">${['menstrual', 'follicular', 'ovulatory', 'luteal'].map(p => `<div class="row"><span class="phase-dot ph-${p}"></span><div class="grow"><b>${PHASES[p].name} · ${PHASES[p].short}</b><small>${MOVE[p].map(w => w[0]).join(', ')}</small></div></div>`).join('')}</section>
-      <button class="card journal" data-a="article" data-id="syncing">${ic('book')}<div class="grow"><b>Does cycle-syncing work?</b><small>What the evidence actually says</small></div>${ic('right')}</button>`;
-  } else if (ui.well === 'nourish') {
-    body = `<section class="card phase-head ph-${pk}"><b class="serif">${PHASES[pk].name}</b><p>${PHASES[pk].cravings}</p></section>
-      <section class="card list">${NOURISH[pk].map(t => `<div class="row"><span class="row-ic nr">🥗</span><div class="grow"><b>${t}</b></div></div>`).join('')}</section>
-      <button class="card journal" data-a="article" data-id="supps">${ic('book')}<div class="grow"><b>Supplements people with PMOS ask about</b><small>Evidence, no doses</small></div>${ic('right')}</button>`;
-  } else {
-    body = RITUALS.map(r => `<section class="card ritual"><div class="rt-h"><b class="serif">${r.name}</b><span class="mins">${r.min} min</span></div><ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol><button class="btn small soft" data-a="timer" data-min="${r.min}" data-name="${esc(r.name)}">▶ Start ${r.min}-min timer</button></section>`).join('');
   }
   return `${header('Wellness', `${PHASES[pk].name} · ${PHASES[pk].short}`)}${seg}${body}<div class="spacer"></div>`;
-}
-
-function viewLearn() {
-  const a = A();
-  const forYou = a.mode === 'postpill' ? ['pill', 'predict'] : a.mode === 'irregular' ? ['predict', 'pmos'] : ['normal', 'sleep'];
-  const feat = LEARN[0];
-  return `${header('Learn', 'Short, sourced reads')}
-  <button class="searchbar" data-a="search">${ic('search')} Search the library and your log</button>
-  <h2 class="sec">Featured</h2>
-  <button class="card feature" data-a="article" data-id="${feat.id}"><div class="feat-art"><span>✿</span></div><div class="pad"><b class="serif">${feat.title}</b><p>${feat.body[0].slice(0, 130)}…</p><small>${feat.mins} min read</small></div></button>
-  <h2 class="sec">For you</h2>
-  ${forYou.map(id => { const l = LEARN.find(x => x.id === id); return `<button class="card journal" data-a="article" data-id="${l.id}"><span class="row-ic lb">${ic('book')}</span><div class="grow"><b>${l.title}</b><small>${l.tag} · ${l.mins} min</small></div>${ic('right')}</button>`; }).join('')}
-  <h2 class="sec">All reads</h2>
-  <section class="card list">${LEARN.map(l => `<button class="row" data-a="article" data-id="${l.id}"><div class="grow"><b>${l.title}</b><small>${l.tag} · ${l.mins} min</small></div>${ic('right')}</button>`).join('')}</section>
-  <div class="spacer"></div>`;
 }
 
 // ---------- sheets ----------
@@ -479,7 +497,7 @@ function logSheet(k) {
     <div class="sh-nav"><button class="icon-btn sm" data-a="logNav" data-d="${D.add(k, -1)}">${ic('left')}</button><div><b>${k === D.today() ? 'Today' : D.fmt(k, { weekday: 'short', day: 'numeric', month: 'short' })}</b><small>${cday ? 'Cycle day ' + cday : ''}</small></div>
     <button class="icon-btn sm" data-a="logNav" data-d="${D.add(k, 1)}" ${k >= D.today() ? 'disabled' : ''}>${ic('right')}</button></div>
     <button class="icon-btn done" data-a="close">${ic('check')}</button></div>
-  <h3 class="sh-h">Bleeding <button class="icon-btn sm" data-a="article" data-id="bleeds">${ic('info')}</button></h3>${chipRow('bleed', k)}
+  <h3 class="sh-h">Bleeding <button class="icon-btn sm" data-a="bleedInfo">${ic('info')}</button></h3>${chipRow('bleed', k)}
   ${d.bleed ? `<h4 class="sh-sub">Flow</h4>${chipRow('flow', k)}` : ''}
   <h3 class="sh-h">Pain</h3>${chipRow('pain', k, true)}
   <h3 class="sh-h">Mood</h3>${chipRow('mood', k, true)}
@@ -522,10 +540,9 @@ function medSheet(id) {
   </form>`;
 }
 
-function articleSheet(id) {
-  const l = LEARN.find(x => x.id === id);
+function bleedSheet() {
   return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><span></span><span></span></div>
-  <article class="article"><small class="eyebrow">${l.tag} · ${l.mins} min read</small><h2 class="serif">${l.title}</h2>${l.body.map(p => `<p>${esc(p)}</p>`).join('')}${l.source ? `<p class="tiny muted">Sources: ${esc(l.source)}</p>` : ''}</article>`;
+  <article class="article"><h2 class="serif">Types of bleeding</h2>${BLEED_INFO.map(([t, d]) => `<p><b>${t}.</b> ${d}</p>`).join('')}</article>`;
 }
 
 function guideSheet() {
@@ -587,18 +604,16 @@ function searchSheet(q = '') {
   q = q.trim().toLowerCase();
   let res = '';
   if (q.length >= 2) {
-    const arts = LEARN.filter(l => (l.title + ' ' + l.body.join(' ')).toLowerCase().includes(q));
     const days = Object.entries(S().days).filter(([k, d]) => {
       const txt = [d.note, d.bleed && label('bleed', d.bleed), ...(d.pain || []).map(v => label('pain', v)), ...(d.mood || []).map(v => label('mood', v)), ...(d.body || []).map(v => label('body', v)), d.energy && 'energy ' + d.energy].join(' ').toLowerCase();
       return txt.includes(q);
     }).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 30);
-    res = `${arts.length ? `<h4 class="sh-sub">Learn</h4>${arts.map(l => `<button class="row" data-a="article" data-id="${l.id}"><div class="grow"><b>${l.title}</b></div>${ic('right')}</button>`).join('')}` : ''}
-      ${days.length ? `<h4 class="sh-sub">Your log · ${days.length} day${days.length > 1 ? 's' : ''}</h4>${days.map(([k, d]) => `<button class="row" data-a="log" data-d="${k}"><div class="grow"><b>${D.long(k)}</b><small>${esc((d.note || '').slice(0, 90))}</small></div>${ic('right')}</button>`).join('')}` : ''}
-      ${!arts.length && !days.length ? '<p class="muted pad">Nothing found.</p>' : ''}`;
+    res = `${days.length ? `<h4 class="sh-sub">Your log · ${days.length} day${days.length > 1 ? 's' : ''}</h4>${days.map(([k, d]) => `<button class="row" data-a="log" data-d="${k}"><div class="grow"><b>${D.long(k)}</b><small>${esc((d.note || '').slice(0, 90))}</small></div>${ic('right')}</button>`).join('')}` : ''}
+      ${!days.length ? '<p class="muted pad">Nothing found.</p>' : ''}`;
   }
   return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><span></span><span></span></div>
-  <input id="searchIn" class="search-in" placeholder="Search symptoms, notes, articles…" value="${esc(q)}" autocomplete="off"/>
-  <div class="list">${res || '<p class="muted pad">Try "headache", "bloating", "pill" or a word from your journal.</p>'}</div>`;
+  <input id="searchIn" class="search-in" placeholder="Search symptoms and notes…" value="${esc(q)}" autocomplete="off"/>
+  <div class="list">${res || '<p class="muted pad">Try "headache", "bloating" or a word from your journal.</p>'}</div>`;
 }
 
 let timerInt;
@@ -667,7 +682,6 @@ const actions = {
   },
   toggleRange: () => { ui.showRange = !ui.showRange; renderView(); },
   plan: d => { const t = D.today(), cur = new Set(day(t).plan || []); cur.has(d.id) ? cur.delete(d.id) : cur.add(d.id); setDay(t, { plan: [...cur] }); },
-  ritual: d => { ui.well = 'rituals'; go('wellness'); },
   well: d => { ui.well = d.d; if (ui.view !== 'wellness') go('wellness'); else renderView(); },
   med: d => { const t = D.today(); const log = S().medLog[t] = S().medLog[t] || {}; log[d.k] = log[d.k] === d.v ? undefined : d.v; if (!log[d.k]) delete log[d.k]; save(); },
   medEdit: d => openSheet(() => medSheet(d.id), { tall: true }),
@@ -701,7 +715,7 @@ const actions = {
     const text = lines.join('\n');
     try { if (navigator.share) await navigator.share({ title: 'Cycle summary', text }); else { await navigator.clipboard.writeText(text); toast('Summary copied'); } } catch {}
   },
-  article: d => openSheet(() => articleSheet(d.id), { tall: true }),
+  bleedInfo: () => openSheet(bleedSheet),
   timer: d => openSheet(timerSheet(+d.min, d.name)),
   sync: () => { sessionStorage.setItem('pendingSync', Date.now()); location.href = shortcutURL(); setTimeout(showBanner, 1500); },
   importClip: importClipboard,
@@ -769,7 +783,7 @@ document.addEventListener('submit', e => {
 
 // ---------- render ----------
 function renderView(scrollTop) {
-  const v = { today: viewToday, calendar: viewCalendar, insights: viewInsights, wellness: viewWellness, learn: viewLearn }[ui.view];
+  const v = { today: viewToday, calendar: viewCalendar, insights: viewInsights, wellness: viewWellness }[ui.view];
   const y = window.scrollY;
   $('#view').innerHTML = v();
   window.scrollTo(0, scrollTop ? 0 : y);
@@ -777,7 +791,7 @@ function renderView(scrollTop) {
   const a = A(); document.documentElement.dataset.phase = a.phase || 'unknown';
 }
 function shell() {
-  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['insights', 'chart', 'Insights'], ['wellness', 'leaf', 'Wellness'], ['learn', 'book', 'Learn']];
+  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['insights', 'chart', 'Insights'], ['wellness', 'leaf', 'Wellness']];
   document.body.innerHTML = `<main id="view"></main>
   <nav class="tabbar">${tabs.map(([v, i, l]) => `<button data-a="tab" data-v="${v}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
   <div id="sheet"></div>`;

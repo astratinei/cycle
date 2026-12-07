@@ -81,16 +81,18 @@ export function analyze(state, today = D.today()) {
     fertile = { ovu, from: D.add(ovu, -5), to: D.add(ovu, 1) };
   }
 
-  let phase = null;
-  if (inPeriod) phase = 'menstrual';
+  // phase: 'estimated' from a regular pattern, 'likely' from simple day counting, null when we can't tell
+  let phase = null, phaseSub = null, phaseConf = null;
+  if (inPeriod) { phase = 'menstrual'; phaseConf = 'bleeding'; phaseSub = cycleDay <= 2 ? 'early' : 'late'; }
   else if (mode === 'regular' && prediction) {
     const ovu = D.add(prediction.next, -14);
+    phaseConf = 'estimated';
     if (today < D.add(ovu, -5)) phase = 'follicular';
     else if (today <= D.add(ovu, 1)) phase = 'ovulatory';
-    else phase = 'luteal';
-  }
+    else { phase = 'luteal'; phaseSub = D.diff(today, prediction.from) <= 5 ? 'late' : 'early'; }
+  } else if (last && cycleDay <= 10) { phase = 'follicular'; phaseConf = 'likely'; }
 
-  return { groups, cycles, natural, recent, stats, periodLen, last, cycleDay, inPeriod, mode, prediction, range, fertile, phase, today };
+  return { groups, cycles, natural, recent, stats, periodLen, last, cycleDay, inPeriod, mode, prediction, range, fertile, phase, phaseSub, phaseConf, today };
 }
 
 // Which future days to draw as "estimated period"
@@ -144,7 +146,7 @@ export function patternNotes(state, a) {
     if (longs) notes.push({
       id: 'long', title: 'Longer cycles',
       body: `${longs} of your last ${stats.n} cycles ${longs === 1 ? 'was' : 'were'} longer than ${REF.max} days (longest ${stats.max} days).`,
-      why: `A typical adult cycle is ${REF.min}–${REF.max} days (FIGO 2018). Longer cycles often mean ovulation is happening late or not every cycle — common with PMOS (formerly PCOS), thyroid changes, stress, weight change or after stopping the pill.`,
+      why: `A typical adult cycle is ${REF.min}–${REF.max} days (FIGO 2018). Longer cycles often mean ovulation is happening late or not every cycle — this can come from hormonal conditions, thyroid changes, stress, weight change or stopping the pill.`,
       q: `Several of my cycles are longer than ${REF.max} days (up to ${stats.max}). What could be behind this?`,
     });
     if (shorts) notes.push({

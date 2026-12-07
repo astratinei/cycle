@@ -13,15 +13,16 @@ No account and no server. Your data stays on the phone.
 > Use the Home Screen app every time, not the Safari tab. They keep separate data.
 
 ## What it does
-- **Today:** cycle ring, phase, next-period estimate with a confidence range, week strip, last night's sleep, today's steps, today's outlook, a gentle daily plan, medication reminders and a journal.
+- **Today:** cycle ring, phase, next-period estimate with a confidence range, week strip, last night's sleep, today's steps, your phase explained, suggestions for today, a gentle daily plan, medication reminders and a journal.
 - **Honest predictions:** a date appears only when your recent cycles vary by 7 days or less. Otherwise Cycle counts days since your last period and can show your shortest-to-longest range. Fertile-window estimates are hidden by default when cycles vary.
 - **Logging:** period, spotting, withdrawal and breakthrough bleeds, flow, pain, mood, energy, body symptoms, intercourse and notes.
 - **Calendar:** periods, estimated periods, spotting, logged-symptom dots and a day detail card.
 - **Insights:** median cycle, variation, periods per year, a cycle-length chart against the FIGO 24–38 day range, your most-logged symptoms, and "worth mentioning to a clinician" pattern notes.
 - **Doctor list:** keep questions for appointments and share a summary.
 - **My story:** energy, sleep and steps charts by week, month or 3 months, plus insights that connect them.
-- **Wellness:** sleep & steps history, medications (it never suggests doses), Move, Nourish and Rituals with a timer.
-- **Learn:** short reads, with sources (PMOS, typical cycles, coming off the pill, sleep, movement, supplements).
+- **Your phase:** what your current phase is doing and, if you're feeling a certain way, why that might be your cycle. It links what you logged today to your phase, and says when short sleep is the more likely cause.
+- **For today:** a rest, easy, moderate or go-for-it day, worked out from your phase, last night's sleep, recent sleep debt, and the energy and symptoms you logged. Wellness then gives matching workouts, food ideas (including what helps after a bad night) and routines with a timer.
+- **Wellness:** sleep & steps history and medications (it never suggests doses).
 - **Backup:** export and restore a JSON file from Profile & settings.
 
 ## Apple Health (steps + sleep)
