@@ -511,7 +511,10 @@ function logSheet(k) {
 
 function sleepSheet(k) {
   const n = S().sleep[k] || {}, h = n.health;
-  const bed = n.bed || `${D.add(k, -1)}T23:00`, wake = n.wake || `${k}T07:00`;
+  // new nights start from your most recent night's times (or 23:30 → 08:00), so you only nudge them
+  const lastN = Object.keys(S().sleep).filter(x => x < k).sort().map(x => S().sleep[x]).pop();
+  const bt = lastN ? lastN.bed.slice(11, 16) : '23:30', wt = lastN ? lastN.wake.slice(11, 16) : '08:00';
+  const bed = n.bed || `${bt >= '12:00' ? D.add(k, -1) : k}T${bt}`, wake = n.wake || `${k}T${wt}`;
   const asleep = Math.max(0, minutesBetween(bed, wake) - (n.awakeMin || 0));
   return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><div class="sh-nav"><div><b>Sleep</b><small>Night ending ${D.fmt(k, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div><span></span></div>
   ${h ? `<div class="health-said">${ic('moon')}<div><small>Apple Health recorded</small><b>${hm(h.asleepMin)} asleep · ${timeOf(h.bed)} → ${timeOf(h.wake)}</b>${h.napMin ? `<small>plus ${hm(h.napMin)} of naps</small>` : ''}</div></div>` : ''}
