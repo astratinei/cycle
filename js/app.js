@@ -5,10 +5,19 @@ import { OPTS, label, PHASES, PHASE_ORDER, BLEED_INFO, ENERGY_SCORE, MOOD_DELTA 
 import { context, movement, food, routines, explain, LEVEL_NAME } from './coach.js';
 
 load();
+if (!S().profile.medSlots) {
+  for (const m of S().meds) if (m.times.length === 1 && m.times[0] === '08:00' && m.created === '2026-12-07') m.times = ['Morning'];
+  S().profile.medSlots = true; save(true);
+}
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'phase', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const A = () => analyze(S());
+// medication times: named moments of the day (or an exact HH:MM / free text)
+const SLOTS = [['Morning', '08:00', '🌅'], ['With breakfast', '08:30', '🥐'], ['Midday', '12:00', '☀️'], ['With lunch', '13:00', '🥗'], ['Afternoon', '15:30', '🌤️'], ['With dinner', '19:00', '🍽️'], ['Evening', '20:30', '🌆'], ['Bedtime', '22:30', '🌙']];
+const slotHour = t => (SLOTS.find(s => s[0] === t) || [])[1] || (/^\d{2}:\d{2}$/.test(t) ? t : '12:00');
+const slotIcon = t => (SLOTS.find(s => s[0] === t) || [])[2] || '⏰';
+const bySlot = (x, y) => slotHour(x).localeCompare(slotHour(y));
 const nf = n => Number(n).toLocaleString('en-GB');
 
 // ---------- icons ----------
@@ -187,12 +196,14 @@ function medsToday(t) {
   const s = S(), meds = s.meds.filter(m => m.active !== false);
   if (!meds.length) return '';
   const log = s.medLog[t] || {};
-  return `<h2 class="sec">Medications today</h2><section class="card list">${meds.flatMap(m => m.times.map(time => {
+  const groups = {};
+  for (const m of meds) for (const time of m.times) (groups[time] = groups[time] || []).push(m);
+  return `<h2 class="sec">Medications today</h2><section class="card list meds">${Object.keys(groups).sort(bySlot).map(time => `<h4 class="slot-h">${slotIcon(time)} ${esc(time)}</h4>` + groups[time].map(m => {
     const k = `${m.id}@${time}`, v = log[k];
-    return `<div class="row"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b><small>${esc(m.dose || '')}${m.dose ? ' · ' : ''}${time}</small></div>
+    return `<div class="row"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b>${m.dose ? `<small>${esc(m.dose)}</small>` : ''}</div>
       <button class="tag ${v === 'taken' ? 'on' : ''}" data-a="med" data-k="${k}" data-v="taken">${v === 'taken' ? ic('check') + ' Taken' : 'Took it'}</button>
       <button class="tag ghost ${v === 'skipped' ? 'on-skip' : ''}" data-a="med" data-k="${k}" data-v="skipped">Skip</button></div>`;
-  })).join('')}<p class="tiny muted">One missed dose is okay — just take today's when you can.</p></section>`;
+  }).join('')).join('')}<p class="tiny muted">One missed dose is okay — just take today's when you can.</p></section>`;
 }
 
 function viewToday() {
@@ -460,11 +471,11 @@ function viewWellness() {
     let sched = 0, taken = 0;
     for (const m of meds.filter(m => m.active !== false)) for (let i = 0; i < 30; i++) {
       const k = D.add(D.today(), -i); if (m.created && k < m.created) continue;
-      for (const t of m.times) { if (k === D.today() && t > new Date().toTimeString().slice(0, 5)) continue; sched++; if (s.medLog[k]?.[`${m.id}@${t}`] === 'taken') taken++; }
+      for (const t of m.times) { if (k === D.today() && slotHour(t) > new Date().toTimeString().slice(0, 5)) continue; sched++; if (s.medLog[k]?.[`${m.id}@${t}`] === 'taken') taken++; }
     }
     body = `<section class="card soft-note"><p>I track what you already take and remind you kindly — I never suggest medicines or doses. That's your doctor's job, and I stay in my lane.</p>${sched ? `<span class="pillnum big">${Math.round(taken / sched * 100)}%</span><small class="muted"> taken, last 30 days</small>` : ''}</section>
       ${medsToday(D.today()) || ''}
-      <h2 class="sec">Your list</h2><section class="card list">${meds.length ? meds.map(m => `<button class="row" data-a="medEdit" data-id="${m.id}"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b><small>${esc(m.dose || '')} ${m.times.join(' · ')}${m.active === false ? ' · paused' : ''}</small></div>${ic('right')}</button>`).join('') : '<p class="muted pad">Nothing added yet.</p>'}</section>
+      <h2 class="sec">Your list</h2><section class="card list">${meds.length ? meds.map(m => `<button class="row" data-a="medEdit" data-id="${m.id}"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b><small>${m.dose ? esc(m.dose) + ' · ' : ''}${[...m.times].sort(bySlot).map(esc).join(' · ')}${m.active === false ? ' · paused' : ''}</small></div>${ic('right')}</button>`).join('') : '<p class="muted pad">Nothing added yet.</p>'}</section>
       <button class="btn soft wide" data-a="medEdit">${ic('plus')} Add medication or supplement</button>`;
   }
   return `${header('Wellness', `${PHASES[pk].name} · ${PHASES[pk].short}`)}${seg}${body}<div class="spacer"></div>`;
@@ -532,12 +543,15 @@ function sleepSheet(k) {
 }
 
 function medSheet(id) {
-  const m = S().meds.find(x => x.id === id) || { name: '', dose: '', times: ['08:00'], active: true };
+  const m = S().meds.find(x => x.id === id) || { name: '', dose: '', times: ['Morning'], active: true };
+  const custom = m.times.filter(t => !SLOTS.some(s => s[0] === t));
   return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><div class="sh-nav"><div><b>${id ? 'Edit' : 'Add'} medication</b><small>Reminders show on your Today screen</small></div></div><span></span></div>
   <form id="medForm" class="form" data-id="${id || ''}">
     <label>Name<input name="name" value="${esc(m.name)}" required placeholder="e.g. Vitamin D3"/></label>
     <label>Dose (as prescribed)<input name="dose" value="${esc(m.dose)}" placeholder="e.g. 1 tablet"/></label>
-    <label>Times (comma separated, 24h)<input name="times" value="${m.times.join(', ')}" placeholder="08:00, 20:00"/></label>
+    <label>When do you take it?</label>
+    <div class="chips slots">${SLOTS.map(([s, , e]) => `<label class="chip pick"><input type="checkbox" name="slot" value="${s}" ${m.times.includes(s) ? 'checked' : ''}/><span>${e}</span>${s}</label>`).join('')}</div>
+    <label>Something else? (optional)<input name="custom" value="${esc(custom.join(', '))}" placeholder="e.g. after the gym, 14:00"/></label>
     <label class="toggle"><span>Active</span><input type="checkbox" name="active" ${m.active !== false ? 'checked' : ''}/><i></i></label>
     <button class="btn primary wide" type="submit">${ic('check')} Save</button>
     ${id ? `<button class="btn ghost wide" type="button" data-a="medDel" data-id="${id}">Remove</button>` : ''}
@@ -784,8 +798,10 @@ document.addEventListener('submit', e => {
     save(); closeSheet(); toast('Night saved'); return;
   }
   if (f.id === 'medForm') {
-    const times = String(fd.get('times')).split(/[,\s]+/).map(x => x.trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x)).map(x => x.padStart(5, '0')).sort();
-    const m = { name: fd.get('name').trim(), dose: fd.get('dose').trim(), times: times.length ? times : ['08:00'], active: fd.get('active') === 'on' };
+    const custom = String(fd.get('custom') || '').split(',').map(x => x.trim()).filter(Boolean).map(x => /^\d{1,2}:\d{2}$/.test(x) ? x.padStart(5, '0') : x);
+    const times = [...new Set([...fd.getAll('slot'), ...custom])].sort(bySlot);
+    if (!times.length) return toast('Pick at least one time of day');
+    const m = { name: fd.get('name').trim(), dose: fd.get('dose').trim(), times, active: fd.get('active') === 'on' };
     if (f.dataset.id) Object.assign(s.meds.find(x => x.id === f.dataset.id), m); else s.meds.push({ id: uid(), created: D.today(), ...m });
     save(); closeSheet(); return;
   }
