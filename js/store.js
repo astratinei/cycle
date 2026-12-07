@@ -65,7 +65,7 @@ export function setDay(k, patch, silent) {
 export function hasLog(k) {
   const d = state.days[k];
   if (!d) return false;
-  return Object.keys(d).some(f => f !== 'plan');
+  return Object.keys(d).some(f => !['plan', 'fromHealth', 'noHealth'].includes(f));
 }
 
 export function exportJSON() { return JSON.stringify(state, null, 2); }

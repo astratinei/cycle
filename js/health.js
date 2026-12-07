@@ -20,6 +20,15 @@ function sleepKind(v) {
   if (/bed|pat/.test(v)) return 'inbed';
   return 'asleep'; // Asleep, Core, Deep, REM, Unspecified …
 }
+// Health flow values: Light / Medium / Heavy / Unspecified / None (also a few Romanian labels)
+function flowKind(v) {
+  v = String(v || '').toLowerCase();
+  if (/none|no flow|f[aă]r[aă]|niciun/.test(v)) return null;
+  if (/heavy|abundent|puternic/.test(v)) return 'heavy';
+  if (/medium|moderat|mediu/.test(v)) return 'medium';
+  if (/light|u[sș]or|slab/.test(v)) return 'light';
+  return 'unspecified';
+}
 const parseDate = s => { const t = Date.parse(String(s).trim()); return isNaN(t) ? null : t; };
 
 function union(intervals) {
@@ -35,9 +44,9 @@ const localISO = t => { const d = new Date(t); return `${D.key(d)}T${String(d.ge
 
 export function parseHealth(text) {
   const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  if (!lines.some(l => /^CYCLE-HEALTH/i.test(l)) && !lines.some(l => /^(STEPS|SLEEP)\s*[;|]/i.test(l)))
+  if (!lines.some(l => /^CYCLE-HEALTH/i.test(l)) && !lines.some(l => /^(STEPS|SLEEP|FLOW|SPOT)\s*[;|]/i.test(l)))
     throw new Error("That doesn't look like data from the Cycle Sync shortcut.");
-  const steps = {}, asleep = [], inbed = [];
+  const steps = {}, asleep = [], inbed = [], flow = {}, spot = new Set();
   for (const line of lines) {
     const p = line.split(/\s*[;|]\s*/);
     const tag = (p[0] || '').toUpperCase();
@@ -50,9 +59,16 @@ export function parseHealth(text) {
       if (s == null || e == null || e <= s) continue;
       const k = sleepKind(p[3]);
       if (k === 'asleep') asleep.push([s, e]); else if (k === 'inbed') inbed.push([s, e]);
+    } else if ((tag === 'FLOW' || tag === 'MENSTRUATION') && p.length >= 2) {
+      const date = (p[1].match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+      const f = flowKind(p[2]);
+      if (date && f) flow[date] = f;
+    } else if ((tag === 'SPOT' || tag === 'SPOTTING') && p.length >= 2) {
+      const date = (p[1].match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+      if (date) spot.add(date);
     }
   }
-  return { steps, nights: buildNights(asleep.length ? asleep : inbed, inbed.length > 0 && !asleep.length) };
+  return { steps, nights: buildNights(asleep.length ? asleep : inbed, inbed.length > 0 && !asleep.length), flow, spot: [...spot] };
 }
 
 // Group sleep into nights: merge overlapping sources, split into sessions at gaps > 90 min,
@@ -89,8 +105,22 @@ export function applyHealth(state, parsed) {
     state.sleep[k] = { ...(cur || {}), ...n, source: 'health', edited: false, health: n, quality: cur?.quality ?? null, note: cur?.note || '' };
     nights++;
   }
+  // Period days from Health's cycle tracking. Anything you logged in Cycle for that day wins.
+  let periodDays = 0;
+  for (const [k, f] of Object.entries(parsed.flow || {})) {
+    const d = state.days[k] || {};
+    if (d.bleed || d.noHealth) continue;
+    state.days[k] = { ...d, bleed: 'period', ...(f !== 'unspecified' ? { flow: f } : {}), fromHealth: true };
+    periodDays++;
+  }
+  for (const k of parsed.spot || []) {
+    const d = state.days[k] || {};
+    if (d.bleed || d.noHealth) continue;
+    state.days[k] = { ...d, bleed: 'spotting', fromHealth: true };
+    periodDays++;
+  }
   state.lastSync = new Date().toISOString();
-  return { stepsDays, nights, kept };
+  return { stepsDays, nights, kept, periodDays };
 }
 
 export const minutesBetween = (bed, wake) => Math.round((Date.parse(wake) - Date.parse(bed)) / 60e3);

@@ -27,7 +27,7 @@ No account and no server. Your data stays on the phone.
 
 ## Apple Health (steps + sleep)
 Apple only lets App Store apps read Health directly. Cycle uses a Shortcut to bring the data in.
-Step-by-step instructions are in the app under **Profile → Health sync setup**. The Shortcut must be named `Cycle Sync`.
+The Shortcut brings in steps, sleep, period days (with flow) and spotting. Step-by-step instructions are in the app under **Profile → Health sync setup**. The Shortcut must be named `Cycle Sync`. Period days you log or change in Cycle always win over Health.
 
 To sync:
 1. Tap **Sync** in Cycle. The Shortcut runs and copies the data.

@@ -270,6 +270,7 @@ function viewCalendar() {
     <div class="dc-top"><div><b>${D.long(k)}</b><small>${cday ? 'Cycle day ' + cday : ''}${est.has(k) ? ' · estimated period' : ''}${fer.get(k) === 'ovu' ? ' · estimated ovulation' : fer.get(k) ? ' · fertile window (estimate)' : ''}</small></div>
       <button class="btn small soft" data-a="log" data-d="${k}">${ic('plus')} Log this day</button></div>
     <p class="${bits.length ? '' : 'muted'}">${bits.length ? bits.map(b => `<span class="mini">${esc(b)}</span>`).join('') : 'Nothing logged'}</p>
+    ${dd.fromHealth ? '<p class="tiny muted">Bleeding imported from Apple Health</p>' : ''}
     ${dd.note ? `<p class="note-q">“${esc(dd.note)}”</p>` : ''}
     ${(sl || st != null) ? `<div class="dc-h">${sl ? `<button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} ${hm(sl.asleepMin)} <small>${timeOf(sl.bed)}→${timeOf(sl.wake)}</small>${sl.edited ? ' <em class="badge">edited</em>' : ''}</button>` : ''}${st != null ? `<span>${ic('feet')} ${nf(st)} steps</span>` : ''}</div>` : `<div class="dc-h"><button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} Add sleep</button></div>`}
   </section>
@@ -548,16 +549,17 @@ function bleedSheet() {
 function guideSheet() {
   return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><div class="sh-nav"><div><b>Connect Apple Health</b><small>One-time setup, about 5 minutes</small></div></div><span></span></div>
   <div class="guide">
-  <p>Apple only lets App Store apps read Health directly, so Cycle uses a small Shortcut that copies your steps and sleep. You tap <b>Sync</b>, it runs, you come back and tap <b>Import</b>. Nothing leaves your phone.</p>
+  <p>Apple only lets App Store apps read Health directly, so Cycle uses a small Shortcut that copies your steps, sleep and period data. You tap <b>Sync</b>, it runs, you come back and tap <b>Import</b>. Nothing leaves your phone.</p>
   <ol class="steps">
     <li>Open <b>Shortcuts</b> → tap <b>+</b> → rename the shortcut exactly <code>${SHORTCUT_NAME}</code>.</li>
-    <li>Add <b>Find Health Samples</b>. Set Type to <b>Steps</b>, add the filter <b>Start Date is in the last 7 days</b>, and set <b>Group By</b> to <b>Day</b>.</li>
-    <li>Add <b>Repeat with Each</b>. Inside it add a <b>Text</b> action and type <code>STEPS;</code>, then insert <b>Repeat Item</b>, tap it, choose <b>Start Date</b> and set Date Format to <b>ISO 8601</b> (time on). Type <code>;</code> and insert <b>Repeat Item</b> again, this time choosing <b>Value</b>.</li>
-    <li>Below <b>End Repeat</b>, add another <b>Find Health Samples</b>: Type <b>Sleep Analysis</b>, <b>Start Date is in the last 7 days</b> (no grouping).</li>
-    <li>Add <b>Repeat with Each</b> with a <b>Text</b> inside:<br><code>SLEEP;</code>[Start Date, ISO 8601]<code>;</code>[End Date, ISO 8601]<code>;</code>[Value]</li>
-    <li>After that, add a <b>Text</b> action with three lines: <code>CYCLE-HEALTH</code>, then the first <b>Repeat Results</b>, then the second <b>Repeat Results</b>.</li>
-    <li>Add <b>Copy to Clipboard</b>. Run it once and tap <b>Allow</b> for Steps and Sleep.</li>
+    <li><b>Steps:</b> add <b>Find Health Samples</b> → Type <b>Steps</b>, filter <b>Start Date is in the last 7 days</b>, <b>Group By: Day</b>. Then <b>Repeat with Each</b> with a <b>Text</b> inside:<br><code>STEPS;</code>[Repeat Item → Start Date, format <b>ISO 8601</b>, time on]<code>;</code>[Repeat Item → Value]</li>
+    <li><b>Sleep:</b> below <b>End Repeat</b>, add <b>Find Health Samples</b> → Type <b>Sleep Analysis</b>, <b>last 7 days</b>, no grouping. Then <b>Repeat with Each</b> with a <b>Text</b>:<br><code>SLEEP;</code>[Start Date, ISO 8601]<code>;</code>[End Date, ISO 8601]<code>;</code>[Value]</li>
+    <li><b>Periods:</b> add <b>Find Health Samples</b> → Type <b>Menstruation</b>, <b>Start Date is in the last 12 months</b>. Then <b>Repeat with Each</b> with a <b>Text</b>:<br><code>FLOW;</code>[Start Date, ISO 8601]<code>;</code>[Value]</li>
+    <li><b>Spotting:</b> add <b>Find Health Samples</b> → Type <b>Intermenstrual Bleeding</b>, <b>last 12 months</b>. Then <b>Repeat with Each</b> with a <b>Text</b>:<br><code>SPOT;</code>[Start Date, ISO 8601]</li>
+    <li>After the last <b>End Repeat</b>, add a <b>Text</b> action with five lines: <code>CYCLE-HEALTH</code>, then the four <b>Repeat Results</b> (steps, sleep, periods, spotting), one per line.</li>
+    <li>Add <b>Copy to Clipboard</b>. Run it once and tap <b>Allow</b> for Steps, Sleep, Menstruation and Spotting.</li>
   </ol>
+  <p class="tiny muted">Period days from Health fill in days you haven't logged in Cycle. Anything you log here wins, so you can mark a bleed as withdrawal or spotting and it stays that way. For a one-time import of older history, change "12 months" to a longer range, run it, then change it back.</p>
   <p class="tiny muted">Optional: in Shortcuts → Automation, run ${SHORTCUT_NAME} every morning. Then just open Cycle and tap Import.</p>
   <button class="btn primary wide" data-a="sync">${ic('sync')} Run ${SHORTCUT_NAME} now</button>
   <button class="btn soft wide" data-a="importClip">${ic('clip')} Import from clipboard</button>
@@ -632,9 +634,9 @@ function timerSheet(min, name) {
 async function importText(text) {
   try {
     const parsed = parseHealth(text);
-    if (!Object.keys(parsed.steps).length && !Object.keys(parsed.nights).length) throw new Error('No steps or sleep found. Check the date format is ISO 8601 (step 3 of the setup).');
+    if (!Object.keys(parsed.steps).length && !Object.keys(parsed.nights).length && !Object.keys(parsed.flow).length && !parsed.spot.length) throw new Error('No steps or sleep found. Check the date format is ISO 8601 (step 3 of the setup).');
     const r = applyHealth(S(), parsed); save();
-    toast(`Imported ${r.nights} night${r.nights === 1 ? '' : 's'} & ${r.stepsDays} days of steps${r.kept ? ` · kept ${r.kept} edited` : ''}`);
+    toast(`Imported ${r.nights} night${r.nights === 1 ? '' : 's'}, ${r.stepsDays} days of steps${r.periodDays ? `, ${r.periodDays} bleeding day${r.periodDays === 1 ? '' : 's'}` : ''}${r.kept ? ` · kept ${r.kept} edited` : ''}`);
     sessionStorage.removeItem('pendingSync'); hideBanner();
     if (ui.sheet) closeSheet(); else renderView();
   } catch (e) { toast(e.message); }
@@ -672,7 +674,7 @@ const actions = {
   chip: d => {
     const cur = day(d.d);
     if (d.m === '1') { const arr = new Set(cur[d.g] || []); arr.has(d.v) ? arr.delete(d.v) : arr.add(d.v); setDay(d.d, { [d.g]: [...arr] }); }
-    else { const v = cur[d.g] === d.v ? null : d.v; const patch = { [d.g]: v }; if (d.g === 'bleed' && !v) patch.flow = null; if (d.g === 'bleed' && v === 'period' && !cur.flow) patch.flow = 'medium'; setDay(d.d, patch); }
+    else { const v = cur[d.g] === d.v ? null : d.v; const patch = { [d.g]: v }; if (d.g === 'bleed' && !v) patch.flow = null; if (d.g === 'bleed' && v === 'period' && !cur.flow) patch.flow = 'medium'; if (d.g === 'bleed' && cur.fromHealth) { patch.fromHealth = null; patch.noHealth = true; } setDay(d.d, patch); }
     navigator.vibrate?.(8);
   },
   quickPeriod: () => {
