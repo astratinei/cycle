@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION when you change any file so phones pick up the update.
-const VERSION = 'cycle-v11';
+const VERSION = 'cycle-v12';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/store.js', 'js/cycle.js', 'js/health.js', 'js/content.js', 'js/coach.js',
@@ -16,7 +16,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(res => {
+    fetch(e.request, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(VERSION).then(c => c.put(e.request, copy));
       return res;

@@ -12,6 +12,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'phase', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const APP_VERSION = 12;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', '🌅'], ['With breakfast', '08:30', '🥐'], ['Midday', '12:00', '☀️'], ['With lunch', '13:00', '🥗'], ['Afternoon', '15:30', '🌤️'], ['With dinner', '19:00', '🍽️'], ['Evening', '20:30', '🌆'], ['Bedtime', '22:30', '🌙']];
@@ -620,7 +621,8 @@ function settingsSheet() {
   <button class="btn soft wide" data-a="export">Export backup</button>
   <label class="btn soft wide filebtn">Restore from backup<input type="file" accept=".json,application/json" id="importFile" hidden/></label>
   <button class="btn ghost wide danger" data-a="wipe">Delete all data</button>
-  <p class="tiny muted center">Cycle · made for one · no accounts, no tracking</p>`;
+  <p class="tiny muted center">Cycle · version ${APP_VERSION} · no accounts, no tracking</p>
+  <button class="btn ghost wide" data-a="forceUpdate">Check for updates</button>`;
 }
 
 function onboardSheet() {
@@ -704,6 +706,11 @@ document.addEventListener('visibilitychange', () => {
 const go = v => { ui.view = v; renderView(true); };
 const actions = {
   close: closeSheet,
+  forceUpdate: async () => {
+    toast('Updating…');
+    try { const regs = await navigator.serviceWorker?.getRegistrations() || []; await Promise.all(regs.map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch {}
+    location.reload();
+  },
   tab: d => go(d.v),
   search: () => openSheet(() => searchSheet($('#searchIn')?.value || ''), { tall: true }),
   settings: () => openSheet(settingsSheet, { tall: true }),
@@ -846,7 +853,16 @@ function shell() {
 onChange(() => { renderView(); if (ui.sheet) drawSheet(); });
 shell(); renderView();
 if (!S().profile.onboarded && !Object.keys(S().days).length) openSheet(onboardSheet, { tall: true });
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+// Updates: always re-check the service worker, and reload once when a new version takes over.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); });
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded && !ui.sheet) { reloaded = true; location.reload(); } });
+}
 persist();
 // expose for debugging / tests
 window.__cycle = { S, save, D };
