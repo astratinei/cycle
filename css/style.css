@@ -120,6 +120,7 @@ small { font-size: 12.5px; color: var(--muted); display: block; }
 .hs-cell b { font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.1; margin-top: 4px; } .hs-cell b.soft { color: var(--muted); }
 .hs-cell.sleep b { color: #3B49C9; } .hs-cell.steps b { color: #0F8A50; }
 .bar { height: 6px; background: rgba(255,255,255,.8); border-radius: 9px; overflow: hidden; margin: 6px 0 2px; } .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--mint), var(--lime)); border-radius: 9px; }
+.hs-foot .btns { display: flex; gap: 6px; }
 .hs-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; padding: 0 4px; }
 .badge { font-style: normal; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: var(--apricot-s); color: #B26B00; padding: 2px 7px; border-radius: 99px; }
 .badge.hb { background: var(--sky-s); color: #3B49C9; } .badge.mb { background: var(--lav-s); color: #6A4BD0; }
@@ -306,9 +307,9 @@ textarea:focus, .form input:focus, .search-in:focus { outline: none; box-shadow:
 .health-said { display: flex; gap: 12px; align-items: center; background: linear-gradient(150deg, var(--sky-s), var(--lav-s)); border-radius: 16px; padding: 12px 14px; margin-top: 4px; }
 .health-said .ic { color: #3B49C9; } .health-said b { font-size: 14px; }
 .guide p { color: var(--ink2); }
-.steps { padding-left: 0; counter-reset: s; list-style: none; }
-.steps li { counter-increment: s; position: relative; padding: 0 0 14px 40px; color: var(--ink2); font-size: 14.5px; }
-.steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 99px; background: linear-gradient(135deg, var(--berry), var(--coral)); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px; }
+.guide-steps { padding-left: 0; counter-reset: s; list-style: none; }
+.guide-steps li { counter-increment: s; position: relative; padding: 0 0 14px 40px; color: var(--ink2); font-size: 14.5px; }
+.guide-steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 99px; background: linear-gradient(135deg, var(--berry), var(--coral)); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px; }
 code { background: var(--berry-s); color: #A8164A; padding: 1px 6px; border-radius: 6px; font-size: 13px; font-family: ui-monospace, Menlo, monospace; }
 details { margin-top: 14px; } summary { color: var(--berry); font-weight: 700; cursor: pointer; margin-bottom: 10px; }
 .filebtn { cursor: pointer; }

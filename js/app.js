@@ -139,8 +139,8 @@ function healthCard(t) {
       <b>${st != null ? nf(st) : '—'}</b>
       <div class="bar"><i style="width:${pct}%"></i></div><small>${pct}% of ${nf(goal)}</small>
     </div>
-    <div class="hs-foot"><span class="muted">${s.lastSync ? 'Apple Health synced ' + ago(s.lastSync) : 'Apple Health not connected yet'}</span>
-      ${s.lastSync ? `<button class="btn small" data-a="sync">${ic('sync')} Sync</button>` : `<button class="btn small" data-a="guide">Connect</button>`}</div>
+    <div class="hs-foot"><span class="muted">${s.lastSync ? 'Synced ' + ago(s.lastSync) : 'Apple Health not connected yet'}</span>
+      ${s.lastSync ? `<span class="btns"><button class="btn small soft" data-a="sync">${ic('sync')} Sync</button><button class="btn small primary" data-a="importClip">Import</button></span>` : `<button class="btn small" data-a="guide">Connect</button>`}</div>
   </section>`;
 }
 
@@ -553,7 +553,7 @@ function guideSheet() {
   return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><div class="sh-nav"><div><b>Connect Apple Health</b><small>One-time setup, about 5 minutes</small></div></div><span></span></div>
   <div class="guide">
   <p>Apple only lets App Store apps read Health directly, so Cycle uses a small Shortcut that copies your steps, sleep and period data. You tap <b>Sync</b>, it runs, you come back and tap <b>Import</b>. Nothing leaves your phone.</p>
-  <ol class="steps">
+  <ol class="guide-steps">
     <li>Open <b>Shortcuts</b> → tap <b>+</b> → rename the shortcut exactly <code>${SHORTCUT_NAME}</code>.</li>
     <li><b>Steps:</b> add <b>Find Health Samples</b> → Type <b>Steps</b>, filter <b>Start Date is in the last 7 days</b>, <b>Group By: Day</b>. Then <b>Repeat with Each</b> with a <b>Text</b> inside:<br><code>STEPS;</code>[Repeat Item → Start Date, format <b>ISO 8601</b>, time on]<code>;</code>[Repeat Item → Value]</li>
     <li><b>Sleep:</b> below <b>End Repeat</b>, add <b>Find Health Samples</b> → Type <b>Sleep Analysis</b>, <b>last 7 days</b>, no grouping. Then <b>Repeat with Each</b> with a <b>Text</b>:<br><code>SLEEP;</code>[Start Date, ISO 8601]<code>;</code>[End Date, ISO 8601]<code>;</code>[Value]</li>
@@ -563,7 +563,13 @@ function guideSheet() {
     <li>Add <b>Copy to Clipboard</b> as the very last action (not "Stop and output"). Run it once and tap <b>Allow</b> for Steps, Sleep and Menstruation (and Spotting if you added it).</li>
   </ol>
   <p class="tiny muted">Period days from Health fill in days you haven't logged in Cycle. Anything you log here wins, so you can mark a bleed as withdrawal or spotting and it stays that way. For a one-time import of older history, change "12 months" to a longer range, run it, then change it back.</p>
-  <p class="tiny muted">Optional: in Shortcuts → Automation, run ${SHORTCUT_NAME} every morning. Then just open Cycle and tap Import.</p>
+  <h3 class="sh-h">Make it automatic</h3>
+  <ol class="guide-steps">
+    <li>In <b>Shortcuts</b>, open the <b>Automation</b> tab → <b>+</b> → <b>Time of Day</b>.</li>
+    <li>Pick a time after you usually wake up (e.g. 9:00), <b>Daily</b>, and choose <b>Run Immediately</b>.</li>
+    <li>Tap <b>Next</b> and choose <b>${SHORTCUT_NAME}</b>.</li>
+  </ol>
+  <p class="tiny muted">Then each day just open Cycle and tap <b>Import</b> on the Today screen. If you skip a few days nothing is lost — each sync brings in the last 7 days.</p>
   <button class="btn primary wide" data-a="sync">${ic('sync')} Run ${SHORTCUT_NAME} now</button>
   <button class="btn soft wide" data-a="importClip">${ic('clip')} Import from clipboard</button>
   <details><summary>Paste manually instead</summary><textarea id="pasteBox" rows="5" placeholder="CYCLE-HEALTH&#10;STEPS;2026-12-07T00:00:00+02:00;8123"></textarea><button class="btn soft wide" data-a="importPaste">Import pasted text</button></details>
