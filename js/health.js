@@ -10,8 +10,10 @@ export const shortcutURL = () => `shortcuts://run-shortcut?name=${encodeURICompo
 export { SHORTCUT_NAME };
 
 function num(s) {
-  s = String(s).trim().replace(/[^\d.,]/g, '');
-  if (/^\d{1,3}([.,\s]\d{3})+$/.test(s)) return parseInt(s.replace(/[.,\s]/g, ''), 10);
+  const m = String(s).replace(/[\u00a0\u202f]/g, ' ').match(/\d[\d.,\s]*/);
+  if (!m) return NaN;
+  s = m[0].trim().replace(/\s/g, '');
+  if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return parseInt(s.replace(/[.,]/g, ''), 10);
   return Math.round(parseFloat(s.replace(',', '.')));
 }
 function sleepKind(v) {
@@ -29,7 +31,26 @@ function flowKind(v) {
   if (/light|u[sș]or|slab/.test(v)) return 'light';
   return 'unspecified';
 }
-const parseDate = s => { const t = Date.parse(String(s).trim()); return isNaN(t) ? null : t; };
+// Accepts ISO 8601 (preferred) and the usual Shortcuts default formats, e.g.
+// "7 Dec 2026 at 23:41", "Dec 7, 2026 at 11:41 PM", "07/12/2026, 23:41".
+const MON = { jan: 0, ian: 0, feb: 1, mar: 2, apr: 3, may: 4, mai: 4, jun: 5, iun: 5, jul: 6, iul: 6, aug: 7, sep: 8, oct: 9, nov: 10, noi: 10, dec: 11 };
+export function parseDate(raw) {
+  const s0 = String(raw || '').replace(/[\u00a0\u202f]/g, ' ').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s0)) { const t = Date.parse(s0.length === 10 ? s0 + 'T00:00' : s0); if (!isNaN(t)) return t; }
+  const s = s0.replace(/\b(at|la|ora)\b/gi, ' ').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  const T = '(?: (\\d{1,2})[:.](\\d{2})(?:[:.]\\d{2})?\\s*(am|pm|a\\.m\\.|p\\.m\\.)?)?';
+  let m, d, mo, y, h = 0, mi = 0, ap;
+  if ((m = s.match(new RegExp('^(\\d{1,2})\\.? ([A-Za-zăâîșț]+)\\.? (\\d{4})' + T, 'i')))) { d = +m[1]; mo = MON[m[2].slice(0, 3).toLowerCase()]; y = +m[3]; h = +(m[4] || 0); mi = +(m[5] || 0); ap = m[6]; }
+  else if ((m = s.match(new RegExp('^([A-Za-z]+)\\.? (\\d{1,2}) (\\d{4})' + T, 'i')))) { mo = MON[m[1].slice(0, 3).toLowerCase()]; d = +m[2]; y = +m[3]; h = +(m[4] || 0); mi = +(m[5] || 0); ap = m[6]; }
+  else if ((m = s.match(new RegExp('^(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{2,4})' + T, 'i')))) {
+    const a = +m[1], b = +m[2]; if (b > 12) { mo = a - 1; d = b; } else { d = a; mo = b - 1; }
+    y = +m[3]; if (y < 100) y += 2000; h = +(m[4] || 0); mi = +(m[5] || 0); ap = m[6];
+  } else { const t = Date.parse(s0); return isNaN(t) ? null : t; }
+  if (mo == null || isNaN(mo)) return null;
+  if (ap) { const pm = /^p/i.test(ap); h = (h % 12) + (pm ? 12 : 0); }
+  return new Date(y, mo, d, h, mi).getTime();
+}
+const dayOf = s => { const t = parseDate(s); return t == null ? null : D.key(new Date(t)); };
 
 function union(intervals) {
   const s = [...intervals].sort((a, b) => a[0] - b[0]), out = [];
@@ -51,7 +72,7 @@ export function parseHealth(text) {
     const p = line.split(/\s*[;|]\s*/);
     const tag = (p[0] || '').toUpperCase();
     if (tag === 'STEPS' && p.length >= 3) {
-      const date = (p[1].match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+      const date = dayOf(p[1]);
       const v = num(p[2]);
       if (date && !isNaN(v)) steps[date] = (steps[date] || 0) + v;
     } else if (tag === 'SLEEP' && p.length >= 4) {
@@ -60,15 +81,16 @@ export function parseHealth(text) {
       const k = sleepKind(p[3]);
       if (k === 'asleep') asleep.push([s, e]); else if (k === 'inbed') inbed.push([s, e]);
     } else if ((tag === 'FLOW' || tag === 'MENSTRUATION') && p.length >= 2) {
-      const date = (p[1].match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+      const date = dayOf(p[1]);
       const f = flowKind(p[2]);
       if (date && f) flow[date] = f;
     } else if ((tag === 'SPOT' || tag === 'SPOTTING') && p.length >= 2) {
-      const date = (p[1].match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+      const date = dayOf(p[1]);
       if (date) spot.add(date);
     }
   }
-  return { steps, nights: buildNights(asleep.length ? asleep : inbed, inbed.length > 0 && !asleep.length), flow, spot: [...spot] };
+  const sample = lines.find(l => /^(STEPS|SLEEP|FLOW)/i.test(l)) || lines[1] || lines[0] || '';
+  return { sample, steps, nights: buildNights(asleep.length ? asleep : inbed, inbed.length > 0 && !asleep.length), flow, spot: [...spot] };
 }
 
 // Group sleep into nights: merge overlapping sources, split into sessions at gaps > 90 min,

@@ -555,9 +555,9 @@ function guideSheet() {
     <li><b>Steps:</b> add <b>Find Health Samples</b> → Type <b>Steps</b>, filter <b>Start Date is in the last 7 days</b>, <b>Group By: Day</b>. Then <b>Repeat with Each</b> with a <b>Text</b> inside:<br><code>STEPS;</code>[Repeat Item → Start Date, format <b>ISO 8601</b>, time on]<code>;</code>[Repeat Item → Value]</li>
     <li><b>Sleep:</b> below <b>End Repeat</b>, add <b>Find Health Samples</b> → Type <b>Sleep Analysis</b>, <b>last 7 days</b>, no grouping. Then <b>Repeat with Each</b> with a <b>Text</b>:<br><code>SLEEP;</code>[Start Date, ISO 8601]<code>;</code>[End Date, ISO 8601]<code>;</code>[Value]</li>
     <li><b>Periods:</b> add <b>Find Health Samples</b> → Type <b>Menstruation</b>, <b>Start Date is in the last 12 months</b>. Then <b>Repeat with Each</b> with a <b>Text</b>:<br><code>FLOW;</code>[Start Date, ISO 8601]<code>;</code>[Value]</li>
-    <li><b>Spotting:</b> add <b>Find Health Samples</b> → Type <b>Intermenstrual Bleeding</b>, <b>last 12 months</b>. Then <b>Repeat with Each</b> with a <b>Text</b>:<br><code>SPOT;</code>[Start Date, ISO 8601]</li>
-    <li>After the last <b>End Repeat</b>, add a <b>Text</b> action with five lines: <code>CYCLE-HEALTH</code>, then the four <b>Repeat Results</b> (steps, sleep, periods, spotting), one per line.</li>
-    <li>Add <b>Copy to Clipboard</b>. Run it once and tap <b>Allow</b> for Steps, Sleep, Menstruation and Spotting.</li>
+    <li><b>Spotting (optional — skip if you don't log spotting in Health):</b> add <b>Find Health Samples</b> → Type <b>Intermenstrual Bleeding</b>, <b>last 12 months</b>. Then <b>Repeat with Each</b> with a <b>Text</b>:<br><code>SPOT;</code>[Start Date, ISO 8601]</li>
+    <li>After the last <b>End Repeat</b>, add a <b>Text</b> action with <code>CYCLE-HEALTH</code> on the first line, then each <b>Repeat Results</b> (steps, sleep, periods, and spotting if you added it), one per line.</li>
+    <li>Add <b>Copy to Clipboard</b> as the very last action (not "Stop and output"). Run it once and tap <b>Allow</b> for Steps, Sleep and Menstruation (and Spotting if you added it).</li>
   </ol>
   <p class="tiny muted">Period days from Health fill in days you haven't logged in Cycle. Anything you log here wins, so you can mark a bleed as withdrawal or spotting and it stays that way. For a one-time import of older history, change "12 months" to a longer range, run it, then change it back.</p>
   <p class="tiny muted">Optional: in Shortcuts → Automation, run ${SHORTCUT_NAME} every morning. Then just open Cycle and tap Import.</p>
@@ -634,7 +634,7 @@ function timerSheet(min, name) {
 async function importText(text) {
   try {
     const parsed = parseHealth(text);
-    if (!Object.keys(parsed.steps).length && !Object.keys(parsed.nights).length && !Object.keys(parsed.flow).length && !parsed.spot.length) throw new Error('No steps or sleep found. Check the date format is ISO 8601 (step 3 of the setup).');
+    if (!Object.keys(parsed.steps).length && !Object.keys(parsed.nights).length && !Object.keys(parsed.flow).length && !parsed.spot.length) throw new Error(parsed.sample ? `Couldn't read this line: "${parsed.sample.slice(0, 70)}". Check the Start Date pills are set to ISO 8601.` : 'The clipboard has no Health data yet — run Cycle Sync first.');
     const r = applyHealth(S(), parsed); save();
     toast(`Imported ${r.nights} night${r.nights === 1 ? '' : 's'}, ${r.stepsDays} days of steps${r.periodDays ? `, ${r.periodDays} bleeding day${r.periodDays === 1 ? '' : 's'}` : ''}${r.kept ? ` · kept ${r.kept} edited` : ''}`);
     sessionStorage.removeItem('pendingSync'); hideBanner();
