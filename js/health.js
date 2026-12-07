@@ -67,6 +67,8 @@ export function parseHealth(text) {
   const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   if (!lines.some(l => /^CYCLE-HEALTH/i.test(l)) && !lines.some(l => /^(STEPS|SLEEP|FLOW|SPOT)\s*[;|]/i.test(l)))
     throw new Error("That doesn't look like data from the Cycle Sync shortcut.");
+  if (lines.some(l => /\[(Start|End) Date/i.test(l))) throw new Error("That's the setup instructions, not data from your shortcut. Run Cycle Sync first, then tap Import.");
+  if (lines.some(l => /^SLEEP\s*[;|]\s*\d{4}-\d{2}-\d{2}\s*[;|]/i.test(l) || /^SLEEP\s*[;|][^;|]*[;|]\s*\d{4}-\d{2}-\d{2}\s*[;|]/i.test(l))) throw new Error('Sleep times are missing. In the SLEEP text, tap Start Date and End Date and turn on "ISO 8601 Time".');
   const steps = {}, asleep = [], inbed = [], flow = {}, spot = new Set();
   for (const line of lines) {
     const p = line.split(/\s*[;|]\s*/);
