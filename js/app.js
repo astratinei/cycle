@@ -153,7 +153,7 @@ function planItems(a) {
   ];
 }
 
-const CONF = { estimated: 'estimated from your cycles', likely: 'likely, from days since your period', bleeding: 'you\'re bleeding' };
+const CONF = { estimated: 'estimated from your cycles', likely: 'likely, from days since your period', bleeding: 'you\'re bleeding', ongoing: 'period probably still going — log today to confirm' };
 function phaseCard(a, c, full) {
   const ph = PHASES[c.phase], ex = explain(c);
   const feel = full ? ph.feel : ph.feel.slice(0, 3);
@@ -541,6 +541,9 @@ function medSheet(id) {
   </form>`;
 }
 
+function alertSheet(title, body) {
+  openSheet(() => `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><span></span><span></span></div><article class="article"><h2 class="serif">${esc(title)}</h2><p>${esc(body)}</p></article>`);
+}
 function bleedSheet() {
   return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><span></span><span></span></div>
   <article class="article"><h2 class="serif">Types of bleeding</h2>${BLEED_INFO.map(([t, d]) => `<p><b>${t}.</b> ${d}</p>`).join('')}</article>`;
@@ -636,6 +639,12 @@ async function importText(text) {
     const parsed = parseHealth(text);
     if (!Object.keys(parsed.steps).length && !Object.keys(parsed.nights).length && !Object.keys(parsed.flow).length && !parsed.spot.length) throw new Error(parsed.sample ? `Couldn't read this line: "${parsed.sample.slice(0, 70)}". Check the Start Date pills are set to ISO 8601.` : 'The clipboard has no Health data yet — run Cycle Sync first.');
     const r = applyHealth(S(), parsed); save();
+    if (!r.nights) {
+      const why = !parsed.sleepLines
+        ? 'No sleep came from Health. Check Health → Sleep has last night, and that Cycle Sync is allowed to read Sleep (Settings → Health → Data Access).'
+        : `Got ${parsed.sleepLines} sleep entries but couldn't use them. First one: "${parsed.sleepSample.slice(0, 80)}". Start and End Date both need ISO 8601 Time switched on.`;
+      setTimeout(() => alertSheet('Sleep didn\'t import', why), 2700);
+    }
     toast(`Imported ${r.nights} night${r.nights === 1 ? '' : 's'}, ${r.stepsDays} days of steps${r.periodDays ? `, ${r.periodDays} bleeding day${r.periodDays === 1 ? '' : 's'}` : ''}${r.kept ? ` · kept ${r.kept} edited` : ''}`);
     sessionStorage.removeItem('pendingSync'); hideBanner();
     if (ui.sheet) closeSheet(); else renderView();

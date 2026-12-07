@@ -68,8 +68,8 @@ export function parseHealth(text) {
   if (!lines.some(l => /^CYCLE-HEALTH/i.test(l)) && !lines.some(l => /^(STEPS|SLEEP|FLOW|SPOT)\s*[;|]/i.test(l)))
     throw new Error("That doesn't look like data from the Cycle Sync shortcut.");
   if (lines.some(l => /\[(Start|End) Date/i.test(l))) throw new Error("That's the setup instructions, not data from your shortcut. Run Cycle Sync first, then tap Import.");
-  if (lines.some(l => /^SLEEP\s*[;|]\s*\d{4}-\d{2}-\d{2}\s*[;|]/i.test(l) || /^SLEEP\s*[;|][^;|]*[;|]\s*\d{4}-\d{2}-\d{2}\s*[;|]/i.test(l))) throw new Error('Sleep times are missing. In the SLEEP text, tap Start Date and End Date and turn on "ISO 8601 Time".');
   const steps = {}, asleep = [], inbed = [], flow = {}, spot = new Set();
+  let sleepLines = 0, sleepSample = '';
   for (const line of lines) {
     const p = line.split(/\s*[;|]\s*/);
     const tag = (p[0] || '').toUpperCase();
@@ -77,7 +77,9 @@ export function parseHealth(text) {
       const date = dayOf(p[1]);
       const v = num(p[2]);
       if (date && !isNaN(v)) steps[date] = (steps[date] || 0) + v;
-    } else if (tag === 'SLEEP' && p.length >= 4) {
+    } else if (tag === 'SLEEP') {
+      sleepLines++; if (!sleepSample) sleepSample = line;
+      if (p.length < 4) continue;
       const s = parseDate(p[1]), e = parseDate(p[2]);
       if (s == null || e == null || e <= s) continue;
       const k = sleepKind(p[3]);
@@ -92,7 +94,7 @@ export function parseHealth(text) {
     }
   }
   const sample = lines.find(l => /^(STEPS|SLEEP|FLOW)/i.test(l)) || lines[1] || lines[0] || '';
-  return { sample, steps, nights: buildNights(asleep.length ? asleep : inbed, inbed.length > 0 && !asleep.length), flow, spot: [...spot] };
+  return { sample, sleepLines, sleepSample, steps, nights: buildNights(asleep.length ? asleep : inbed, inbed.length > 0 && !asleep.length), flow, spot: [...spot] };
 }
 
 // Group sleep into nights: merge overlapping sources, split into sessions at gaps > 90 min,

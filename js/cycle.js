@@ -83,7 +83,7 @@ export function analyze(state, today = D.today()) {
 
   // phase: 'estimated' from a regular pattern, 'likely' from simple day counting, null when we can't tell
   let phase = null, phaseSub = null, phaseConf = null;
-  if (inPeriod) { phase = 'menstrual'; phaseConf = 'bleeding'; phaseSub = cycleDay <= 2 ? 'early' : 'late'; }
+  if (inPeriod) { phase = 'menstrual'; phaseConf = BLEED_START.includes(todayBleed) ? 'bleeding' : 'ongoing'; phaseSub = cycleDay <= 2 ? 'early' : 'late'; }
   else if (mode === 'regular' && prediction) {
     const ovu = D.add(prediction.next, -14);
     phaseConf = 'estimated';
