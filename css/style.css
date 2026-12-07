@@ -159,7 +159,7 @@ small { font-size: 12.5px; color: var(--muted); display: block; }
 .calendar { padding: 14px 10px; }
 .cal-h, .cal-g { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
 .cal-h span { font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 8px; }
-.cd { position: relative; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 4px; gap: 2px; }
+.cd { position: relative; z-index: 0; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 4px; gap: 2px; }
 .cd b { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 99px; font-weight: 600; position: relative; z-index: 1; }
 .cd i { font-style: normal; font-size: 11px; line-height: 6px; color: var(--lav); letter-spacing: 1px; height: 6px; }
 .cd.fut b { color: #B9A6BE; }
@@ -357,3 +357,47 @@ details { margin-top: 14px; } summary { color: var(--berry); font-weight: 700; c
 .chip.pick input { position: absolute; opacity: 0; pointer-events: none; }
 .chip.pick:has(input:checked) { background: linear-gradient(135deg, var(--lav), #E06BD8); color: #fff; box-shadow: none; }
 .form .chips.slots { margin-top: -4px; }
+
+/* phase tints on the calendar */
+.t-menstrual { --tint: #FFD6E2; } .t-follicular { --tint: #CFF3E6; } .t-ovulatory { --tint: #FFE3B8; } .t-luteal { --tint: #E6DCFF; }
+.cd.tint::after { content: ''; position: absolute; z-index: -1; top: 4px; height: 38px; left: 0; right: 0; background: var(--tint); }
+.cd.tint.tp::after { background: repeating-linear-gradient(135deg, var(--tint) 0 5px, rgba(255,255,255,.75) 5px 8px); }
+.cd.tint.tl::after { left: 3px; border-radius: 99px 0 0 99px; } .cd.tint.tr::after { right: 3px; border-radius: 0 99px 99px 0; } .cd.tint.tl.tr::after { border-radius: 99px; }
+.cd .sx, .cd .ux { position: absolute; top: 0; font-style: normal; font-size: 10px; line-height: 1; z-index: 2; }
+.cd .sx { right: 3px; color: var(--berry); } .cd .ux { left: 3px; color: #E08A00; font-size: 9px; }
+.k.sxk, .k.uxk { width: auto; font-style: normal; font-size: 12px; } .k.sxk { color: var(--berry); } .k.uxk { color: #E08A00; }
+.key-ph { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12.5px; color: var(--ink2); margin: 2px 0 8px; }
+.key-ph span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 22px; height: 12px; border-radius: 99px; display: inline-block; background: var(--tint); }
+.sw.tp { background: repeating-linear-gradient(135deg, var(--tint) 0 4px, #fff 4px 6px); }
+.dc-uti { font-size: 13.5px; font-weight: 600; color: var(--ink2); }
+
+/* water, pee & UTI */
+.bladder .bl-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.flare-pill { background: #FFE4DC; color: #C2410C; font-weight: 700; font-size: 12.5px; padding: 5px 11px; border-radius: 99px; }
+.water, .pee, .drinks { background: #fff; border-radius: 16px; padding: 10px 12px; box-shadow: inset 0 0 0 1.5px var(--line); margin-bottom: 8px; }
+.water.compact, .pee.compact { box-shadow: none; padding: 8px 0; margin: 0; background: none; }
+.water.compact { border-bottom: 1px solid var(--line); }
+.w-top, .pee, .drinks { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.w-top b, .pee b, .drinks b { font-family: var(--serif); font-size: 20px; font-weight: 500; }
+.w-top small, .pee small, .drinks small { display: inline; }
+.w-btns { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: linear-gradient(135deg, #4F9CF7, #1FC4A0); color: #fff; font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 99px; white-space: nowrap; }
+.pill-btn.ghost { background: #F2EDF2; color: var(--ink2); padding: 7px 11px; }
+.pill-btn.pee-b { background: linear-gradient(135deg, #FFB238, #FF7B5C); }
+.wbar { background: var(--sky-s); height: 8px; margin: 8px 0 2px; } .wbar i { background: linear-gradient(90deg, #4F9CF7, #1FC4A0); }
+.chip.g-uti.on { background: linear-gradient(135deg, #FF7B5C, #EC3C74); }
+.chip.g-ok { background: linear-gradient(135deg, var(--mint), var(--lime)); color: #fff; box-shadow: none; }
+.painl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; font-weight: 600; font-size: 14px; }
+.painl input { width: 100%; accent-color: var(--berry); }
+.redflag { background: #FFE4DC; color: #9A3412; border-radius: 14px; padding: 10px 12px; margin-top: 10px; font-size: 13.5px; font-weight: 600; }
+.ph-chip.hi.on { background: linear-gradient(135deg, #FFB238, #FF7B5C); } .ph-chip.on { background: linear-gradient(135deg, #4F9CF7, #8D6BF2); color: #fff; box-shadow: none; }
+.sh-h .inl { display: inline; font-family: var(--sans); font-size: 12px; font-weight: 500; }
+.uti-today .sh-h:first-child { margin-top: 2px; }
+.uti-today .toggle { margin-bottom: 8px; }
+.flare { background: linear-gradient(150deg, #FFE9E1, #FFF3E3); } .flare.soft { background: linear-gradient(150deg, #FFF4EC, #FFF9EF); }
+.flare p { color: var(--ink2); margin: 8px 0; } .fl-h b { font-size: 20px; display: block; }
+.pat { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .pat b { text-align: right; font-weight: 650; }
+.uti-ic { background: var(--sky-s); }
+.dip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .dip label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.tabbar button span { font-size: 10px; }

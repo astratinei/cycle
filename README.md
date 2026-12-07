@@ -22,7 +22,9 @@ No account and no server. Your data stays on the phone.
 - **My story:** energy, sleep and steps charts by week, month or 3 months, plus insights that connect them.
 - **Your phase:** what your current phase is doing and, if you're feeling a certain way, why that might be your cycle. It links what you logged today to your phase, and says when short sleep is the more likely cause.
 - **For today:** a rest, easy, moderate or go-for-it day, worked out from your phase, last night's sleep, recent sleep debt, and the energy and symptoms you logged. Wellness then gives matching workouts, food ideas (including what helps after a bad night) and routines with a timer.
-- **Wellness:** sleep & steps history and medications (it never suggests doses).
+- **Wellness:** sleep & steps history and medications by time of day (it never suggests doses).
+- **UTI tracker:** a daily bladder check (symptoms, pain, water, pee count, sex and peeing after, drinks, urine pH), flares with dipstick, culture and treatment, and patterns in the 3 days before each UTI. Water and pee also have one-tap buttons on Today.
+- **Calendar colours:** each day is tinted by cycle phase. Logged and past phases are solid, predicted ones are striped. Hearts mark intercourse and ◆ marks bladder symptoms.
 - **Backup:** export and restore a JSON file from Profile & settings.
 
 ## Apple Health (steps + sleep)

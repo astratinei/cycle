@@ -57,9 +57,13 @@ export function context(state, a) {
   if (d.energy === 'exhausted') { level = cap(level, 'easy'); reasons.push('You logged feeling exhausted'); }
   else if (d.energy === 'low') { level = down(level); reasons.push('You logged low energy'); }
   else if (d.energy === 'high' && level === 'moderate' && !sl.short) { level = 'hard'; reasons.push('You logged high energy — go with it if you want'); }
+  const u = (state.uti && state.uti.days[k]) || {};
+  const bladder = (u.sym || []).length > 0;
+  if (bladder) { level = cap(level, 'easy'); reasons.push('You logged bladder symptoms — keep it gentle today'); }
+  if (u.drinks && !sl.short) reasons.push('Drinks yesterday or today can drag on recovery');
   if (has('cramps', 'pelvic', 'headache', 'nausea')) { level = cap(level, 'easy'); reasons.push(`You logged ${sym.filter(s => ['cramps', 'pelvic', 'headache', 'nausea'].includes(s)).map(labelAny).join(', ').toLowerCase()}`); }
 
-  return { phase, sub, conf: a.phaseConf, sl, sym, has, level, reasons, energy: d.energy, today: k };
+  return { phase, sub, conf: a.phaseConf, sl, sym, has, level, reasons, energy: d.energy, today: k, bladder, water: u.water || 0, waterGoal: state.profile.waterGoal || 2000 };
 }
 
 // ---------- movement ----------
@@ -102,7 +106,9 @@ export function food(c) {
   if (c.has('cramps')) you.push(['Warm drinks and ginger', 'Ginger has decent evidence for period pain', '🫚', 'you']);
   if (c.has('fatigue') || c.energy === 'exhausted') you.push(['Don\'t skip meals', 'Low fuel on a tired day makes everything heavier', '🥪', 'you']);
   if (c.has('nausea')) you.push(['Small, plain, frequent meals', 'Crackers, toast, rice; sip water through the day', '🍘', 'you']);
-  out.push(...you.slice(0, 2));
+  if (c.bladder) { you.unshift(['Sip water steadily all day', 'Little and often keeps your bladder flushing — aim past your water goal', '💧', 'you']); you.splice(1, 0, ['Skip alcohol and go easy on coffee and fizzy drinks', 'They can make bladder symptoms feel worse', '🚫', 'you']); }
+  else if (c.water < c.waterGoal / 2 && new Date().getHours() >= 15) you.unshift(['Catch up on water', `You're under half your water goal so far today`, '💧', 'you']);
+  out.push(...you.slice(0, c.bladder ? 3 : 2));
   for (const f of PHASE_FOOD[c.phase]) out.push([...f, 'phase']);
   return out;
 }
@@ -124,7 +130,7 @@ export function routines(c) {
   const add = id => { if (!ids.includes(id)) ids.push(id); };
   if (c.sl.short || c.sl.rundown) { add('light'); add('nap'); add('winddown'); }
   if (c.has('anxious', 'stressed', 'swings', 'irritable')) add('box');
-  if (c.has('cramps', 'back')) add('heat');
+  if (c.has('cramps', 'back') || c.bladder) add('heat');
   if (c.has('insomnia')) add('winddown');
   const byPhase = { menstrual: ['heat', 'legs', 'winddown'], follicular: ['light', 'plan'], ovulatory: ['plan', 'light'], luteal: c.sub === 'late' ? ['gentle', 'cool', 'winddown'] : ['cool', 'winddown', 'legs'], unknown: ['light', 'winddown', 'box'] }[c.phase];
   byPhase.forEach(add);

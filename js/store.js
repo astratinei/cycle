@@ -31,6 +31,7 @@ const fresh = () => ({
   medLog: {},   // date -> { 'id@HH:MM': 'taken' | 'skipped' }
   doctorQs: [], // { id, text, createdAt, done }
   dismissedNotes: [],
+  uti: { days: {}, episodes: [] }, // bladder check-ins and UTI episodes
   lastSync: null,
 });
 
@@ -41,6 +42,7 @@ export function load() {
   try { state = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); }
   catch { state = fresh(); }
   state.profile = Object.assign(fresh().profile, state.profile);
+  state.uti = Object.assign({ days: {}, episodes: [] }, state.uti);
   return state;
 }
 export const S = () => state;
@@ -74,6 +76,7 @@ export function importJSON(text) {
   if (!data || typeof data !== 'object' || !('days' in data)) throw new Error('This does not look like a Cycle backup.');
   state = Object.assign(fresh(), data);
   state.profile = Object.assign(fresh().profile, data.profile || {});
+  state.uti = Object.assign({ days: {}, episodes: [] }, data.uti);
   save();
 }
 export function wipe() { state = fresh(); save(); }

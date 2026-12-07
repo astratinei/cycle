@@ -193,3 +193,37 @@ export function patternNotes(state, a) {
   });
   return notes.filter(n => !(state.dismissedNotes || []).includes(n.id + ':' + n.body));
 }
+
+// Phase for any calendar day. Past cycles are estimated backwards from when the next period came
+// (ovulation ≈ 14 days before it). Future days are only coloured when cycles are regular.
+export function phaseOn(state, a, k) {
+  const d = state.days[k];
+  if (d && BLEED_START.includes(d.bleed)) return { phase: 'menstrual', pred: false };
+  const gs = a.groups;
+  let i = -1;
+  for (let j = gs.length - 1; j >= 0; j--) if (gs[j].start <= k) { i = j; break; }
+  const fromCycle = (start, next, pred) => {
+    const ovu = D.add(next, -14);
+    if (k < D.add(ovu, -2)) return { phase: 'follicular', pred };
+    if (k <= D.add(ovu, 1)) return { phase: 'ovulatory', pred };
+    return { phase: 'luteal', pred };
+  };
+  if (i >= 0 && i < gs.length - 1) {
+    const next = gs[i + 1].start;
+    if (D.diff(gs[i].start, next) > 60) return D.diff(gs[i].start, k) < 10 ? { phase: 'follicular', pred: false } : null;
+    return fromCycle(gs[i].start, next, false);
+  }
+  if (i < 0) return null;
+  const g = gs[i], pred = k > a.today;
+  if (a.mode === 'regular' && a.prediction) {
+    const base = a.prediction.base;
+    if (k < a.prediction.next) return fromCycle(g.start, a.prediction.next, pred);
+    const n = Math.floor(D.diff(a.prediction.next, k) / base);
+    const start = D.add(a.prediction.next, n * base);
+    if (D.diff(start, k) < a.periodLen) return { phase: 'menstrual', pred: true };
+    return fromCycle(start, D.add(start, base), true);
+  }
+  if (k <= g.end) return null;
+  if (D.diff(g.start, k) < 10) return { phase: 'follicular', pred };
+  return null;
+}
