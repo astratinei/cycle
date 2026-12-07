@@ -232,7 +232,6 @@ function viewToday() {
   </div>
   ${weekStrip(a, t)}
   ${healthCard(t)}
-  ${bladderCard(t)}
   ${notes.length ? `<button class="card notice" data-a="goInsights">${ic('steth')}<div class="grow"><small>Worth mentioning to a clinician</small><b>${esc(notes[0].title)}${notes.length > 1 ? ` + ${notes.length - 1} more` : ''}</b></div>${ic('right')}</button>` : ''}
   <h2 class="sec">Your phase today</h2>
   ${phaseCard(a, ctx)}
@@ -264,17 +263,17 @@ function viewCalendar() {
     const p = isP(k), pl = p && col > 0 && d > 1 && isP(D.add(k, -1)), pr = p && col < 6 && d < dim && isP(D.add(k, 1));
     const cls = ['cd', p ? 'p' : '', pl ? 'pl' : '', pr ? 'pr' : '', dd.bleed === 'withdrawal' ? 'wd-b' : '', est.has(k) ? 'est' : '', fer.get(k) || '',
       ['spotting', 'breakthrough'].includes(dd.bleed) ? 'spot' : '', k === a.today ? 'today' : '', k === ui.calSel ? 'sel' : '', k > a.today ? 'fut' : ''].join(' ');
-    const n = (dd.pain?.length || 0) + (dd.mood?.length || 0) + (dd.body?.length || 0) + (dd.energy ? 1 : 0) + (dd.note ? 1 : 0);
+    const n = (dd.pain?.length || 0) + (dd.mood?.length || 0) + (dd.body?.length || 0) + (dd.hydration ? 1 : 0) + (dd.energy ? 1 : 0) + (dd.note ? 1 : 0);
     const ph = phaseOn(s, a, k), phPrev = col > 0 && d > 1 ? phaseOn(s, a, D.add(k, -1)) : null, phNext = col < 6 && d < dim ? phaseOn(s, a, D.add(k, 1)) : null;
     const same = (x, y) => x && y && x.phase === y.phase && x.pred === y.pred;
     const tint = ph ? ` tint t-${ph.phase}${ph.pred ? ' tp' : ''}${same(ph, phPrev) ? '' : ' tl'}${same(ph, phNext) ? '' : ' tr'}` : '';
-    const u = s.uti.days[k];
-    cells += `<button class="${cls}${tint}" data-a="calSel" data-d="${k}"><b>${d}</b><i>${n ? '•'.repeat(Math.min(3, n)) : ''}</i>${dd.sex ? '<em class="sx">♥</em>' : ''}${u?.sym?.length ? '<em class="ux">◆</em>' : ''}</button>`;
+    cells += `<button class="${cls}${tint}" data-a="calSel" data-d="${k}"><b>${d}</b><i>${n ? '•'.repeat(Math.min(3, n)) : ''}</i>${dd.sex ? '<em class="sx">♥</em>' : ''}${dd.uti?.length ? '<em class="ux">◆</em>' : ''}${dd.party?.length ? '<em class="px">✦</em>' : ''}</button>`;
   }
   const k = ui.calSel, dd = s.days[k] || {}, cday = cycleDayOf(a, k);
   const bits = [];
   if (dd.bleed) bits.push(`${label('bleed', dd.bleed)}${dd.flow ? ' · ' + label('flow', dd.flow) : ''}`);
-  for (const g of ['pain', 'mood', 'body']) for (const v of dd[g] || []) bits.push(label(g, v));
+  for (const g of ['pain', 'mood', 'body', 'uti', 'party']) for (const v of dd[g] || []) bits.push(label(g, v));
+  if (dd.hydration) bits.push(label('hydration', dd.hydration));
   if (dd.energy) bits.push('Energy: ' + label('energy', dd.energy));
   if (dd.sex) bits.push('Intercourse');
   const sl = s.sleep[k], st = s.steps[k];
@@ -287,13 +286,12 @@ function viewCalendar() {
       <button class="btn small soft" data-a="log" data-d="${k}">${ic('plus')} Log this day</button></div>
     <p class="${bits.length ? '' : 'muted'}">${bits.length ? bits.map(b => `<span class="mini">${esc(b)}</span>`).join('') : 'Nothing logged'}</p>
     ${dd.fromHealth ? '<p class="tiny muted">Bleeding imported from Apple Health</p>' : ''}
-    ${(() => { const u = s.uti.days[k]; if (!u) return ''; const b = [...(u.sym || []).map(x => (UTI_SYM.find(o => o[0] === x) || [, x])[1])]; if (u.water) b.push(`${(u.water / 1000).toFixed(2).replace(/0$/, '')} L water`); if (u.pees?.length) b.push(`Peed ${u.pees.length}×`); if (u.drinks) b.push(`${u.drinks} drink${u.drinks > 1 ? 's' : ''}`); return b.length ? `<p class="dc-uti"><button class="plain" data-a="utiDay" data-d="${k}">💧 ${b.map(esc).join(' · ')}</button></p>` : ''; })()}
     ${dd.note ? `<p class="note-q">“${esc(dd.note)}”</p>` : ''}
     ${(sl || st != null) ? `<div class="dc-h">${sl ? `<button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} ${hm(sl.asleepMin)} <small>${timeOf(sl.bed)}→${timeOf(sl.wake)}</small>${sl.edited ? ' <em class="badge">edited</em>' : ''}</button>` : ''}${st != null ? `<span>${ic('feet')} ${nf(st)} steps</span>` : ''}</div>` : `<div class="dc-h"><button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} Add sleep</button></div>`}
   </section>
   <section class="card key"><b>Key</b><div class="key-g">
     <span><i class="k per"></i>Period</span><span><i class="k wd"></i>Withdrawal bleed</span><span><i class="k spot"></i>Spotting / other bleeding</span>
-    <span><i class="k est"></i>Estimated period</span>${a.fertile ? '<span><i class="k fert"></i>Fertile window (estimate)</span><span><i class="k ovu"></i>Ovulation (estimate)</span>' : ''}<span><i class="k tod"></i>Today</span><span><i class="k dots">•••</i>Logged symptoms or notes</span><span><i class="k sxk">♥</i>Intercourse</span><span><i class="k uxk">◆</i>Bladder symptoms</span></div>
+    <span><i class="k est"></i>Estimated period</span>${a.fertile ? '<span><i class="k fert"></i>Fertile window (estimate)</span><span><i class="k ovu"></i>Ovulation (estimate)</span>' : ''}<span><i class="k tod"></i>Today</span><span><i class="k dots">•••</i>Logged symptoms or notes</span><span><i class="k sxk">♥</i>Intercourse</span><span><i class="k uxk">◆</i>UTI symptoms</span><span><i class="k pxk">✦</i>Drinks / party</span></div>
     <div class="key-ph">${PHASE_ORDER.map(p => `<span><i class="sw t-${p}"></i>${PHASES[p].name}</span>`).join('')}<span><i class="sw t-luteal tp"></i>Predicted</span></div>
     <p class="tiny muted">${ic('info')} Phase colours are estimates: past phases are worked out backwards from when your next period came, and future ones only show when your cycles are regular. Striped = predicted.</p></section>
   <div class="spacer"></div>`;
@@ -488,133 +486,6 @@ function viewWellness() {
   return `${header('Wellness', `${PHASES[pk].name} · ${PHASES[pk].short}`)}${seg}${body}<div class="spacer"></div>`;
 }
 
-// ---------- bladder: UTI tracker, water, pee & drinks ----------
-const UTI_SYM = [['burning', 'Burning', '🔥'], ['urgency', 'Urgency', '⏱️'], ['frequency', 'Going often', '🔁'], ['pressure', 'Bladder pressure', '🎈'], ['pelvic', 'Pelvic pain', '🌀'], ['incomplete', 'Not emptying fully', '◐'], ['blood', 'Blood in urine', '🩸'], ['cloudy', 'Cloudy / smelly', '🌫️'], ['fever', 'Fever / chills', '🌡️'], ['flank', 'Back / side pain', '⚠️'], ['nausea', 'Nausea', '🤢']];
-const RED = ['fever', 'flank', 'blood', 'nausea'];
-const PHS = ['5.0', '5.5', '6.0', '6.5', '7.0', '7.5', '8.0'];
-const ORGS = ['E. coli', 'Klebsiella', 'Enterococcus', 'Proteus', 'Staph. saprophyticus', 'Mixed / contaminated', 'No growth', 'Other'];
-const DIP = { leu: ['—', 'neg', 'trace', '+', '++', '+++'], nit: ['—', 'neg', 'pos'], blood: ['—', 'neg', 'trace', '+', '++', '+++'] };
-const uday = k => S().uti.days[k] || {};
-function setU(k, patch, silent) {
-  const cur = Object.assign({}, S().uti.days[k] || {}, patch);
-  for (const [f, v] of Object.entries(cur)) if (v == null || v === '' || v === 0 || v === false || (Array.isArray(v) && !v.length)) delete cur[f];
-  if (Object.keys(cur).length) S().uti.days[k] = cur; else delete S().uti.days[k];
-  save(silent);
-}
-const waterGoal = () => S().profile.waterGoal || 2000;
-const L = ml => `${(ml / 1000).toFixed(2).replace(/\.?0+$/, '')} L`;
-const openEp = () => S().uti.episodes.find(e => !e.end);
-const epDays = e => D.diff(e.start, e.end || D.today()) + 1;
-
-function waterBlock(k, compact) {
-  const u = uday(k), w = u.water || 0, pct = Math.min(100, Math.round(w / waterGoal() * 100));
-  return `<div class="water ${compact ? 'compact' : ''}"><div class="w-top"><span>💧 <b>${L(w)}</b> <small>of ${L(waterGoal())}</small></span>
-    <span class="w-btns"><button class="pill-btn ghost" data-a="water" data-d="${k}" data-v="-250">−</button><button class="pill-btn" data-a="water" data-d="${k}" data-v="250">+250</button>${compact ? '' : `<button class="pill-btn" data-a="water" data-d="${k}" data-v="500">+500</button>`}</span></div>
-    <div class="bar wbar"><i style="width:${pct}%"></i></div></div>`;
-}
-function peeBlock(k, compact) {
-  const p = uday(k).pees || [], last = p.filter(Boolean).at(-1);
-  let since = '';
-  if (last && k === D.today()) { const [h, m] = last.split(':').map(Number), now = new Date(), mins = now.getHours() * 60 + now.getMinutes() - (h * 60 + m); if (mins >= 0) since = mins < 60 ? `${mins} min ago` : `${Math.floor(mins / 60)} h ${mins % 60} min ago`; }
-  return `<div class="pee ${compact ? 'compact' : ''}"><span>🚽 <b>${p.length}×</b> <small>${last ? `last ${last}${since ? ' · ' + since : ''}` : 'no pees logged'}</small></span>
-    <span class="w-btns">${p.length ? `<button class="pill-btn ghost" data-a="peeUndo" data-d="${k}">−</button>` : ''}<button class="pill-btn pee-b" data-a="pee" data-d="${k}">+ Pee</button></span></div>`;
-}
-function bladderCard(t) {
-  const ep = openEp();
-  return `<section class="card bladder">
-    <div class="bl-h"><b>Water & bladder</b>${ep ? `<button class="flare-pill" data-a="tab" data-v="uti">UTI flare · day ${epDays(ep)}</button>` : `<button class="link" data-a="tab" data-v="uti">UTI tracker ${ic('right')}</button>`}</div>
-    ${waterBlock(t, true)}${peeBlock(t, true)}</section>`;
-}
-
-function utiForm(k) {
-  const u = uday(k), d = day(k), sym = u.sym || [];
-  return `<h3 class="sh-h">How's your bladder?</h3>
-  <div class="chips">${UTI_SYM.map(([id, l, e]) => `<button class="chip g-uti ${sym.includes(id) ? 'on' : ''}" data-a="uchip" data-d="${k}" data-v="${id}"><span>${e}</span>${l}</button>`).join('')}
-    <button class="chip ${!sym.length ? 'on g-ok' : ''}" data-a="uclear" data-d="${k}">✨ All good</button></div>
-  ${sym.length ? `<label class="painl">Pain / discomfort: <b id="painOut">${u.pain ?? 0}</b>/10<input type="range" min="0" max="10" value="${u.pain ?? 0}" data-f="upain" data-d="${k}"/></label>` : ''}
-  ${sym.some(x => RED.includes(x)) ? `<div class="redflag">⚠️ Fever, back or side pain, blood or nausea can mean the infection is spreading. Get seen today — don't wait it out.</div>` : ''}
-  <h3 class="sh-h">Water</h3>${waterBlock(k)}
-  <h3 class="sh-h">Pee</h3>${peeBlock(k)}
-  <h3 class="sh-h">Sex & drinks</h3>
-  <label class="toggle"><span>💞 Sex</span><input type="checkbox" data-f="usex" data-d="${k}" ${d.sex ? 'checked' : ''}/><i></i></label>
-  ${d.sex ? `<label class="toggle"><span>🚽 Peed within 30 min after</span><input type="checkbox" data-f="upeed" data-d="${k}" ${u.peedAfter ? 'checked' : ''}/><i></i></label>` : ''}
-  <div class="drinks"><span>🍸 Drinks <small>alcohol, nights out</small></span><span class="w-btns">${u.drinks ? `<button class="pill-btn ghost" data-a="drink" data-d="${k}" data-v="-1">−</button>` : ''}<b>${u.drinks || 0}</b><button class="pill-btn" data-a="drink" data-d="${k}" data-v="1">+1</button></span></div>
-  <h3 class="sh-h">Urine pH <small class="inl">if you test with strips</small></h3>
-  <div class="chips">${PHS.map(p => `<button class="chip ph-chip ${u.ph === p ? 'on' : ''} ${+p > 6 ? 'hi' : ''}" data-a="uph" data-d="${k}" data-v="${p}">${p}</button>`).join('')}</div>
-  <h3 class="sh-h">Note</h3><textarea rows="3" data-f="unote" data-d="${k}" placeholder="Anything worth remembering…">${esc(u.note || '')}</textarea>`;
-}
-
-function utiPatterns() {
-  const s = S(), eps = [...s.uti.episodes].sort((x, y) => x.start.localeCompare(y.start)), a = A();
-  if (!eps.length) return '';
-  const t = D.today(), y1 = eps.filter(e => e.start >= D.add(t, -365)).length, m6 = eps.filter(e => e.start >= D.add(t, -182)).length;
-  let sex = 0, noPee = 0, phHi = 0, phN = 0, drinks = 0, low = 0, wN = 0; const phases = {};
-  for (const e of eps) {
-    const win = D.range(D.add(e.start, -3), e.start);
-    const sd = win.filter(k => s.days[k]?.sex);
-    if (sd.length) { sex++; if (sd.some(k => !s.uti.days[k]?.peedAfter)) noPee++; }
-    const phs = win.map(k => s.uti.days[k]?.ph).filter(Boolean); if (phs.length) { phN++; if (phs.some(p => +p > 6)) phHi++; }
-    if (win.some(k => s.uti.days[k]?.drinks)) drinks++;
-    const ws = win.map(k => s.uti.days[k]?.water).filter(Boolean); if (ws.length) { wN++; if (ws.some(w => w < 1500)) low++; }
-    const p = phaseOn(s, a, e.start); const pn = p ? PHASES[p.phase].name : 'Unknown'; phases[pn] = (phases[pn] || 0) + 1;
-  }
-  const n = eps.length, row = (l, v) => `<div class="pat"><span>${l}</span><b>${v}</b></div>`;
-  return `<h2 class="sec">Your patterns</h2><section class="card">
-    <h3 class="serif">${y1} UTI${y1 === 1 ? '' : 's'} in the last 12 months · ${m6} in the last 6</h3>
-    <small class="eyebrow">In the 3 days before each one started</small>
-    ${row('Sex', `${sex} of ${n}`)}${sex ? row('…without peeing soon after', `${noPee} of ${sex}`) : ''}
-    ${row('Urine pH above 6', phN ? `${phHi} of ${phN} tested` : 'no pH logged')}
-    ${row('Alcohol', `${drinks} of ${n}`)}
-    ${row('Under 1.5 L water on a day', wN ? `${low} of ${wN} tracked` : 'no water logged')}
-    ${row('Cycle phase at the start', Object.entries(phases).map(([k, v]) => `${k} ${v}`).join(' · '))}
-    <p class="tiny muted">Counts only what you've logged — the more you track, the clearer this gets.</p></section>`;
-}
-
-function viewUti() {
-  const s = S(), t = D.today(), ep = openEp();
-  const eps = [...s.uti.episodes].sort((x, y) => y.start.localeCompare(x.start));
-  const lastEnd = eps.find(e => e.end);
-  const sub = ep ? `Flare · day ${epDays(ep)}` : lastEnd ? `${D.diff(lastEnd.end, t)} days since your last UTI` : 'Bladder, water and UTI flares';
-  const sym = uday(t).sym || [];
-  return `${header('UTI tracker', sub)}
-  ${ep ? `<section class="card flare"><div class="fl-h"><b class="serif">Flare · day ${epDays(ep)}</b><small>since ${D.fmt(ep.start, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
-    <p>${ep.treatment ? `Treatment: <b>${esc(ep.treatment)}</b>${ep.txStart ? ` from ${D.fmt(ep.txStart)}` : ''}` : 'No treatment logged yet.'}${ep.orgs?.length ? `<br>Culture: <b>${ep.orgs.map(esc).join(', ')}</b>` : ''}</p>
-    ${!ep.treatment && epDays(ep) >= 2 ? '<p class="tiny">If it isn\'t settling within a day or two, or you\'re getting worse, get a urine test and see your doctor.</p>' : ''}
-    ${ep.treatment && ep.txStart && D.diff(ep.txStart, t) >= 2 && sym.length ? '<p class="tiny">Still symptomatic 48 h into treatment — worth calling your doctor; the culture may need checking against what you\'re taking.</p>' : ''}
-    <div class="two"><button class="btn small soft" data-a="epEdit" data-id="${ep.id}">${ic('edit')} Tests & treatment</button><button class="btn small primary" data-a="epEnd" data-id="${ep.id}">${ic('check')} It's gone</button></div></section>`
-    : sym.length ? `<section class="card flare soft"><p>You logged bladder symptoms today.</p><button class="btn small primary" data-a="epStart">Start tracking a flare</button></section>` : ''}
-  <h2 class="sec">Today</h2>
-  <section class="card uti-today">${utiForm(t)}</section>
-  ${utiPatterns()}
-  <h2 class="sec">History</h2>
-  <section class="card list">${eps.length ? eps.map(e => `<button class="row" data-a="epEdit" data-id="${e.id}"><span class="row-ic uti-ic">💧</span><div class="grow"><b>${D.fmt(e.start, { day: 'numeric', month: 'short', year: 'numeric' })}${e.end ? '' : ' · ongoing'}</b><small>${epDays(e)} day${epDays(e) > 1 ? 's' : ''}${e.orgs?.length ? ' · ' + e.orgs.map(esc).join(', ') : ''}${e.treatment ? ' · ' + esc(e.treatment) : ''}</small></div>${ic('right')}</button>`).join('') : '<p class="muted pad">No UTIs logged. Long may it last.</p>'}</section>
-  <button class="btn soft wide" data-a="epNew">${ic('plus')} Add a past UTI</button>
-  <p class="tiny muted pad">${ic('info')} Get seen promptly for fever, back or side pain, blood in your urine, vomiting, or no improvement 48 hours into antibiotics.</p>
-  <div class="spacer"></div>`;
-}
-
-function epSheet(id) {
-  const e = S().uti.episodes.find(x => x.id === id) || { start: D.today() };
-  const sel = (name, opts) => `<select name="${name}">${opts.map(o => `<option ${e[name] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
-  return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><div class="sh-nav"><div><b>${id ? 'UTI flare' : 'Add a past UTI'}</b><small>Tests, culture and treatment</small></div></div><span></span></div>
-  <form id="epForm" class="form" data-id="${id || ''}">
-    <div class="two"><label>Started<input type="date" name="start" value="${e.start}" max="${D.today()}" required/></label><label>Gone by<input type="date" name="end" value="${e.end || ''}" max="${D.today()}"/></label></div>
-    <label>Dipstick</label>
-    <div class="dip"><label>Leukocytes${sel('leu', DIP.leu)}</label><label>Nitrites${sel('nit', DIP.nit)}</label><label>Blood${sel('blood', DIP.blood)}</label></div>
-    <label>Culture result</label>
-    <div class="chips">${ORGS.map(o => `<label class="chip pick"><input type="checkbox" name="orgs" value="${o}" ${(e.orgs || []).includes(o) ? 'checked' : ''}/>${o}</label>`).join('')}</div>
-    <label>Resistant to<input name="resistant" value="${esc(e.resistant || '')}" placeholder="from the antibiogram"/></label>
-    <label>Sensitive to<input name="sensitive" value="${esc(e.sensitive || '')}"/></label>
-    <div class="two"><label>Treatment<input name="treatment" value="${esc(e.treatment || '')}" placeholder="what your doctor gave you"/></label><label>Started on<input type="date" name="txStart" value="${e.txStart || ''}"/></label></div>
-    <label>Notes<textarea name="notes" rows="3">${esc(e.notes || '')}</textarea></label>
-    <button class="btn primary wide" type="submit">${ic('check')} Save</button>
-    ${id ? `<button class="btn ghost wide danger" type="button" data-a="epDel" data-id="${id}">Delete this UTI</button>` : ''}
-  </form>`;
-}
-function utiDaySheet(k) {
-  return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button><div class="sh-nav"><div><b>Bladder</b><small>${D.fmt(k, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div></div><button class="icon-btn done" data-a="close">${ic('check')}</button></div>${utiForm(k)}`;
-}
-
 // ---------- sheets ----------
 function openSheet(render, opts = {}) { ui.sheet = { render, ...opts }; drawSheet(true); }
 function closeSheet() {
@@ -649,6 +520,10 @@ function logSheet(k) {
   <h3 class="sh-h">Mood</h3>${chipRow('mood', k, true)}
   <h3 class="sh-h">Energy</h3><div class="energy">${OPTS.energy.map(([id, l, lv]) => `<button class="en ${d.energy === id ? 'on' : ''}" data-a="chip" data-g="energy" data-v="${id}" data-d="${k}" data-m="0"><span class="batt">${'<i></i>'.repeat(lv)}</span>${l}</button>`).join('')}</div>
   <h3 class="sh-h">Body & mind</h3>${chipRow('body', k, true)}
+  <h3 class="sh-h">UTI</h3>${chipRow('uti', k, true)}
+  ${(d.uti || []).some(x => ['fever', 'flank', 'blood'].includes(x)) ? '<div class="redflag">⚠️ Fever, back or side pain, or blood in your urine can mean the infection is spreading. Get seen today.</div>' : ''}
+  <h3 class="sh-h">Drinks & going out</h3>${chipRow('party', k, true)}
+  <h3 class="sh-h">Hydration</h3>${chipRow('hydration', k)}
   <h3 class="sh-h">Other</h3><label class="toggle"><span>💞 Intercourse</span><input type="checkbox" data-f="sex" data-d="${k}" ${d.sex ? 'checked' : ''}/><i></i></label>
   <h3 class="sh-h">Journal</h3><textarea id="note" rows="4" data-f="note" data-d="${k}" placeholder="How are you feeling today?">${esc(d.note || '')}</textarea>
   <button class="btn soft wide" data-a="editSleep" data-d="${k}">${ic('moon')} ${S().sleep[k] ? 'Edit' : 'Add'} sleep for this night</button>`;
@@ -736,8 +611,7 @@ function settingsSheet() {
     <label>Usual cycle length<input type="number" name="defaultCycle" min="15" max="90" value="${p.defaultCycle}"/></label></div>
     <p class="tiny muted">Used only until you've logged a few cycles.</p>
     <label>Fertile window & ovulation estimates<select name="fertileMode"><option value="auto" ${p.fertileMode === 'auto' ? 'selected' : ''}>Only when my cycles are regular</option><option value="on" ${p.fertileMode === 'on' ? 'selected' : ''}>Always (when there's a prediction)</option><option value="off" ${p.fertileMode === 'off' ? 'selected' : ''}>Never</option></select></label>
-    <div class="two"><label>Daily steps goal<input type="number" name="stepsGoal" min="1000" step="500" value="${p.stepsGoal || 8000}"/></label>
-    <label>Water goal (ml)<input type="number" name="waterGoal" min="500" step="250" value="${p.waterGoal || 2000}"/></label></div>
+    <label>Daily steps goal<input type="number" name="stepsGoal" min="1000" step="500" value="${p.stepsGoal || 8000}"/></label>
     <button class="btn primary wide" type="submit">${ic('check')} Save</button>
   </form>
   <h3 class="sh-h">Apple Health</h3><button class="btn soft wide" data-a="guide">${ic('sync')} Health sync setup</button>
@@ -768,7 +642,7 @@ function searchSheet(q = '') {
   let res = '';
   if (q.length >= 2) {
     const days = Object.entries(S().days).filter(([k, d]) => {
-      const txt = [d.note, d.bleed && label('bleed', d.bleed), ...(d.pain || []).map(v => label('pain', v)), ...(d.mood || []).map(v => label('mood', v)), ...(d.body || []).map(v => label('body', v)), d.energy && 'energy ' + d.energy].join(' ').toLowerCase();
+      const txt = [d.note, d.bleed && label('bleed', d.bleed), ...(d.pain || []).map(v => label('pain', v)), ...(d.mood || []).map(v => label('mood', v)), ...(d.body || []).map(v => label('body', v)), ...(d.uti || []).map(v => label('uti', v) + ' uti'), ...(d.party || []).map(v => label('party', v)), d.hydration && label('hydration', d.hydration), d.energy && 'energy ' + d.energy].join(' ').toLowerCase();
       return txt.includes(q);
     }).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 30);
     res = `${days.length ? `<h4 class="sh-sub">Your log · ${days.length} day${days.length > 1 ? 's' : ''}</h4>${days.map(([k, d]) => `<button class="row" data-a="log" data-d="${k}"><div class="grow"><b>${D.long(k)}</b><small>${esc((d.note || '').slice(0, 90))}</small></div>${ic('right')}</button>`).join('')}` : ''}
@@ -830,19 +704,6 @@ document.addEventListener('visibilitychange', () => {
 const go = v => { ui.view = v; renderView(true); };
 const actions = {
   close: closeSheet,
-  uchip: d => { const cur = new Set(uday(d.d).sym || []); cur.has(d.v) ? cur.delete(d.v) : cur.add(d.v); setU(d.d, { sym: [...cur] }); },
-  uclear: d => setU(d.d, { sym: [], pain: null }),
-  water: d => { setU(d.d, { water: Math.max(0, (uday(d.d).water || 0) + +d.v) }); if (+d.v > 0) navigator.vibrate?.(8); },
-  pee: d => { const now = new Date(), tm = d.d === D.today() ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` : ''; setU(d.d, { pees: [...(uday(d.d).pees || []), tm] }); navigator.vibrate?.(8); },
-  peeUndo: d => setU(d.d, { pees: (uday(d.d).pees || []).slice(0, -1) }),
-  drink: d => setU(d.d, { drinks: Math.max(0, (uday(d.d).drinks || 0) + +d.v) }),
-  uph: d => setU(d.d, { ph: uday(d.d).ph === d.v ? null : d.v }),
-  utiDay: d => openSheet(() => utiDaySheet(d.d), { tall: true }),
-  epStart: () => { const e = { id: uid(), start: D.today() }; S().uti.episodes.push(e); save(); },
-  epNew: () => openSheet(() => epSheet(null), { tall: true }),
-  epEdit: d => openSheet(() => epSheet(d.id), { tall: true }),
-  epEnd: d => { const e = S().uti.episodes.find(x => x.id === d.id); e.end = D.today(); save(); toast('Glad it\'s gone 💛'); },
-  epDel: d => { if (!confirm('Delete this UTI from your history?')) return; S().uti.episodes = S().uti.episodes.filter(x => x.id !== d.id); save(); closeSheet(); },
   tab: d => go(d.v),
   search: () => openSheet(() => searchSheet($('#searchIn')?.value || ''), { tall: true }),
   settings: () => openSheet(settingsSheet, { tall: true }),
@@ -893,8 +754,8 @@ const actions = {
     const top = topSymptoms(); if (top.length) lines.push('', 'Most logged symptoms (90 days): ' + top.map(t => `${t.name} ${t.n}×`).join(', '));
     const nights = Object.entries(s.sleep).filter(([k]) => k >= D.add(D.today(), -30)).map(([, n]) => n.asleepMin);
     if (nights.length) lines.push(`Average sleep (30 days): ${hm(nights.reduce((a, b) => a + b) / nights.length)}`);
-    const ue = [...s.uti.episodes].sort((x, y) => y.start.localeCompare(x.start)).filter(e => e.start >= D.add(D.today(), -365));
-    if (ue.length) lines.push('', `UTIs in the last 12 months: ${ue.length}`, ...ue.map(e => `• ${D.fmt(e.start, { day: 'numeric', month: 'short', year: 'numeric' })}, ${epDays(e)} days${e.orgs?.length ? ' · ' + e.orgs.join(', ') : ''}${e.resistant ? ' · resistant: ' + e.resistant : ''}${e.treatment ? ' · ' + e.treatment : ''}`));
+    const ud = Object.entries(s.days).filter(([k, d]) => k >= D.add(D.today(), -365) && (d.uti || []).some(x => x !== 'antibiotics')).map(([k]) => k).sort();
+    if (ud.length) lines.push('', `Days with UTI symptoms (12 months): ${ud.length}, most recent ${D.fmt(ud.at(-1), { day: 'numeric', month: 'short' })}`);
     const qs = s.doctorQs.filter(q => !q.done); if (qs.length) lines.push('', 'My questions:', ...qs.map(q => '• ' + q.text));
     const text = lines.join('\n');
     try { if (navigator.share) await navigator.share({ title: 'Cycle summary', text }); else { await navigator.clipboard.writeText(text); toast('Summary copied'); } } catch {}
@@ -922,8 +783,6 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'searchIn') { const pos = t.selectionStart; drawSheet(); const n = $('#searchIn'); n.focus(); n.setSelectionRange(pos, pos); return; }
-  if (t.dataset.f === 'upain') { $('#painOut').textContent = t.value; clearTimeout(t._t); t._t = setTimeout(() => setU(t.dataset.d, { pain: +t.value }, true), 300); return; }
-  if (t.dataset.f === 'unote') { clearTimeout(t._t); t._t = setTimeout(() => setU(t.dataset.d, { note: t.value }, true), 400); return; }
   if (t.dataset.f === 'note') { clearTimeout(t._t); t._t = setTimeout(() => setDay(t.dataset.d, { note: t.value }, true), 400); return; }
   if (t.form?.id === 'sleepForm') {
     const f = new FormData(t.form), m = Math.max(0, minutesBetween(f.get('bed'), f.get('wake')) - (+f.get('awake') || 0));
@@ -932,8 +791,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.f === 'sex' || t.dataset.f === 'usex') setDay(t.dataset.d, { sex: t.checked });
-  if (t.dataset.f === 'upeed') setU(t.dataset.d, { peedAfter: t.checked });
+  if (t.dataset.f === 'sex') setDay(t.dataset.d, { sex: t.checked });
   if (t.id === 'importFile' && t.files[0]) {
     t.files[0].text().then(txt => { try { importJSON(txt); toast('Backup restored'); closeSheet(); } catch (err) { toast(err.message); } });
   }
@@ -958,14 +816,8 @@ document.addEventListener('submit', e => {
     if (f.dataset.id) Object.assign(s.meds.find(x => x.id === f.dataset.id), m); else s.meds.push({ id: uid(), created: D.today(), ...m });
     save(); closeSheet(); return;
   }
-  if (f.id === 'epForm') {
-    const e = { start: fd.get('start'), end: fd.get('end') || null, leu: fd.get('leu'), nit: fd.get('nit'), blood: fd.get('blood'), orgs: fd.getAll('orgs'), resistant: fd.get('resistant').trim(), sensitive: fd.get('sensitive').trim(), treatment: fd.get('treatment').trim(), txStart: fd.get('txStart') || null, notes: fd.get('notes').trim() };
-    if (e.end && e.end < e.start) return toast('The end date is before the start');
-    if (f.dataset.id) Object.assign(s.uti.episodes.find(x => x.id === f.dataset.id), e); else s.uti.episodes.push({ id: uid(), ...e });
-    save(); closeSheet(); toast('Saved'); return;
-  }
   if (f.id === 'settingsForm') {
-    Object.assign(s.profile, { name: fd.get('name').trim(), periodLength: +fd.get('periodLength') || 5, defaultCycle: +fd.get('defaultCycle') || 29, fertileMode: fd.get('fertileMode'), stepsGoal: +fd.get('stepsGoal') || 8000, waterGoal: +fd.get('waterGoal') || 2000 });
+    Object.assign(s.profile, { name: fd.get('name').trim(), periodLength: +fd.get('periodLength') || 5, defaultCycle: +fd.get('defaultCycle') || 29, fertileMode: fd.get('fertileMode'), stepsGoal: +fd.get('stepsGoal') || 8000 });
     save(); closeSheet(); toast('Saved'); return;
   }
   if (f.id === 'onboardForm') {
@@ -978,7 +830,7 @@ document.addEventListener('submit', e => {
 
 // ---------- render ----------
 function renderView(scrollTop) {
-  const v = { today: viewToday, calendar: viewCalendar, insights: viewInsights, wellness: viewWellness, uti: viewUti }[ui.view];
+  const v = { today: viewToday, calendar: viewCalendar, insights: viewInsights, wellness: viewWellness }[ui.view];
   const y = window.scrollY;
   $('#view').innerHTML = v();
   window.scrollTo(0, scrollTop ? 0 : y);
@@ -986,7 +838,7 @@ function renderView(scrollTop) {
   const a = A(); document.documentElement.dataset.phase = a.phase || 'unknown';
 }
 function shell() {
-  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['insights', 'chart', 'Insights'], ['wellness', 'leaf', 'Wellness'], ['uti', 'drop', 'UTI']];
+  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['insights', 'chart', 'Insights'], ['wellness', 'leaf', 'Wellness']];
   document.body.innerHTML = `<main id="view"></main>
   <nav class="tabbar">${tabs.map(([v, i, l]) => `<button data-a="tab" data-v="${v}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
   <div id="sheet"></div>`;

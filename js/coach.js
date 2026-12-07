@@ -57,13 +57,16 @@ export function context(state, a) {
   if (d.energy === 'exhausted') { level = cap(level, 'easy'); reasons.push('You logged feeling exhausted'); }
   else if (d.energy === 'low') { level = down(level); reasons.push('You logged low energy'); }
   else if (d.energy === 'high' && level === 'moderate' && !sl.short) { level = 'hard'; reasons.push('You logged high energy — go with it if you want'); }
-  const u = (state.uti && state.uti.days[k]) || {};
-  const bladder = (u.sym || []).length > 0;
-  if (bladder) { level = cap(level, 'easy'); reasons.push('You logged bladder symptoms — keep it gentle today'); }
-  if (u.drinks && !sl.short) reasons.push('Drinks yesterday or today can drag on recovery');
+  const yd = state.days[D.add(k, -1)] || {};
+  const bladder = (d.uti || []).some(x => x !== 'antibiotics');
+  const party = (d.party || []).length > 0, partyY = (yd.party || []).some(x => x !== 'drinks') || (yd.party || []).includes('drinks');
+  const dry = ['dehydrated', 'low'].includes(d.hydration);
+  if (bladder) { level = cap(level, 'easy'); reasons.push('You logged UTI symptoms — keep it gentle today'); }
+  if ((d.party || []).includes('hungover') || (partyY && !party)) { level = down(level); reasons.push('After drinking, your body is still recovering — one notch easier'); }
+  if (dry) { level = cap(level, 'moderate'); reasons.push('You logged being dehydrated — no all-out sessions until you\'ve caught up on fluids'); }
   if (has('cramps', 'pelvic', 'headache', 'nausea')) { level = cap(level, 'easy'); reasons.push(`You logged ${sym.filter(s => ['cramps', 'pelvic', 'headache', 'nausea'].includes(s)).map(labelAny).join(', ').toLowerCase()}`); }
 
-  return { phase, sub, conf: a.phaseConf, sl, sym, has, level, reasons, energy: d.energy, today: k, bladder, water: u.water || 0, waterGoal: state.profile.waterGoal || 2000 };
+  return { phase, sub, conf: a.phaseConf, sl, sym, has, level, reasons, energy: d.energy, today: k, bladder, party: party || partyY, hung: (d.party || []).includes('hungover'), dry };
 }
 
 // ---------- movement ----------
@@ -106,9 +109,10 @@ export function food(c) {
   if (c.has('cramps')) you.push(['Warm drinks and ginger', 'Ginger has decent evidence for period pain', '🫚', 'you']);
   if (c.has('fatigue') || c.energy === 'exhausted') you.push(['Don\'t skip meals', 'Low fuel on a tired day makes everything heavier', '🥪', 'you']);
   if (c.has('nausea')) you.push(['Small, plain, frequent meals', 'Crackers, toast, rice; sip water through the day', '🍘', 'you']);
-  if (c.bladder) { you.unshift(['Sip water steadily all day', 'Little and often keeps your bladder flushing — aim past your water goal', '💧', 'you']); you.splice(1, 0, ['Skip alcohol and go easy on coffee and fizzy drinks', 'They can make bladder symptoms feel worse', '🚫', 'you']); }
-  else if (c.water < c.waterGoal / 2 && new Date().getHours() >= 15) you.unshift(['Catch up on water', `You're under half your water goal so far today`, '💧', 'you']);
-  out.push(...you.slice(0, c.bladder ? 3 : 2));
+  if (c.dry && !c.bladder) you.unshift(['Catch up on fluids', 'A big glass now, then little and often — soups and fruit count too', '💧', 'you']);
+  if (c.party || c.hung) you.unshift(['Rehydrate and eat a real meal', 'Water, something salty and some protein help more than another coffee', '🍳', 'you']);
+  if (c.bladder) { you.unshift(['Sip water steadily all day', 'Little and often keeps your bladder flushing', '💧', 'you']); you.splice(1, 0, ['Skip alcohol and go easy on coffee and fizzy drinks', 'They can make UTI symptoms feel worse', '🚫', 'you']); }
+  out.push(...you.slice(0, 3));
   for (const f of PHASE_FOOD[c.phase]) out.push([...f, 'phase']);
   return out;
 }

@@ -31,7 +31,6 @@ const fresh = () => ({
   medLog: {},   // date -> { 'id@HH:MM': 'taken' | 'skipped' }
   doctorQs: [], // { id, text, createdAt, done }
   dismissedNotes: [],
-  uti: { days: {}, episodes: [] }, // bladder check-ins and UTI episodes
   lastSync: null,
 });
 
@@ -42,7 +41,15 @@ export function load() {
   try { state = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); }
   catch { state = fresh(); }
   state.profile = Object.assign(fresh().profile, state.profile);
-  state.uti = Object.assign({ days: {}, episodes: [] }, state.uti);
+  if (state.uti) { // fold the short-lived separate UTI tracker into day logs
+    for (const [k, u] of Object.entries(state.uti.days || {})) {
+      const d = state.days[k] = state.days[k] || {};
+      if (u.sym?.length) d.uti = [...new Set([...(d.uti || []), ...u.sym.filter(x => ['burning', 'urgency', 'frequency', 'pressure', 'cloudy', 'blood', 'fever', 'flank'].includes(x))])];
+      if (u.drinks) d.party = [...new Set([...(d.party || []), 'drinks'])];
+      if (!Object.keys(d).length) delete state.days[k];
+    }
+    delete state.uti;
+  }
   return state;
 }
 export const S = () => state;
@@ -76,7 +83,6 @@ export function importJSON(text) {
   if (!data || typeof data !== 'object' || !('days' in data)) throw new Error('This does not look like a Cycle backup.');
   state = Object.assign(fresh(), data);
   state.profile = Object.assign(fresh().profile, data.profile || {});
-  state.uti = Object.assign({ days: {}, episodes: [] }, data.uti);
   save();
 }
 export function wipe() { state = fresh(); save(); }

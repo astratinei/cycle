@@ -6,10 +6,13 @@ export const OPTS = {
   pain: [['cramps', 'Cramps', '⚡'], ['pelvic', 'Pelvic pain', '🌀'], ['headache', 'Headache', '🤕'], ['back', 'Back pain', '🦴'], ['breasts', 'Breast tenderness', '💗'], ['joints', 'Joint pain', '🦵']],
   mood: [['happy', 'Happy', '😊'], ['calm', 'Calm', '🌿'], ['energetic', 'Energetic', '✨'], ['sensitive', 'Sensitive', '🫧'], ['sad', 'Sad', '🌧️'], ['anxious', 'Anxious', '🌪️'], ['irritable', 'Irritable', '🌶️'], ['swings', 'Mood swings', '🎢'], ['stressed', 'Stressed', '📈'], ['low', 'Low', '☁️']],
   energy: [['exhausted', 'Exhausted', 1], ['low', 'Low', 2], ['okay', 'Okay', 3], ['high', 'High', 4]],
+  uti: [['burning', 'Burning', '🔥'], ['urgency', 'Urgency', '⏱️'], ['frequency', 'Peeing often', '🔁'], ['pressure', 'Bladder pressure', '🎈'], ['cloudy', 'Cloudy / smelly urine', '🌫️'], ['blood', 'Blood in urine', '🩸'], ['fever', 'Fever / chills', '🌡️'], ['flank', 'Back / side pain', '⚠️'], ['antibiotics', 'On antibiotics', '💊']],
+  party: [['drinks', 'Drinks', '🍸'], ['party', 'Party / night out', '🎉'], ['hungover', 'Hungover', '🥴']],
+  hydration: [['dehydrated', 'Dehydrated', '🏜️'], ['low', 'Drank too little', '🥤'], ['good', 'Well hydrated', '💧']],
   body: [['fatigue', 'Fatigue', '😴'], ['brainfog', 'Brain fog', '🌫️'], ['insomnia', 'Insomnia', '🌙'], ['bloating', 'Bloating', '🎈'], ['acne', 'Acne', '🔴'], ['hairfall', 'Hair fall', '💇‍♀️'], ['cravings', 'Cravings', '🍫'], ['nausea', 'Nausea', '🤢'], ['discharge', 'Discharge', '💧']],
 };
 export const label = (group, id) => (OPTS[group].find(o => o[0] === id) || [id, id])[1];
-export const labelAny = id => { for (const g of ['pain', 'mood', 'body']) { const o = OPTS[g].find(x => x[0] === id); if (o) return o[1]; } return id; };
+export const labelAny = id => { for (const g of ['pain', 'mood', 'body', 'uti', 'party']) { const o = OPTS[g].find(x => x[0] === id); if (o) return o[1]; } return id; };
 export const ENERGY_SCORE = { exhausted: 20, low: 42, okay: 66, high: 90 };
 export const MOOD_DELTA = { happy: 6, calm: 5, energetic: 6, sensitive: -2, sad: -6, anxious: -6, irritable: -4, swings: -4, stressed: -5, low: -6 };
 
