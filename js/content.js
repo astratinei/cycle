@@ -74,9 +74,9 @@ export const PHASES = {
       ['Bloated or tender breasts', 'progesterone affects fluid balance and breast tissue.'],
       ['Irritable, anxious, low or up-and-down (late luteal)', 'estrogen and progesterone fall fast before a period — this is the PMS window.'],
       ['Breakouts', 'skin is more reactive to androgens before a period.'],
-      ['Less interested in sex', 'desire often dips as progesterone rises and hormones fall before a period.'],
+      ['Libido shifting (either way)', 'some people dip after ovulation; many peak right before their period, when progesterone falls away and blood flow to the pelvis increases.'],
     ],
-    common: ['bloating', 'breasts', 'cravings', 'irritable', 'swings', 'anxious', 'sensitive', 'acne', 'insomnia', 'fatigue', 'low', 'headache', 'liblow'],
+    common: ['bloating', 'breasts', 'cravings', 'irritable', 'swings', 'anxious', 'sensitive', 'acne', 'insomnia', 'fatigue', 'low', 'headache', 'liblow', 'libhigh'],
   },
   unknown: {
     name: 'Your rhythm', short: 'Follow your body', days: '',
