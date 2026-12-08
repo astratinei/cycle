@@ -13,7 +13,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'food', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 15;
+const APP_VERSION = 16;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', '🌅'], ['With breakfast', '08:30', '🥐'], ['Midday', '12:00', '☀️'], ['With lunch', '13:00', '🥗'], ['Afternoon', '15:30', '🌤️'], ['With dinner', '19:00', '🍽️'], ['Evening', '20:30', '🌆'], ['Bedtime', '22:30', '🌙']];

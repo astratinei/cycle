@@ -101,6 +101,7 @@ function viewToday() {
   ${!check && recentSore ? `<section class="warn">
     <p><strong>Your back was ${lastBack.back === 'flare' ? 'flaring' : 'sore'} after ${h(lastBack.title.toLowerCase())} on ${shortDate(lastBack.date)}.</strong>
     Repeat that week's loads next time: no extra weight and no extra sets.${lastBack.back === 'flare' ? ' Numbness in the groin or saddle area, leg weakness, or bladder or bowel changes mean see a doctor.' : ''}</p>
+    <button class="undo" data-act="backReset" data-id="${lastBack.id}">Change answer</button>
   </section>` : ''}
 
   <section class="glass">
@@ -273,6 +274,7 @@ function sessionCard(s) {
     </button>
     ${open ? `<div class="card-b">
       ${back ? `<p class="backline ${s.back}">${back}</p>` : ''}
+      ${s.exercises.some(e => EX[e.key]?.glute && e.sets.some(t => t.done)) ? `<div class="seg sm" aria-label="Back the next morning">${['fine', 'sore', 'flare'].map(v => `<button data-act="back" data-id="${s.id}" data-v="${v}" aria-pressed="${s.back === v}">${{ fine: 'Back fine', sore: 'A bit sore', flare: 'Flare' }[v]}</button>`).join('')}</div>` : ''}
       ${s.notes ? `<p class="note">${h(s.notes)}</p>` : ''}
       <table>${s.exercises.filter(e => e.sets.some(t => t.done)).map(e => `<tr><th>${h(st.exName(e))}</th><td>${e.sets.filter(t => t.done).map(t => `<span class="${t.done ? '' : 'skip'}">${EX[e.key]?.kind === 'load' || (!EX[e.key] && t.w) ? `${h(t.w || '–')}×${h(t.r || '–')}` : h(t.r || '–')}</span>`).join('')}</td></tr>`).join('')}</table>
       <div class="card-a"><button data-act="edit" data-id="${s.id}">Edit</button><button data-act="del" data-id="${s.id}" class="quiet">Delete</button></div>
@@ -442,6 +444,7 @@ const actions = {
     ui.exIdx = 0; ui.editing = null; persist(); keepAwake(true); go('session');
   },
   back: b => { const s = S.sessions.find(x => x.id === b.dataset.id); if (s) { s.back = b.dataset.v; persist(); toast(b.dataset.v === 'fine' ? 'Noted. Carry on as planned.' : 'Noted. Repeat those loads next time.'); render(); } },
+  backReset: b => { const s = S.sessions.find(x => x.id === b.dataset.id); if (s) { s.back = null; persist(); render(); } },
   ex: b => { const i = +b.dataset.i; const s = cur(); if (i < 0 || i >= s.exercises.length) return; ui.exIdx = i; render(false); },
   warm: b => { const s = S.active, i = +b.dataset.i; s.warmDone = s.warmDone.includes(i) ? s.warmDone.filter(x => x !== i) : [...s.warmDone, i]; persist();
     b.setAttribute('aria-pressed', s.warmDone.includes(i)); b.closest('details').querySelector('summary span').textContent = `${s.warmDone.length}/${tplById(s.template).warmup.length}`; },

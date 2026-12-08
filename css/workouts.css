@@ -60,7 +60,10 @@ ol.help { padding-left: 20px; } ol.help li { margin: 4px 0; }
 .seg button { padding: 12px 6px; border-radius: 12px; background: var(--input); text-align: center; font-weight: 600; font-size: 14px; }
 .seg button:active { background: var(--blush); }
 .warn { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; background: #F7E1E8; border-left: 3px solid var(--berry); font-size: 14px; color: var(--ink2); }
-.warn p { margin: 0; } .warn strong { color: var(--ink); }
+.warn p { margin: 0; }
+.undo { margin-top: 8px; font-weight: 700; font-size: 13.5px; color: var(--berry); }
+.seg.sm { margin: 0 0 12px; } .seg.sm button { padding: 9px 4px; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--plum); color: #FBF0F4; } .warn strong { color: var(--ink); }
 
 .tpls { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .tpl { display: flex; align-items: center; gap: 14px; padding: 16px 0 16px 16px; border-bottom: 1px solid var(--line); position: relative; }
