@@ -77,15 +77,22 @@ export function hasLog(k) {
   return Object.keys(d).some(f => !['plan', 'fromHealth', 'noHealth'].includes(f));
 }
 
-export function exportJSON() { return JSON.stringify(state, null, 2); }
+const WKEY = 'workout-v1'; // Workouts tab data, included in the same backup
+export function exportJSON() {
+  let workouts = null; try { workouts = JSON.parse(localStorage.getItem(WKEY) || 'null'); } catch {}
+  return JSON.stringify(workouts ? { ...state, workouts } : state, null, 2);
+}
 export function importJSON(text) {
   const data = JSON.parse(text);
   if (!data || typeof data !== 'object' || !('days' in data)) throw new Error('This does not look like a Cycle backup.');
-  state = Object.assign(fresh(), data);
-  state.profile = Object.assign(fresh().profile, data.profile || {});
+  const { workouts, ...rest } = data;
+  state = Object.assign(fresh(), rest);
+  state.profile = Object.assign(fresh().profile, rest.profile || {});
   save();
+  if (workouts && Array.isArray(workouts.sessions)) { try { localStorage.setItem(WKEY, JSON.stringify({ ...workouts, active: null })); } catch {} return true; }
+  return false;
 }
-export function wipe() { state = fresh(); save(); }
+export function wipe() { state = fresh(); save(); try { localStorage.removeItem(WKEY); } catch {} }
 
 // Ask the browser to keep our storage (no-op where unsupported)
 export async function persist() {

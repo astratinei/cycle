@@ -2,17 +2,18 @@ import { D, S, load, save, day, setDay, hasLog, uid, exportJSON, importJSON, wip
 import { analyze, estimatedDays, fertileDays, periodsPerYear, patternNotes, phaseOn, REF } from './cycle.js';
 import { parseHealth, applyHealth, shortcutURL, SHORTCUT_NAME, minutesBetween, hm } from './health.js';
 import { OPTS, label, PHASES, PHASE_ORDER, BLEED_INFO, ENERGY_SCORE, MOOD_DELTA } from './content.js';
-import { context, movement, food, routines, explain, LEVEL_NAME } from './coach.js';
+import { context, food, routines, LEVEL_NAME } from './coach.js';
+import { initWorkouts, sessionsOn } from './workouts/ui.js';
 
 load();
 if (!S().profile.medSlots) {
   for (const m of S().meds) if (m.times.length === 1 && m.times[0] === '08:00' && m.created === '2026-12-07') m.times = ['Morning'];
   S().profile.medSlots = true; save(true);
 }
-const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'phase', showRange: false, sheet: null };
+const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'food', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', '🌅'], ['With breakfast', '08:30', '🥐'], ['Midday', '12:00', '☀️'], ['With lunch', '13:00', '🥗'], ['Afternoon', '15:30', '🌤️'], ['With dinner', '19:00', '🍽️'], ['Evening', '20:30', '🌆'], ['Bedtime', '22:30', '🌙']];
@@ -23,6 +24,7 @@ const nf = n => Number(n).toLocaleString('en-GB');
 
 // ---------- icons ----------
 const I = {
+  lift: '<path d="M3.5 10v4M6.5 7.5v9M17.5 7.5v9M20.5 10v4M6.5 12h11"/>',
   home: '<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   chart: '<path d="M4 19.5h16M6.5 16l4-5 3.5 3 4.5-7"/>',
@@ -100,6 +102,18 @@ function ring(a, size = 270) {
   return out + '</svg>';
 }
 
+// ---------- workouts ----------
+function cycleInfo() {
+  const a = A(), c = context(S(), a), d = day(a.today);
+  return {
+    phase: c.phase, phaseName: c.phase === 'unknown' ? '' : `${PHASES[c.phase].name} phase`,
+    level: c.level, levelName: LEVEL_NAME[c.level], sleep: c.sl.has ? hm(c.sl.min) : '', shortSleep: !!c.sl.short,
+    bleeding: ['period', 'withdrawal'].includes(d.bleed), uti: !!c.bladder,
+  };
+}
+const MOVE_FOR = { hard: 'Your gym day or next planned session', moderate: 'Your next planned session', easy: 'Home session or short gym session', rest: 'Rest, stretching or a walk' };
+const hg = initWorkouts({ cycle: cycleInfo });
+
 // ---------- views ----------
 function header(title, sub = '') {
   return `<header class="top"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>
@@ -115,13 +129,13 @@ function predictionCard(a) {
     <p class="muted">${a.prediction.basis}</p></section>`;
   if (a.prediction && a.prediction.late) return `<section class="card pred">
     <h3 class="serif">A little later than usual</h3>
-    <p>Your period would usually have started by ${D.fmt(a.prediction.to)}. Cycles shift for lots of reasons — log it when it comes and Cycle will adjust.</p></section>`;
+    <p>Usually here by ${D.fmt(a.prediction.to)}. Log it when it comes.</p></section>`;
   const r = a.range;
-  const lead = a.mode === 'postpill' ? "Cycles after stopping the pill often vary, so we won't guess a date yet. We'll keep counting from your withdrawal bleed." : "Your cycles vary, so we won't guess a date. We'll keep counting from your last period.";
+  const lead = a.mode === 'postpill' ? 'No date yet: cycles vary after the pill.' : 'No date yet: your cycles vary.';
   return `<section class="card pred"><p class="lead">${lead}</p>
     ${ui.showRange && r ? (r.to >= a.today
-      ? `<div class="range-box"><b>Somewhere between ${D.fmt(r.from)} and ${D.fmt(r.to)}</b><span class="muted">${r.basis}. An estimate, not a promise.</span></div>`
-      : `<div class="range-box"><b>You're past the ${r.hi}-day mark</b><span class="muted">This cycle is already longer than ${a.mode === 'postpill' ? 'the usual post-pill range' : 'any of your recent ones'}, so there's no honest date to show. Cycle keeps counting.</span></div>`) : ''}
+      ? `<div class="range-box"><b>Somewhere between ${D.fmt(r.from)} and ${D.fmt(r.to)}</b><span class="muted">${r.basis}</span></div>`
+      : `<div class="range-box"><b>Past the ${r.hi}-day mark</b><span class="muted">Longer than ${a.mode === 'postpill' ? 'the usual post-pill range' : 'your recent cycles'}.</span></div>`) : ''}
     <button class="link" data-a="toggleRange">${ui.showRange ? 'Hide the estimated range' : 'Show an estimated range'} ${ic('right')}</button></section>`;
 }
 
@@ -155,39 +169,25 @@ function healthCard(t) {
 }
 
 function planItems(a) {
-  const c = context(S(), a), t = a.today, r = routines(c)[0], mv = movement(c).items[0];
+  const c = context(S(), a), t = a.today, r = routines(c)[0];
   return [
     { id: 'r:' + r.id, text: r.name, min: r.min || 5, a: 'well', d: 'routines' },
     { id: 'log', text: "Log today's mood and symptoms", min: 2, a: 'log', d: t, auto: hasLog(t) },
-    { id: 'm:' + mv[0], text: mv[0], min: mv[2] || 15, a: 'well', d: 'move' },
+    { id: 'move', text: MOVE_FOR[c.level], min: c.level === 'rest' ? 15 : c.level === 'easy' ? 30 : 60, a: 'tab', d: 'workouts', v: 'workouts', auto: sessionsOn(t).length > 0 },
   ];
 }
 
-const CONF = { estimated: 'estimated from your cycles', likely: 'likely, from days since your period', bleeding: 'you\'re bleeding', ongoing: 'period probably still going — log today to confirm' };
-function phaseCard(a, c, full) {
-  const ph = PHASES[c.phase], ex = explain(c);
-  const feel = full ? ph.feel : ph.feel.slice(0, 3);
-  return `<section class="card phase-card ph-${c.phase}">
-    <div class="pc-h"><span class="phase-pill">${ph.name}${c.phase === 'luteal' && c.sub === 'late' ? ' · late' : ''}</span>${c.conf ? `<small>${CONF[c.conf]}</small>` : ''}</div>
-    <p class="pc-what">${ph.what}</p>
-    ${ex.length ? `<div class="pc-you">${ex.map(l => `<p>✦ ${esc(l)}</p>`).join('')}</div>` : ''}
-    <h4 class="pc-sub">If you're feeling…</h4>
-    <ul class="feel">${feel.map(([f, why]) => `<li><b>${f}</b> — it might be because ${why}</li>`).join('')}</ul>
-    ${full ? '' : `<button class="link" data-a="well" data-d="phase">More about your phase ${ic('right')}</button>`}
-  </section>`;
-}
 const LVL_IC = { rest: '🛋️', easy: '🌿', moderate: '⚖️', hard: '🔥' };
 function basedOn(c) {
   const ph = PHASES[c.phase];
   return `<div class="based"><span class="ph-${c.phase}">${ph.name}</span><span class="sl-${c.sl.level ? c.sl.level.replace(' ', '') : 'none'}">${ic('moon')} ${c.sl.has ? hm(c.sl.min) : 'no sleep data'}</span>${c.energy ? `<span>Energy: ${label('energy', c.energy).toLowerCase()}</span>` : ''}</div>`;
 }
 function todayFor(a, c) {
-  const mv = movement(c), fd = food(c), rt = routines(c);
+  const fd = food(c), rt = routines(c), done = sessionsOn(a.today);
   return `<section class="card for-today">
     <div class="ft-h"><span class="lvl lvl-${c.level}">${LVL_IC[c.level]} ${LEVEL_NAME[c.level]}</span></div>
     ${basedOn(c)}
-    <ul class="why">${c.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-    <button class="ft-row" data-a="well" data-d="move"><span class="ft-ic mv">🏃‍♀️</span><div class="grow"><small>Move</small><b>${mv.items[0][0]}${mv.items[0][2] ? ` · ${mv.items[0][2]} min` : ''}</b></div>${ic('right')}</button>
+    <button class="ft-row" data-a="tab" data-v="workouts"><span class="ft-ic mv">🏋️‍♀️</span><div class="grow"><small>Move</small><b>${done.length ? `Done: ${esc(done.map(w => w.title).join(', '))}` : MOVE_FOR[c.level]}</b></div>${ic('right')}</button>
     <button class="ft-row" data-a="well" data-d="food"><span class="ft-ic nr">${fd[0][2]}</span><div class="grow"><small>Eat</small><b>${fd[0][0]}</b></div>${ic('right')}</button>
     <button class="ft-row" data-a="well" data-d="routines"><span class="ft-ic rt">🌙</span><div class="grow"><small>Routine</small><b>${rt[0].name}</b></div>${ic('right')}</button>
   </section>`;
@@ -223,7 +223,7 @@ function viewToday() {
         <span class="rc-k">${a.prediction || a.inPeriod ? 'Cycle day' : 'Day'}</span><span class="rc-num">${a.cycleDay}</span>
         <span class="rc-pill">${a.prediction && !a.prediction.late ? `Next period ${rangeFmt(a.prediction.from, a.prediction.to)}` : `since your ${since} · ${D.fmt(a.last.start)}`}</span>` : '<span class="rc-k">Start by logging<br>your last period</span>'}</div>
     </div>
-    <p class="hero-line">${a.mode === 'postpill' && !a.inPeriod ? 'Your body is finding its own rhythm after the pill — Cycle follows what you log.' : a.mode === 'empty' ? 'Log your last period and your cycle ring fills in.' : ph.line}</p>
+    ${a.mode === 'empty' ? '<p class="hero-line">Log your last period and your cycle ring fills in.</p>' : ''}
     <div class="legend"><span><i class="lg per"></i>Period</span>${a.prediction && !a.prediction.late ? '<span><i class="lg est"></i>Estimated</span>' : ''}${a.fertile ? '<span><i class="lg fert"></i>Fertile window</span>' : ''}<span><i class="lg tod"></i>Today</span></div>
   </section>
   ${predictionCard(a)}
@@ -234,15 +234,13 @@ function viewToday() {
   ${weekStrip(a, t)}
   ${healthCard(t)}
   ${notes.length ? `<button class="card notice" data-a="goInsights">${ic('steth')}<div class="grow"><small>Worth mentioning to a clinician</small><b>${esc(notes[0].title)}${notes.length > 1 ? ` + ${notes.length - 1} more` : ''}</b></div>${ic('right')}</button>` : ''}
-  <h2 class="sec">Your phase today</h2>
-  ${phaseCard(a, ctx)}
   <h2 class="sec">For today</h2>
   ${todayFor(a, ctx)}
   <h2 class="sec">Your gentle plan for today</h2>
   <section class="card list plan">${plan.map((p, i) => {
     const on = p.auto || done.includes(p.id);
     return `<div class="row"><button class="check ${on ? 'on' : ''}" data-a="plan" data-id="${p.id}" aria-label="Done">${on ? ic('check') : i + 1}</button>
-      <button class="grow plain" data-a="${p.a}" data-d="${p.d}"><b class="${on ? 'struck' : ''}">${p.text}</b></button><span class="mins">${p.min} min</span></div>`;
+      <button class="grow plain" data-a="${p.a}" data-d="${p.d}"${p.v ? ` data-v="${p.v}"` : ''}><b class="${on ? 'struck' : ''}">${p.text}</b></button><span class="mins">${p.min} min</span></div>`;
   }).join('')}</section>
   ${medsToday(t)}
   <h2 class="sec">Today's journal</h2>
@@ -289,13 +287,14 @@ function viewCalendar() {
     <p class="${bits.length ? '' : 'muted'}">${bits.length ? bits.map(b => `<span class="mini">${esc(b)}</span>`).join('') : 'Nothing logged'}</p>
     ${dd.fromHealth ? '<p class="tiny muted">Bleeding imported from Apple Health</p>' : ''}
     ${dd.note ? `<p class="note-q">“${esc(dd.note)}”</p>` : ''}
+    ${sessionsOn(k).length ? `<div class="dc-h dc-w">${sessionsOn(k).map(w => `<button class="plain" data-a="tab" data-v="workouts">${ic('lift')} ${esc(w.title)}${w.minutes ? ` · ${w.minutes} min` : ''}</button>`).join('')}</div>` : ''}
     ${(sl || st != null) ? `<div class="dc-h">${sl ? `<button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} ${hm(sl.asleepMin)} <small>${timeOf(sl.bed)}→${timeOf(sl.wake)}</small>${sl.edited ? ' <em class="badge">edited</em>' : ''}</button>` : ''}${st != null ? `<span>${ic('feet')} ${nf(st)} steps</span>` : ''}</div>` : `<div class="dc-h"><button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} Add sleep</button></div>`}
   </section>
   <section class="card key"><b>Key</b><div class="key-g">
     <span><i class="k per"></i>Period</span><span><i class="k wd"></i>Withdrawal bleed</span><span><i class="k spot"></i>Spotting / other bleeding</span>
     <span><i class="k est"></i>Estimated period</span>${a.fertile ? '<span><i class="k fert"></i>Fertile window (estimate)</span><span><i class="k ovu"></i>Ovulation (estimate)</span>' : ''}<span><i class="k tod"></i>Today</span><span><i class="k dots">•••</i>Logged symptoms or notes</span><span><i class="k sxk">♥</i>Intercourse</span><span><i class="k uxk">◆</i>UTI symptoms</span><span><i class="k pxk">✦</i>Drinks / party</span></div>
     <div class="key-ph">${PHASE_ORDER.map(p => `<span><i class="sw t-${p}"></i>${PHASES[p].name}</span>`).join('')}<span><i class="sw t-luteal tp"></i>Predicted</span></div>
-    <p class="tiny muted">${ic('info')} Phase colours are estimates: past phases are worked out backwards from when your next period came, and future ones only show when your cycles are regular. Striped = predicted.</p></section>
+    <p class="tiny muted">Phase colours are estimates. Striped = predicted.</p></section>
   <div class="spacer"></div>`;
 }
 
@@ -440,26 +439,14 @@ function viewDoctor() {
 }
 
 function viewWellness() {
-  const tabs = [['phase', 'Your phase'], ['move', 'Move'], ['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep & steps'], ['meds', 'Medications']];
+  const tabs = [['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep & steps'], ['meds', 'Medications']];
+  if (!tabs.some(t => t[0] === ui.well)) ui.well = 'food';
   const a = A(), c = context(S(), a), pk = c.phase;
   const seg = `<div class="seg scroll">${tabs.map(([v, l]) => `<button class="${ui.well === v ? 'on' : ''}" data-a="well" data-d="${v}">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (ui.well === 'phase') {
-    body = phaseCard(a, c, true) + `<h2 class="sec">The four phases</h2>` + PHASE_ORDER.map(p => {
-      const ph = PHASES[p];
-      return `<details class="card guide-ph ${p === pk ? 'cur' : ''}" ${p === pk ? 'open' : ''}><summary><span class="phase-dot ph-${p}"></span><div class="grow"><b>${ph.name} · ${ph.short}</b><small>${ph.days}</small></div>${p === pk ? '<em class="badge">now</em>' : ''}</summary>
-        <p>${ph.what}</p><ul class="feel">${ph.feel.map(([f, why]) => `<li><b>${f}</b> — ${why}</li>`).join('')}</ul></details>`;
-    }).join('') + `<p class="tiny muted pad">${ic('info')} Phases are estimates. When your cycles vary, Cycle only names a phase it can reasonably tell, and leans on your sleep and symptoms instead.</p>`;
-  } else if (ui.well === 'move') {
-    const mv = movement(c);
-    body = `<section class="card for-today"><div class="ft-h"><span class="lvl lvl-${c.level}">${LVL_IC[c.level]} ${mv.title}</span></div>${basedOn(c)}<ul class="why">${c.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>
-      <h2 class="sec">Workouts for today</h2><section class="card list">${mv.items.map(w => `<div class="row"><span class="row-ic mv">${ic('chart')}</span><div class="grow"><b>${w[0]}</b><small>${w[1]}</small>${w[2] ? `<span class="tags"><em>${w[2]} min</em></span>` : ''}</div></div>`).join('')}</section>
-      <section class="card soft-note"><p>${mv.note}</p></section>
-      <p class="tiny muted pad">If you feel better than this once you start, it's fine to do more — and fine to stop early if you feel worse.</p>`;
-  } else if (ui.well === 'food') {
+  if (ui.well === 'food') {
     const TAG = { sleep: ['After short sleep', 'sky'], you: ['For what you logged', 'coral'], phase: [`${PHASES[pk].name} phase`, 'ph'] };
-    body = `${basedOn(c)}<section class="card list">${food(c).map(f => `<div class="row"><span class="row-ic nr">${f[2]}</span><div class="grow"><b>${f[0]}</b><small>${f[1]}</small><span class="tags"><em class="t-${TAG[f[3]][1]}">${TAG[f[3]][0]}</em></span></div></div>`).join('')}</section>
-      <p class="tiny muted pad">Ideas, not rules — eat in a way that feels good.</p>`;
+    body = `${basedOn(c)}<section class="card list">${food(c).map(f => `<div class="row"><span class="row-ic nr">${f[2]}</span><div class="grow"><b>${f[0]}</b><small>${f[1]}</small><span class="tags"><em class="t-${TAG[f[3]][1]}">${TAG[f[3]][0]}</em></span></div></div>`).join('')}</section>`;
   } else if (ui.well === 'routines') {
     body = basedOn(c) + routines(c).map(r => `<section class="card ritual"><div class="rt-h"><b class="serif">${r.name}</b>${r.min ? `<span class="mins">${r.min} min</span>` : ''}</div><p class="muted rt-why">${r.why}</p><ol>${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>${r.min ? `<button class="btn small soft" data-a="timer" data-min="${r.min}" data-name="${esc(r.name)}">▶ Start ${r.min}-min timer</button>` : ''}</section>`).join('');
   } else if (ui.well === 'sleep') {
@@ -480,12 +467,12 @@ function viewWellness() {
       const k = D.add(D.today(), -i); if (m.created && k < m.created) continue;
       for (const t of m.times) { if (k === D.today() && slotHour(t) > new Date().toTimeString().slice(0, 5)) continue; sched++; if (s.medLog[k]?.[`${m.id}@${t}`] === 'taken') taken++; }
     }
-    body = `<section class="card soft-note"><p>I track what you already take and remind you kindly — I never suggest medicines or doses. That's your doctor's job, and I stay in my lane.</p>${sched ? `<span class="pillnum big">${Math.round(taken / sched * 100)}%</span><small class="muted"> taken, last 30 days</small>` : ''}</section>
+    body = `${sched ? `<section class="card soft-note"><span class="pillnum big">${Math.round(taken / sched * 100)}%</span><small class="muted"> taken, last 30 days</small></section>` : ''}
       ${medsToday(D.today()) || ''}
       <h2 class="sec">Your list</h2><section class="card list">${meds.length ? meds.map(m => `<button class="row" data-a="medEdit" data-id="${m.id}"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b><small>${m.dose ? esc(m.dose) + ' · ' : ''}${[...m.times].sort(bySlot).map(esc).join(' · ')}${m.active === false ? ' · paused' : ''}</small></div>${ic('right')}</button>`).join('') : '<p class="muted pad">Nothing added yet.</p>'}</section>
       <button class="btn soft wide" data-a="medEdit">${ic('plus')} Add medication or supplement</button>`;
   }
-  return `${header('Wellness', `${PHASES[pk].name} · ${PHASES[pk].short}`)}${seg}${body}<div class="spacer"></div>`;
+  return `${header('Wellness', pk === 'unknown' ? '' : `${PHASES[pk].name} phase`)}${seg}${body}<div class="spacer"></div>`;
 }
 
 // ---------- sheets ----------
@@ -781,7 +768,7 @@ const actions = {
     try { if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], title: 'Cycle backup' }); } catch { return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   },
-  wipe: () => { if (confirm('Delete everything in Cycle on this phone? Export a backup first if you might want it.')) { wipe(); closeSheet(); toast('All data deleted'); } },
+  wipe: () => { if (confirm('Delete everything in Cycle on this phone, workouts included? Export a backup first if you might want it.')) { wipe(); closeSheet(); toast('All data deleted'); setTimeout(() => location.reload(), 900); } },
 };
 
 document.addEventListener('click', e => {
@@ -802,7 +789,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.f === 'sex') setDay(t.dataset.d, { sex: t.checked });
   if (t.id === 'importFile' && t.files[0]) {
-    t.files[0].text().then(txt => { try { importJSON(txt); toast('Backup restored'); closeSheet(); } catch (err) { toast(err.message); } });
+    t.files[0].text().then(txt => { try { const hadWorkouts = importJSON(txt); toast('Backup restored'); closeSheet(); if (hadWorkouts) setTimeout(() => location.reload(), 900); } catch (err) { toast(err.message); } });
   }
 });
 document.addEventListener('submit', e => {
@@ -839,20 +826,27 @@ document.addEventListener('submit', e => {
 
 // ---------- render ----------
 function renderView(scrollTop) {
-  const v = { today: viewToday, calendar: viewCalendar, insights: viewInsights, wellness: viewWellness }[ui.view];
   const y = window.scrollY;
-  $('#view').innerHTML = v();
+  document.documentElement.dataset.tab = ui.view;
+  if (ui.view === 'workouts') {
+    if (hg.host.parentNode !== $('#view')) $('#view').replaceChildren(hg.host);
+    hg.render();
+  } else {
+    const v = { today: viewToday, calendar: viewCalendar, insights: viewInsights, wellness: viewWellness }[ui.view];
+    $('#view').innerHTML = v();
+  }
   window.scrollTo(0, scrollTop ? 0 : y);
   document.querySelectorAll('.tabbar [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === ui.view));
   const a = A(); document.documentElement.dataset.phase = a.phase || 'unknown';
 }
 function shell() {
-  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['insights', 'chart', 'Insights'], ['wellness', 'leaf', 'Wellness']];
+  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['workouts', 'lift', 'Workouts'], ['insights', 'chart', 'Insights'], ['wellness', 'leaf', 'Wellness']];
   document.body.innerHTML = `<main id="view"></main>
   <nav class="tabbar">${tabs.map(([v, i, l]) => `<button data-a="tab" data-v="${v}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
   <div id="sheet"></div>`;
 }
 onChange(() => { renderView(); if (ui.sheet) drawSheet(); });
+if (hg.inSession()) ui.view = 'workouts';
 shell(); renderView();
 if (!S().profile.onboarded && !Object.keys(S().days).length) openSheet(onboardSheet, { tall: true });
 // Updates: always re-check the service worker, and reload once when a new version takes over.

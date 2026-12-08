@@ -20,12 +20,12 @@ No account and no server. Your data stays on the phone.
 - **Insights:** median cycle, variation, periods per year, a cycle-length chart against the FIGO 24–38 day range, your most-logged symptoms, and "worth mentioning to a clinician" pattern notes.
 - **Doctor list:** keep questions for appointments and share a summary.
 - **My story:** energy, sleep and steps charts by week, month or 3 months, plus insights that connect them.
-- **Your phase:** what your current phase is doing and, if you're feeling a certain way, why that might be your cycle. It links what you logged today to your phase, and says when short sleep is the more likely cause.
-- **For today:** a rest, easy, moderate or go-for-it day, worked out from your phase, last night's sleep, recent sleep debt, and the energy and symptoms you logged. Wellness then gives matching workouts, food ideas (including what helps after a bad night) and routines with a timer.
+- **For today:** a rest, easy, moderate or go-for-it day, worked out from your phase, last night's sleep, recent sleep debt, and the energy and symptoms you logged. Wellness gives matching food ideas and routines with a timer.
+- **Workouts (formerly Hourglass):** the training plan with gym day, home sessions, short gym session and second hip thrust days; kg/reps logging with last time filled in, progress prompts, weekly glute sets, a next-morning back check, rest timer, reordering, past-session backlogging and pole/stretching/other activities. It shows Cycle's phase and day verdict, tags sessions with Period or Bad sleep automatically, and workouts appear on the calendar day card. The plan lives in `js/workouts/plan.js`.
 - **Wellness:** sleep & steps history and medications by time of day (it never suggests doses).
 - **Log this day** also covers libido (low, usual or high), UTI symptoms (with a warning for red-flag signs), drinks or a night out, and hydration. All of these feed into the day's suggestions.
 - **Calendar colours:** each day is tinted by cycle phase. Logged and past phases are solid, predicted ones are striped. ♥ marks intercourse, ◆ marks UTI symptoms and ✦ marks drinks or a night out.
-- **Backup:** export and restore a JSON file from Profile & settings.
+- **Backup:** export and restore a JSON file from Profile & settings. Workouts are included.
 
 ## Apple Health (steps + sleep)
 Apple only lets App Store apps read Health directly. Cycle uses a Shortcut to bring the data in.
