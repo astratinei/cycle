@@ -23,7 +23,7 @@ No account and no server. Your data stays on the phone.
 - **Your phase:** what your current phase is doing and, if you're feeling a certain way, why that might be your cycle. It links what you logged today to your phase, and says when short sleep is the more likely cause.
 - **For today:** a rest, easy, moderate or go-for-it day, worked out from your phase, last night's sleep, recent sleep debt, and the energy and symptoms you logged. Wellness then gives matching workouts, food ideas (including what helps after a bad night) and routines with a timer.
 - **Wellness:** sleep & steps history and medications by time of day (it never suggests doses).
-- **Log this day** also covers UTI symptoms (with a warning for red-flag signs), drinks or a night out, and hydration. All of these feed into the day's suggestions.
+- **Log this day** also covers libido (low, usual or high), UTI symptoms (with a warning for red-flag signs), drinks or a night out, and hydration. All of these feed into the day's suggestions.
 - **Calendar colours:** each day is tinted by cycle phase. Logged and past phases are solid, predicted ones are striped. ♥ marks intercourse, ◆ marks UTI symptoms and ✦ marks drinks or a night out.
 - **Backup:** export and restore a JSON file from Profile & settings.
 

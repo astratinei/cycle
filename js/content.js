@@ -8,11 +8,12 @@ export const OPTS = {
   energy: [['exhausted', 'Exhausted', 1], ['low', 'Low', 2], ['okay', 'Okay', 3], ['high', 'High', 4]],
   uti: [['burning', 'Burning', '🔥'], ['urgency', 'Urgency', '⏱️'], ['frequency', 'Peeing often', '🔁'], ['pressure', 'Bladder pressure', '🎈'], ['cloudy', 'Cloudy / smelly urine', '🌫️'], ['blood', 'Blood in urine', '🩸'], ['fever', 'Fever / chills', '🌡️'], ['flank', 'Back / side pain', '⚠️'], ['antibiotics', 'On antibiotics', '💊']],
   party: [['drinks', 'Drinks', '🍸'], ['party', 'Party / night out', '🎉'], ['hungover', 'Hungover', '🥴']],
+  libido: [['liblow', 'Low libido', '🧊'], ['libnormal', 'Usual libido', '🙂'], ['libhigh', 'High libido', '🔥']],
   hydration: [['dehydrated', 'Dehydrated', '🏜️'], ['low', 'Drank too little', '🥤'], ['good', 'Well hydrated', '💧']],
   body: [['fatigue', 'Fatigue', '😴'], ['brainfog', 'Brain fog', '🌫️'], ['insomnia', 'Insomnia', '🌙'], ['bloating', 'Bloating', '🎈'], ['acne', 'Acne', '🔴'], ['hairfall', 'Hair fall', '💇‍♀️'], ['cravings', 'Cravings', '🍫'], ['nausea', 'Nausea', '🤢'], ['discharge', 'Discharge', '💧']],
 };
 export const label = (group, id) => (OPTS[group].find(o => o[0] === id) || [id, id])[1];
-export const labelAny = id => { for (const g of ['pain', 'mood', 'body', 'uti', 'party']) { const o = OPTS[g].find(x => x[0] === id); if (o) return o[1]; } return id; };
+export const labelAny = id => { for (const g of ['pain', 'mood', 'body', 'uti', 'party', 'libido']) { const o = OPTS[g].find(x => x[0] === id); if (o) return o[1]; } return id; };
 export const ENERGY_SCORE = { exhausted: 20, low: 42, okay: 66, high: 90 };
 export const MOOD_DELTA = { happy: 6, calm: 5, energetic: 6, sensitive: -2, sad: -6, anxious: -6, irritable: -4, swings: -4, stressed: -5, low: -6 };
 
@@ -36,7 +37,7 @@ export const PHASES = {
       ['Headache', 'the drop in estrogen is a common headache trigger.'],
       ['Looser stools or bloating', 'prostaglandins affect the gut too.'],
     ],
-    common: ['cramps', 'back', 'fatigue', 'low', 'sad', 'headache', 'bloating', 'sensitive'],
+    common: ['cramps', 'back', 'fatigue', 'low', 'sad', 'headache', 'bloating', 'sensitive', 'liblow'],
   },
   follicular: {
     name: 'Follicular', short: 'Build momentum', days: 'After your period until ovulation',
@@ -46,9 +47,10 @@ export const PHASES = {
       ['More energy and motivation', 'rising estrogen tends to lift mood and drive.'],
       ['Clearer skin', 'estrogen is up and the androgen-sensitive premenstrual days are behind you.'],
       ['Easier sleep', 'progesterone is low, so your body runs a little cooler at night.'],
+      ['Libido picking up', 'rising estrogen tends to bring desire back up after your period.'],
       ['Ready to push in training', 'many people recover well in this phase.'],
     ],
-    common: ['energetic', 'happy', 'calm'],
+    common: ['energetic', 'happy', 'calm', 'libhigh'],
   },
   ovulatory: {
     name: 'Ovulatory', short: 'Peak energy', days: 'Around ovulation (a few days)',
@@ -60,7 +62,7 @@ export const PHASES = {
       ['Clear, stretchy discharge', 'cervical mucus changes around ovulation.'],
       ['A little spotting', 'a brief estrogen dip after ovulation can cause light spotting.'],
     ],
-    common: ['energetic', 'happy', 'pelvic', 'discharge'],
+    common: ['energetic', 'happy', 'pelvic', 'discharge', 'libhigh'],
   },
   luteal: {
     name: 'Luteal', short: 'Wind down & nourish', days: 'After ovulation until your period',
@@ -72,8 +74,9 @@ export const PHASES = {
       ['Bloated or tender breasts', 'progesterone affects fluid balance and breast tissue.'],
       ['Irritable, anxious, low or up-and-down (late luteal)', 'estrogen and progesterone fall fast before a period — this is the PMS window.'],
       ['Breakouts', 'skin is more reactive to androgens before a period.'],
+      ['Less interested in sex', 'desire often dips as progesterone rises and hormones fall before a period.'],
     ],
-    common: ['bloating', 'breasts', 'cravings', 'irritable', 'swings', 'anxious', 'sensitive', 'acne', 'insomnia', 'fatigue', 'low', 'headache'],
+    common: ['bloating', 'breasts', 'cravings', 'irritable', 'swings', 'anxious', 'sensitive', 'acne', 'insomnia', 'fatigue', 'low', 'headache', 'liblow'],
   },
   unknown: {
     name: 'Your rhythm', short: 'Follow your body', days: '',

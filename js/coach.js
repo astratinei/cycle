@@ -2,7 +2,7 @@
 import { D } from './store.js';
 import { PHASES, labelAny } from './content.js';
 
-const NOUN = { irritable: 'irritability', low: 'low mood', sad: 'sadness', anxious: 'anxiety', fatigue: 'tiredness', brainfog: 'brain fog', sensitive: 'feeling sensitive', swings: 'mood swings', headache: 'headaches', stressed: 'stress', energetic: 'high energy', happy: 'a good mood', calm: 'feeling calm', breasts: 'breast tenderness', back: 'back pain', pelvic: 'pelvic pain', joints: 'joint pain', insomnia: 'trouble sleeping', hairfall: 'hair fall' };
+const NOUN = { irritable: 'irritability', low: 'low mood', sad: 'sadness', anxious: 'anxiety', fatigue: 'tiredness', brainfog: 'brain fog', sensitive: 'feeling sensitive', swings: 'mood swings', headache: 'headaches', stressed: 'stress', energetic: 'high energy', happy: 'a good mood', calm: 'feeling calm', breasts: 'breast tenderness', back: 'back pain', pelvic: 'pelvic pain', joints: 'joint pain', insomnia: 'trouble sleeping', hairfall: 'hair fall', liblow: 'low libido', libhigh: 'high libido' };
 const noun = id => NOUN[id] || labelAny(id).toLowerCase();
 const list = ids => { const w = ids.map(noun); return w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + ' and ' + w.at(-1); };
 const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -29,7 +29,7 @@ export function context(state, a) {
   const phase = a.phase || 'unknown';
   const sub = a.phaseSub;
   const sl = sleepInfo(state, k);
-  const sym = [...(d.pain || []), ...(d.mood || []), ...(d.body || [])];
+  const sym = [...(d.pain || []), ...(d.mood || []), ...(d.body || []), ...(d.libido && d.libido !== 'libnormal' ? [d.libido] : [])];
   const has = (...x) => x.some(v => sym.includes(v));
   const reasons = [];
 
@@ -146,7 +146,7 @@ export function explain(c) {
   const ph = PHASES[c.phase];
   const common = c.sym.filter(s => ph.common.includes(s));
   const sleepy = c.sl.short ? c.sym.filter(s => ['irritable', 'cravings', 'low', 'anxious', 'fatigue', 'brainfog', 'sensitive', 'swings', 'headache', 'stressed'].includes(s)) : [];
-  const other = c.phase === 'unknown' ? [] : c.sym.filter(s => !common.includes(s) && !sleepy.includes(s) && !['happy', 'calm', 'energetic'].includes(s));
+  const other = c.phase === 'unknown' ? [] : c.sym.filter(s => !common.includes(s) && !sleepy.includes(s) && !['happy', 'calm', 'energetic', 'libhigh', 'liblow'].includes(s));
   const lines = [];
   if (common.length) lines.push(`${cap1(list(common))} ${common.length > 1 ? 'are' : 'is'} common in the ${ph.name.toLowerCase()} phase${c.sub === 'late' && c.phase === 'luteal' ? ', especially in the last days before a period' : ''} — so yes, this may well be your cycle.`);
   if (sleepy.length) lines.push(`Short sleep on its own makes ${list(sleepy)} worse — today it may be your sleep as much as your cycle.`);

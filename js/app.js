@@ -12,7 +12,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'phase', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 12;
+const APP_VERSION = 13;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', '🌅'], ['With breakfast', '08:30', '🥐'], ['Midday', '12:00', '☀️'], ['With lunch', '13:00', '🥗'], ['Afternoon', '15:30', '🌤️'], ['With dinner', '19:00', '🍽️'], ['Evening', '20:30', '🌆'], ['Bedtime', '22:30', '🌙']];
@@ -264,7 +264,7 @@ function viewCalendar() {
     const p = isP(k), pl = p && col > 0 && d > 1 && isP(D.add(k, -1)), pr = p && col < 6 && d < dim && isP(D.add(k, 1));
     const cls = ['cd', p ? 'p' : '', pl ? 'pl' : '', pr ? 'pr' : '', dd.bleed === 'withdrawal' ? 'wd-b' : '', est.has(k) ? 'est' : '', fer.get(k) || '',
       ['spotting', 'breakthrough'].includes(dd.bleed) ? 'spot' : '', k === a.today ? 'today' : '', k === ui.calSel ? 'sel' : '', k > a.today ? 'fut' : ''].join(' ');
-    const n = (dd.pain?.length || 0) + (dd.mood?.length || 0) + (dd.body?.length || 0) + (dd.hydration ? 1 : 0) + (dd.energy ? 1 : 0) + (dd.note ? 1 : 0);
+    const n = (dd.pain?.length || 0) + (dd.mood?.length || 0) + (dd.body?.length || 0) + (dd.hydration ? 1 : 0) + (dd.libido ? 1 : 0) + (dd.energy ? 1 : 0) + (dd.note ? 1 : 0);
     const ph = phaseOn(s, a, k), phPrev = col > 0 && d > 1 ? phaseOn(s, a, D.add(k, -1)) : null, phNext = col < 6 && d < dim ? phaseOn(s, a, D.add(k, 1)) : null;
     const same = (x, y) => x && y && x.phase === y.phase && x.pred === y.pred;
     const tint = ph ? ` tint t-${ph.phase}${ph.pred ? ' tp' : ''}${same(ph, phPrev) ? '' : ' tl'}${same(ph, phNext) ? '' : ' tr'}` : '';
@@ -275,6 +275,7 @@ function viewCalendar() {
   if (dd.bleed) bits.push(`${label('bleed', dd.bleed)}${dd.flow ? ' · ' + label('flow', dd.flow) : ''}`);
   for (const g of ['pain', 'mood', 'body', 'uti', 'party']) for (const v of dd[g] || []) bits.push(label(g, v));
   if (dd.hydration) bits.push(label('hydration', dd.hydration));
+  if (dd.libido) bits.push(label('libido', dd.libido));
   if (dd.energy) bits.push('Energy: ' + label('energy', dd.energy));
   if (dd.sex) bits.push('Intercourse');
   const sl = s.sleep[k], st = s.steps[k];
@@ -525,6 +526,7 @@ function logSheet(k) {
   ${(d.uti || []).some(x => ['fever', 'flank', 'blood'].includes(x)) ? '<div class="redflag">⚠️ Fever, back or side pain, or blood in your urine can mean the infection is spreading. Get seen today.</div>' : ''}
   <h3 class="sh-h">Drinks & going out</h3>${chipRow('party', k, true)}
   <h3 class="sh-h">Hydration</h3>${chipRow('hydration', k)}
+  <h3 class="sh-h">Libido</h3>${chipRow('libido', k)}
   <h3 class="sh-h">Other</h3><label class="toggle"><span>💞 Intercourse</span><input type="checkbox" data-f="sex" data-d="${k}" ${d.sex ? 'checked' : ''}/><i></i></label>
   <h3 class="sh-h">Journal</h3><textarea id="note" rows="4" data-f="note" data-d="${k}" placeholder="How are you feeling today?">${esc(d.note || '')}</textarea>
   <button class="btn soft wide" data-a="editSleep" data-d="${k}">${ic('moon')} ${S().sleep[k] ? 'Edit' : 'Add'} sleep for this night</button>`;
@@ -644,7 +646,7 @@ function searchSheet(q = '') {
   let res = '';
   if (q.length >= 2) {
     const days = Object.entries(S().days).filter(([k, d]) => {
-      const txt = [d.note, d.bleed && label('bleed', d.bleed), ...(d.pain || []).map(v => label('pain', v)), ...(d.mood || []).map(v => label('mood', v)), ...(d.body || []).map(v => label('body', v)), ...(d.uti || []).map(v => label('uti', v) + ' uti'), ...(d.party || []).map(v => label('party', v)), d.hydration && label('hydration', d.hydration), d.energy && 'energy ' + d.energy].join(' ').toLowerCase();
+      const txt = [d.note, d.bleed && label('bleed', d.bleed), ...(d.pain || []).map(v => label('pain', v)), ...(d.mood || []).map(v => label('mood', v)), ...(d.body || []).map(v => label('body', v)), ...(d.uti || []).map(v => label('uti', v) + ' uti'), ...(d.party || []).map(v => label('party', v)), d.hydration && label('hydration', d.hydration), d.libido && label('libido', d.libido), d.energy && 'energy ' + d.energy].join(' ').toLowerCase();
       return txt.includes(q);
     }).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 30);
     res = `${days.length ? `<h4 class="sh-sub">Your log · ${days.length} day${days.length > 1 ? 's' : ''}</h4>${days.map(([k, d]) => `<button class="row" data-a="log" data-d="${k}"><div class="grow"><b>${D.long(k)}</b><small>${esc((d.note || '').slice(0, 90))}</small></div>${ic('right')}</button>`).join('')}` : ''}
