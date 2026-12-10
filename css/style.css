@@ -414,3 +414,5 @@ details { margin-top: 14px; } summary { color: var(--berry); font-weight: 700; c
 
 /* Workouts tab: its own background, the rest of its look lives in workouts.css */
 html[data-tab="workouts"] body { background: #FBF0F4; }
+
+.meds.inset { box-shadow: inset 0 0 0 1.5px var(--line); margin: 0; }

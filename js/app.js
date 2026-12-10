@@ -13,7 +13,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'food', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 16;
+const APP_VERSION = 17;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', '🌅'], ['With breakfast', '08:30', '🥐'], ['Midday', '12:00', '☀️'], ['With lunch', '13:00', '🥗'], ['Afternoon', '15:30', '🌤️'], ['With dinner', '19:00', '🍽️'], ['Evening', '20:30', '🌆'], ['Bedtime', '22:30', '🌙']];
@@ -193,18 +193,23 @@ function todayFor(a, c) {
   </section>`;
 }
 
-function medsToday(t) {
-  const s = S(), meds = s.meds.filter(m => m.active !== false);
+function medRows(t) {
+  const s = S(), meds = s.meds.filter(m => m.active !== false && (!m.created || m.created <= t || t >= D.add(D.today(), -60)));
   if (!meds.length) return '';
   const log = s.medLog[t] || {};
   const groups = {};
   for (const m of meds) for (const time of m.times) (groups[time] = groups[time] || []).push(m);
-  return `<h2 class="sec">Medications today</h2><section class="card list meds">${Object.keys(groups).sort(bySlot).map(time => `<h4 class="slot-h">${slotIcon(time)} ${esc(time)}</h4>` + groups[time].map(m => {
+  return Object.keys(groups).sort(bySlot).map(time => `<h4 class="slot-h">${slotIcon(time)} ${esc(time)}</h4>` + groups[time].map(m => {
     const k = `${m.id}@${time}`, v = log[k];
     return `<div class="row"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b>${m.dose ? `<small>${esc(m.dose)}</small>` : ''}</div>
-      <button class="tag ${v === 'taken' ? 'on' : ''}" data-a="med" data-k="${k}" data-v="taken">${v === 'taken' ? ic('check') + ' Taken' : 'Took it'}</button>
-      <button class="tag ghost ${v === 'skipped' ? 'on-skip' : ''}" data-a="med" data-k="${k}" data-v="skipped">Skip</button></div>`;
-  }).join('')).join('')}<p class="tiny muted">One missed dose is okay — just take today's when you can.</p></section>`;
+      <button class="tag ${v === 'taken' ? 'on' : ''}" data-a="med" data-d="${t}" data-k="${k}" data-v="taken">${v === 'taken' ? ic('check') + ' Taken' : 'Took it'}</button>
+      <button class="tag ghost ${v === 'skipped' ? 'on-skip' : ''}" data-a="med" data-d="${t}" data-k="${k}" data-v="skipped">Skip</button></div>`;
+  }).join('')).join('');
+}
+function medsToday(t) {
+  const rows = medRows(t);
+  if (!rows) return '';
+  return `<h2 class="sec">Medications today</h2><section class="card list meds">${rows}<p class="tiny muted">One missed dose is okay — just take today's when you can. Forgot to tick a day? Open it in Log this day.</p></section>`;
 }
 
 function viewToday() {
@@ -274,6 +279,7 @@ function viewCalendar() {
   for (const g of ['pain', 'mood', 'body', 'uti', 'party']) for (const v of dd[g] || []) bits.push(label(g, v));
   if (dd.hydration) bits.push(label('hydration', dd.hydration));
   if (dd.libido) bits.push(label('libido', dd.libido));
+  { const ml = s.medLog[k] || {}, tk = Object.values(ml).filter(v => v === 'taken').length; if (tk) bits.push(`💊 ${tk} taken`); }
   if (dd.energy) bits.push('Energy: ' + label('energy', dd.energy));
   if (dd.sex) bits.push('Intercourse');
   const sl = s.sleep[k], st = s.steps[k];
@@ -514,6 +520,7 @@ function logSheet(k) {
   <h3 class="sh-h">Drinks & going out</h3>${chipRow('party', k, true)}
   <h3 class="sh-h">Hydration</h3>${chipRow('hydration', k)}
   <h3 class="sh-h">Libido</h3>${chipRow('libido', k)}
+  ${S().meds.some(m => m.active !== false) ? `<h3 class="sh-h">Medications</h3><div class="card list meds inset">${medRows(k)}</div>` : ''}
   <h3 class="sh-h">Other</h3><label class="toggle"><span>💞 Intercourse</span><input type="checkbox" data-f="sex" data-d="${k}" ${d.sex ? 'checked' : ''}/><i></i></label>
   <h3 class="sh-h">Journal</h3><textarea id="note" rows="4" data-f="note" data-d="${k}" placeholder="How are you feeling today?">${esc(d.note || '')}</textarea>
   <button class="btn soft wide" data-a="editSleep" data-d="${k}">${ic('moon')} ${S().sleep[k] ? 'Edit' : 'Add'} sleep for this night</button>`;
@@ -722,7 +729,7 @@ const actions = {
   toggleRange: () => { ui.showRange = !ui.showRange; renderView(); },
   plan: d => { const t = D.today(), cur = new Set(day(t).plan || []); cur.has(d.id) ? cur.delete(d.id) : cur.add(d.id); setDay(t, { plan: [...cur] }); },
   well: d => { ui.well = d.d; if (ui.view !== 'wellness') go('wellness'); else renderView(); },
-  med: d => { const t = D.today(); const log = S().medLog[t] = S().medLog[t] || {}; log[d.k] = log[d.k] === d.v ? undefined : d.v; if (!log[d.k]) delete log[d.k]; save(); },
+  med: d => { const t = d.d || D.today(); const log = S().medLog[t] = S().medLog[t] || {}; log[d.k] = log[d.k] === d.v ? undefined : d.v; if (!log[d.k]) delete log[d.k]; save(); },
   medEdit: d => openSheet(() => medSheet(d.id), { tall: true }),
   medDel: d => { S().meds = S().meds.filter(m => m.id !== d.id); save(); closeSheet(); },
   editSleep: d => openSheet(() => sleepSheet(d.d), { tall: true }),
