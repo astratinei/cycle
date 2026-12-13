@@ -351,6 +351,15 @@ function viewSettings() {
   <section class="opts">
     <div class="opt"><div class="grow"><h3>Rest between sets</h3><p>Starts when you tick a set.</p></div>
       <div class="step sm"><button data-act="setting" data-k="rest" data-d="-15" aria-label="Shorter">${svg('minus')}</button><output>${clock(s.rest)}</output><button data-act="setting" data-k="rest" data-d="15" aria-label="Longer">${svg('plus')}</button></div></div>
+    <div class="opt"><div class="grow"><h3>Lock-screen rest timer</h3><p>Starts the iPhone Clock timer when you tick a set, so the countdown shows on your lock screen and rings at the end.</p></div>
+      <button class="tgl ${s.lockTimer ? 'on' : ''}" data-act="lockTimer" aria-pressed="${!!s.lockTimer}"><i></i></button></div>
+    ${s.lockTimer ? `<div class="lock-setup"><b>One-time setup in Shortcuts</b><ol>
+      <li>Open <b>Shortcuts</b>, tap <b>+</b> and name it exactly <code>Rest Timer</code>.</li>
+      <li>Add the <b>Start Timer</b> action.</li>
+      <li>Tap the time, choose <b>Shortcut Input</b>, and set the unit to <b>seconds</b>. If it asks what input to receive, pick <b>Text</b>.</li>
+      <li>Done. Tap <b>Test</b> below — a ${clock(s.rest)} timer should appear on your lock screen.</li></ol>
+      <button data-act="lockTest">Test</button>
+      <p>After each set, Shortcuts opens for a second to start the timer — tap <b>◀ Cycle</b> in the top-left corner to come back. −15 / +15 / Skip only change the in-app timer, not the Clock one.</p></div>` : ''}
     <div class="opt"><div class="grow"><h3>Weekly glute sets</h3><p>Your target for the week.</p></div>
       <div class="step sm"><button data-act="setting" data-k="gluteTarget" data-d="-1" aria-label="Fewer">${svg('minus')}</button><output>${s.gluteTarget}</output><button data-act="setting" data-k="gluteTarget" data-d="1" aria-label="More">${svg('plus')}</button></div></div>
     <div class="opt"><div class="grow"><h3>Plan started</h3><p>Sets the week number and what unlocks when.</p></div>
@@ -415,6 +424,10 @@ let lock;
 async function keepAwake(on) { try { if (on && !lock && 'wakeLock' in navigator) lock = await navigator.wakeLock.request('screen'); if (!on && lock) { await lock.release(); lock = null; } } catch {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { lock = null; if (S.active) keepAwake(true); tick(); } });
 
+// Lock-screen timer: hands the countdown to the iPhone Clock app via a Shortcut,
+// which shows it on the lock screen / Dynamic Island and rings when it ends.
+function startLockTimer() { location.href = `shortcuts://run-shortcut?name=${encodeURIComponent('Rest Timer')}&input=text&text=${S.settings.rest}`; }
+
 // ── live timers ──────────────────────────────────────────────────────────────
 let restWasOn = false;
 function tick() {
@@ -459,6 +472,7 @@ const actions = {
   done: b => {
     const s = cur(), t = s.exercises[+b.dataset.ei].sets[+b.dataset.si]; t.done = !t.done;
     if (t.done && !ui.editing) { S.active.restEnd = Date.now() + S.settings.rest * 1000; restWasOn = true; try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} }
+    if (t.done && !ui.editing && S.settings.lockTimer) { changed(); render(); return startLockTimer(); }
     if (!t.done && !ui.editing) S.active.restEnd = null;
     changed(); render();
   },
@@ -508,6 +522,8 @@ const actions = {
   del: b => { const s = S.sessions.find(x => x.id === b.dataset.id); if (!confirm(`Delete ${s.title} on ${shortDate(s.date)}?`)) return; S.sessions = S.sessions.filter(x => x !== s); persist(); render(); },
   month: b => { const m = ui.histMonth; let mm = m.m + +b.dataset.d, y = m.y; if (mm < 0) { mm = 11; y--; } if (mm > 11) { mm = 0; y++; } ui.histMonth = { y, m: mm }; ui.histDay = null; render(); },
   day: b => { ui.histDay = b.dataset.v || null; render(); },
+  lockTimer: () => { S.settings.lockTimer = !S.settings.lockTimer; persist(); render(); },
+  lockTest: () => startLockTimer(),
   setting: b => { const k = b.dataset.k, lim = { rest: [30, 300], gluteTarget: [4, 40] }[k]; S.settings[k] = Math.min(lim[1], Math.max(lim[0], S.settings[k] + +b.dataset.d)); persist(); render(); },
   exportCSV: () => st.download(`workouts-${st.iso()}.csv`, st.toCSV(S.sessions.filter(s => s.completed)), 'text/csv'),
   backup: () => st.download(`workout-backup-${st.iso()}.json`, JSON.stringify(S, null, 1), 'application/json'),
