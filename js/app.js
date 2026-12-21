@@ -3,6 +3,7 @@ import { analyze, estimatedDays, fertileDays, periodsPerYear, patternNotes, phas
 import { parseHealth, applyHealth, shortcutURL, SHORTCUT_NAME, minutesBetween, hm } from './health.js';
 import { OPTS, label, PHASES, PHASE_ORDER, BLEED_INFO, ENERGY_SCORE, MOOD_DELTA } from './content.js';
 import { context, food, routines, LEVEL_NAME } from './coach.js';
+import { rodie, rodieFace } from './rodie.js';
 import { initWorkouts, sessionsOn } from './workouts/ui.js';
 
 load();
@@ -13,7 +14,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'food', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 18;
+const APP_VERSION = 19;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', '🌅'], ['With breakfast', '08:30', '🥐'], ['Midday', '12:00', '☀️'], ['With lunch', '13:00', '🥗'], ['Afternoon', '15:30', '🌤️'], ['With dinner', '19:00', '🍽️'], ['Evening', '20:30', '🌆'], ['Bedtime', '22:30', '🌙']];
@@ -212,6 +213,17 @@ function medsToday(t) {
   return `<h2 class="sec">Medications today</h2><section class="card list meds">${rows}<p class="tiny muted">One missed dose is okay — just take today's when you can. Forgot to tick a day? Open it in Log this day.</p></section>`;
 }
 
+function rodieCard(a, c) {
+  const s = S(), t = a.today, now = new Date().toTimeString().slice(0, 5), log = s.medLog[t] || {};
+  const untaken = [...new Set(s.meds.filter(m => m.active !== false).flatMap(m => m.times.filter(tm => slotHour(tm) < now && !log[`${m.id}@${tm}`]).map(() => m.name)))];
+  const r = rodie(s, a, c, { untaken, workedOut: sessionsOn(t).length > 0 });
+  return `<section class="card rodie rd-${r.mood}">
+    <div class="rd-av">${rodieFace(r.mood, 62)}</div>
+    <div class="rd-bubble"><b class="rd-name">Rodie</b><p class="rd-lead">${esc(r.lead)}</p>${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}
+      ${r.why ? `<p class="rd-why">${esc(r.why)}</p>` : ''}</div>
+  </section>`;
+}
+
 function viewToday() {
   const a = A(), t = a.today, s = S();
   const pk = a.phase || 'unknown', ph = PHASES[pk];
@@ -222,7 +234,7 @@ function viewToday() {
   <header class="top greet"><div><p class="sub">${D.long(t)}</p><h1>${greeting()}${s.profile.name ? `,<br><em>${esc(s.profile.name)}</em>` : ''}</h1></div>
     <div class="top-actions"><button class="icon-btn" data-a="search">${ic('search')}</button><button class="icon-btn" data-a="settings">${ic('user')}</button></div></header>
   <section class="hero ph-${pk}">
-    <div class="hero-top"><span class="phase-pill">${ph.name}</span><span class="hero-short">${ph.short}</span></div>
+    <div class="hero-top"><span class="phase-pill">${ph.name}${a.phaseConf === 'symptoms' ? ' <i class="guess">· guessed</i>' : a.phaseConf === 'likely' ? ' <i class="guess">· likely</i>' : ''}</span><span class="hero-short">${ph.short}</span></div>
     <div class="ring-wrap">${ring(a)}
       <div class="ring-center">${a.last ? `
         <span class="rc-k">${a.prediction || a.inPeriod ? 'Cycle day' : 'Day'}</span><span class="rc-num">${a.cycleDay}</span>
@@ -231,6 +243,7 @@ function viewToday() {
     ${a.mode === 'empty' ? '<p class="hero-line">Log your last period and your cycle ring fills in.</p>' : ''}
     <div class="legend"><span><i class="lg per"></i>Period</span>${a.prediction && !a.prediction.late ? '<span><i class="lg est"></i>Estimated</span>' : ''}${a.fertile ? '<span><i class="lg fert"></i>Fertile window</span>' : ''}<span><i class="lg tod"></i>Today</span></div>
   </section>
+  ${rodieCard(a, ctx)}
   ${predictionCard(a)}
   <div class="two">
     <button class="btn primary big" data-a="quickPeriod">${ic('drop')} ${day(t).bleed === 'period' ? 'Period logged' : 'Log period'}</button>

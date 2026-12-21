@@ -23,6 +23,42 @@ export function periodGroups(state) {
   return groups;
 }
 
+
+// ---- symptom-based phase guess (for cycles that aren't regular enough to predict) ----
+const OV_W = { libhigh: 2, discharge: 2.5, pelvic: 1, energetic: 0.75, happy: 0.25 };
+const LUT_W = { breasts: 2, bloating: 1, cravings: 1, acne: 1, irritable: 1, swings: 1, sensitive: 0.5, sad: 0.5, low: 0.5, insomnia: 0.5, fatigue: 0.5, liblow: 0.75, cramps: 0.5, headache: 0.5 };
+const tagsOf = d => [...(d.pain || []), ...(d.mood || []), ...(d.body || []), d.libido].filter(Boolean);
+const scoreOf = (d, W) => tagsOf(d).reduce((s, t) => s + (W[t] || 0), 0) + (W === OV_W && d.bleed === 'spotting' ? 1 : 0);
+
+export function symptomPhase(state, start, today) {
+  const cd = D.diff(start, today) + 1;
+  if (cd < 10) return null;
+  const sc = k => k > today ? 0 : scoreOf(state.days[k] || {}, OV_W);
+  // ovulation: the strongest 2-day run of ovulation-type signs from cycle day 10 on
+  let ovu = null, best = 0;
+  for (let k = D.add(start, 9); k <= today; k = D.add(k, 1)) {
+    const w = sc(k) + sc(D.add(k, 1));
+    if (w > best) { best = w; ovu = sc(D.add(k, 1)) > sc(k) ? D.add(k, 1) : k; }
+  }
+  if (best < 3) ovu = null;
+  const why = [];
+  const addWhy = (k, W) => { for (const t of tagsOf(state.days[k] || {})) if (W[t] >= 0.75 && !why.some(x => x.id === t)) why.push({ id: t, k }); };
+  if (ovu) {
+    addWhy(ovu, OV_W); addWhy(D.add(ovu, 1), OV_W); addWhy(D.add(ovu, -1), OV_W);
+    const since = D.diff(ovu, today);
+    if (since <= 1) return { phase: 'ovulatory', ovu, why, pred: { from: D.add(ovu, 12), to: D.add(ovu, 16) } };
+    if (since <= 18) {
+      for (let i = 0; i < 3; i++) addWhy(D.add(today, -i), LUT_W);
+      return { phase: 'luteal', sub: since >= 10 ? 'late' : 'early', ovu, why, pred: { from: D.add(ovu, 12), to: D.add(ovu, 16) } };
+    }
+    return null; // too long since — that guess was probably wrong
+  }
+  let lut = 0; for (let i = 0; i < 3; i++) lut += scoreOf(state.days[D.add(today, -i)] || {}, LUT_W);
+  if (lut >= 3 && cd >= 15) { for (let i = 0; i < 3; i++) addWhy(D.add(today, -i), LUT_W); return { phase: 'luteal', sub: 'late', ovu: null, why }; }
+  if (sc(today) >= 2) { addWhy(today, OV_W); return { phase: 'ovulatory', ovu: today, why }; }
+  return null;
+}
+
 export function analyze(state, today = D.today()) {
   const groups = periodGroups(state).filter(g => g.start <= today);
   const cycles = [];
@@ -91,8 +127,19 @@ export function analyze(state, today = D.today()) {
     else if (today <= D.add(ovu, 1)) phase = 'ovulatory';
     else { phase = 'luteal'; phaseSub = D.diff(today, prediction.from) <= 5 ? 'late' : 'early'; }
   } else if (last && cycleDay <= 10) { phase = 'follicular'; phaseConf = 'likely'; }
+  let sym = null;
+  if (!phase && last && mode !== 'regular') {
+    sym = symptomPhase(state, last.start, today);
+    if (sym) { phase = sym.phase; phaseSub = sym.sub || null; phaseConf = 'symptoms'; }
+  }
+  if (sym && sym.pred && sym.ovu) { // ~14 days after ovulation beats a calendar guess
+    const next = D.add(sym.pred.from, 2);
+    prediction = { base: D.diff(last.start, next), next, from: sym.pred.from, to: sym.pred.to, half: 2,
+      confidence: 'From your symptoms', basis: `About two weeks after you likely ovulated (around ${D.fmt(sym.ovu)}), going by your symptoms`,
+      late: today > sym.pred.to && !inPeriod ? D.diff(sym.pred.to, today) : 0 };
+  }
 
-  return { groups, cycles, natural, recent, stats, periodLen, last, cycleDay, inPeriod, mode, prediction, range, fertile, phase, phaseSub, phaseConf, today };
+  return { groups, cycles, natural, recent, stats, periodLen, last, cycleDay, inPeriod, mode, prediction, range, fertile, phase, phaseSub, phaseConf, sym, today };
 }
 
 // Which future days to draw as "estimated period"
@@ -224,6 +271,14 @@ export function phaseOn(state, a, k) {
     return fromCycle(start, D.add(start, base), true);
   }
   if (k <= g.end) return null;
+  const sy = a.sym;
+  if (sy && sy.ovu) {
+    if (k < D.add(sy.ovu, -1)) return { phase: 'follicular', pred };
+    if (k <= D.add(sy.ovu, 1)) return { phase: 'ovulatory', pred };
+    if (k <= D.add(sy.ovu, 13)) return { phase: 'luteal', pred };
+    return null;
+  }
+  if (sy && sy.phase === 'luteal' && k <= a.today && D.diff(k, a.today) <= 2) return { phase: 'luteal', pred: false };
   if (D.diff(g.start, k) < 10) return { phase: 'follicular', pred };
   return null;
 }

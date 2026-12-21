@@ -416,3 +416,15 @@ details { margin-top: 14px; } summary { color: var(--berry); font-weight: 700; c
 html[data-tab="workouts"] body { background: #FBF0F4; }
 
 .meds.inset { box-shadow: inset 0 0 0 1.5px var(--line); margin: 0; }
+
+/* Rodie */
+.rodie { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(150deg, #FFF1F6, #FFF6EC); padding: 14px 14px 14px 12px; }
+.rd-av { flex: none; margin-top: 2px; filter: drop-shadow(0 6px 10px rgba(236,60,116,.25)); animation: rd-bob 3.2s ease-in-out infinite; }
+@keyframes rd-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+.rd-bubble { position: relative; flex: 1; min-width: 0; background: #fff; border-radius: 4px 18px 18px 18px; padding: 10px 13px; box-shadow: 0 2px 8px rgba(120, 40, 90, .08); }
+.rd-name { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--berry); margin-bottom: 2px; }
+.rd-bubble p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--ink2); }
+.rd-bubble .rd-lead { font-family: var(--serif); font-size: 16.5px; color: var(--ink); margin-top: 0; }
+.rd-why { font-size: 12px !important; color: var(--muted) !important; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 8px !important; }
+.rd-worried { background: linear-gradient(150deg, #F3EDFF, #FFF0F6); } .rd-sleepy { background: linear-gradient(150deg, #EAF0FF, #F3EDFF); } .rd-sassy { background: linear-gradient(150deg, #FFEFE6, #FFF1F6); }
+.phase-pill .guess { font-style: normal; font-weight: 600; color: var(--muted); font-size: 11.5px; }
