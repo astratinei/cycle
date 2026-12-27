@@ -1,0 +1,259 @@
+// Yoga: pick a flow (time of day, length, focus), then a full-screen player with an animated
+// figure, breath pacer and voice narration. Landscape layout is made for mirroring to a TV.
+import { POSES } from './poses.js';
+import { resolve, blend, drawFigure } from './figure.js';
+import { makeFlow, catalog, TIMES, LENGTHS, FOCUS, VARIANTS } from './flows.js';
+
+const KEY = 'cycle.yoga';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let prefs = { voiceOn: true, voice: '', pace: 7, chime: true };
+try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const savePrefs = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
+
+let CAT = null;
+const cat = () => (CAT ||= catalog());
+const R = {}; const pose = id => (R[id] ||= resolve(POSES[id]));
+let opts = { rerender: () => {}, onDone: () => {}, toast: () => {} };
+let sel = null, why = '';
+
+export function initYoga(o) { Object.assign(opts, o); document.addEventListener('click', onClick); }
+
+function timeNow() { const h = new Date().getHours() + new Date().getMinutes() / 60; return h >= 5 && h < 11 ? 'morning' : h < 17 ? 'midday' : h < 21.5 ? 'evening' : 'bedtime'; }
+const variantsFor = (t, m, f) => cat().filter(x => x.time === t && x.minutes === m && x.focus === f).map(x => x.variant);
+const randVariant = (t, m, f, not) => { const v = variantsFor(t, m, f).filter(x => x !== not); return v.length ? v[Math.floor(Math.random() * v.length)] : 0; };
+
+// What would suit today, from the log, sleep and phase.
+function suggest(c, day) {
+  const sym = [...(day.pain || []), ...(day.body || [])], time = timeNow();
+  let focus = 'full', reason = '';
+  if (sym.includes('back')) { focus = 'back'; reason = 'You logged back pain, so this stays on the floor and gentle.'; }
+  else if (sym.includes('cramps') || sym.includes('pelvic')) { focus = 'hips'; reason = 'Cramps logged: slow hip openers can ease the pelvis.'; }
+  else if (sym.includes('bloating')) { focus = 'spine'; reason = 'Bloating logged: gentle twists and waves help things move.'; }
+  else if (c.level === 'rest') { focus = 'back'; reason = 'A recovery day, so just the kind stuff.'; }
+  else if (c.phase === 'menstrual') { focus = 'hips'; reason = 'Period days: soft hips and low effort.'; }
+  else if (c.phase === 'ovulatory') { focus = 'balance'; reason = 'Around ovulation you are often steadiest: nice day for balance work.'; }
+  else if (c.phase === 'luteal') { focus = c.sub === 'late' ? 'spine' : 'core'; reason = c.sub === 'late' ? 'Days before your period: unwinding waves and twists.' : 'Luteal phase: steady core work suits you now.'; }
+  else if (c.phase === 'follicular') { focus = 'full'; reason = 'Follicular phase: energy is up, so a full flow.'; }
+  if (time === 'bedtime' && ['core', 'balance', 'full'].includes(focus)) { focus = 'spine'; reason = 'Bedtime: slow floor waves and twists to wind down.'; }
+  const minutes = c.level === 'rest' || c.sl?.level === 'very poor' ? 10 : time === 'bedtime' ? 10 : 15;
+  if (c.sl?.level === 'very poor' || c.sl?.level === 'poor') reason += ' Short sleep, so nothing too hard.';
+  return { time, minutes, focus, variant: randVariant(time, minutes, focus), why: reason.trim() };
+}
+
+const strip = flow => {
+  const seen = new Set(), picks = [];
+  for (const s of flow.steps) if (!seen.has(s.p) && !s.bridge && s.p !== 'kneesBent' && s.p !== 'savasana') { seen.add(s.p); picks.push(s); }
+  const step = Math.max(1, Math.floor(picks.length / 6));
+  return picks.filter((_, i) => i % step === 0).slice(0, 6).map(s => `<span class="yg-mini${s.m ? ' flip' : ''}">${drawFigure(pose(s.p))}</span>`).join('');
+};
+
+export function yogaPanel(c, day) {
+  if (!sel) { sel = suggest(c, day || {}); why = sel.why; }
+  const flow = makeFlow(sel.time, sel.minutes, sel.focus, sel.variant);
+  const n = variantsFor(sel.time, sel.minutes, sel.focus).length;
+  const f = FOCUS.find(x => x[0] === sel.focus);
+  const chip = (k, v, l) => `<button class="chip ygc${sel[k] === v ? ' on' : ''}" data-y="set" data-k="${k}" data-v="${v}">${l}</button>`;
+  return `<section class="card yg-hero">
+      <small class="eyebrow">${why ? 'Picked for today' : 'Your flow'}</small>
+      <h3 class="serif yg-name">${esc(flow.name)}</h3>
+      <p class="muted yg-meta">${Math.round(flow.secs / 60)} min · ${f[1]} · ${TIMES.find(t => t[0] === sel.time)[1]}</p>
+      <div class="yg-strip">${strip(flow)}</div>
+      ${why ? `<p class="yg-why">${esc(why)}</p>` : ''}
+      <div class="yg-btns"><button class="btn primary" data-y="start">▶ Start flow</button><button class="btn soft" data-y="shuffle">⤮ Shuffle</button></div>
+    </section>
+    <h2 class="sec">Time of day</h2><div class="chips">${TIMES.map(([v, l, e]) => chip('time', v, `${e} ${l}`)).join('')}</div>
+    <h2 class="sec">Length</h2><div class="chips">${LENGTHS.map(m => chip('minutes', m, `${m} min`)).join('')}</div>
+    <h2 class="sec">Focus</h2><div class="chips">${FOCUS.map(([v, l]) => chip('focus', v, l)).join('')}</div>
+    <p class="muted yg-fdesc">${f[2]}.</p>
+    <details class="card yg-in"><summary><b>What's in it</b><small>${n} versions of this combination · ${cat().length} flows in the library</small></summary>
+      <ol>${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
+    <section class="card yg-tv"><b>📺 Watching on your TV</b>
+      <small>Open Control Centre → Screen Mirroring → pick your TV, then turn your phone sideways (rotation lock off). The voice plays through the TV too.</small></section>
+    <section class="card yg-set"><b>Voice & pace</b>
+      <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">🔈 Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[8, 'Slow'], [7, 'Flowing'], [6, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">🔔 Chime</button></div>
+      <label class="yg-voice"><small>Voice</small><select data-y-voice>${voiceOptions()}</select></label>
+      <small>For a softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English, download an Enhanced or Premium voice, then pick it here.</small></section>`;
+}
+
+// ── voice ─────────────────────────────────────────────────────────────────────
+const synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
+const LIKE = ['Ava (Premium)', 'Zoe (Premium)', 'Serena (Premium)', 'Ava (Enhanced)', 'Zoe (Enhanced)', 'Serena (Enhanced)', 'Samantha (Enhanced)', 'Kate (Enhanced)', 'Samantha', 'Karen', 'Moira', 'Tessa', 'Serena', 'Kate', 'Google UK English Female', 'Microsoft Aria'];
+const voices = () => (synth ? synth.getVoices().filter(v => /^en/i.test(v.lang)) : []);
+function pickVoice() {
+  const vs = voices(); if (!vs.length) return null;
+  return vs.find(v => v.name === prefs.voice) || LIKE.map(n => vs.find(v => v.name === n || v.name.startsWith(n))).find(Boolean) || vs.find(v => v.default) || vs[0];
+}
+function voiceOptions() {
+  const vs = voices(), cur = pickVoice();
+  if (!vs.length) return '<option>Default voice</option>';
+  return vs.sort((a, b) => a.name.localeCompare(b.name)).map(v => `<option value="${esc(v.name)}"${cur && v.name === cur.name ? ' selected' : ''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+}
+if (synth) synth.addEventListener?.('voiceschanged', () => { const s = document.querySelector('[data-y-voice]'); if (s) s.innerHTML = voiceOptions(); });
+document.addEventListener('change', e => { if (e.target.matches?.('[data-y-voice]')) { prefs.voice = e.target.value; savePrefs(); say('Hi. I will guide your flow.'); } });
+function say(text, more) {
+  if (!synth || !prefs.voiceOn) return;
+  synth.cancel();
+  const mk = t => { const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.92; u.pitch = 1.02; return u; };
+  synth.speak(mk(text)); if (more) synth.speak(mk(more));
+}
+
+// ── chime ─────────────────────────────────────────────────────────────────────
+let actx = null;
+function chime(big) {
+  if (!prefs.chime) return;
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime;
+    for (const [f, g] of [[528, 0.22], [792, 0.1], [1056, 0.06], [1584, 0.03]]) {
+      const o = actx.createOscillator(), v = actx.createGain(); o.type = 'sine'; o.frequency.value = big ? f * 0.75 : f;
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 5 : 3));
+      o.connect(v).connect(actx.destination); o.start(t); o.stop(t + 5.2);
+    }
+  } catch {}
+}
+
+// ── player ────────────────────────────────────────────────────────────────────
+let P = null, wake = null;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const ease = t => 0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, t))) / 2;
+
+function openPlayer(flow) {
+  const el = document.createElement('div'); el.id = 'yoga'; el.className = 'yp';
+  document.body.appendChild(el);
+  P = { flow, el, i: -1, t: 0, playing: false, last: 0, from: pose(flow.steps[0].p), q: pose(flow.steps[0].p), stepStart: 0, raf: 0, starts: [], drawn: '' };
+  let acc = 0; for (const s of flow.steps) { P.starts.push(acc); acc += s.b * prefs.pace; } P.total = acc;
+  el.innerHTML = `<div class="yp-intro">
+      <div class="yp-fig big">${drawFigure(pose('easySeat'))}</div>
+      <small class="eyebrow">${Math.round(P.total / 60)} min · ${FOCUS.find(f => f[0] === flow.focus)[1]}</small>
+      <h2 class="serif">${esc(flow.name)}</h2>
+      <p class="muted">Roll out your mat. Follow the figure and the voice; move with your breath and stop anything that pinches.</p>
+      <button class="btn primary big" data-y="begin">▶ Begin</button>
+      <button class="btn ghost" data-y="close">Not now</button>
+      <small class="yp-tvtip">📺 Mirroring to your TV? Turn your phone sideways for the big view.</small>
+    </div>`;
+  document.documentElement.classList.add('yoga-open');
+}
+
+function begin() {
+  const el = P.el;
+  el.innerHTML = `<div class="yp-stage"><div class="yp-figwrap"><div class="yp-fig"></div></div></div>
+    <div class="yp-side">
+      <small class="yp-seg"></small>
+      <h2 class="yp-pose serif"></h2>
+      <p class="yp-cue"></p>
+      <div class="yp-breath"><span class="yp-ring"><i></i></span><b></b></div>
+      <small class="yp-next"></small>
+    </div>
+    <div class="yp-foot">
+      <div class="yp-bar"><i></i></div>
+      <div class="yp-ctl">
+        <span class="yp-time"></span>
+        <button class="yp-b" data-y="prev" aria-label="Back">⏮</button>
+        <button class="yp-b main" data-y="toggle" aria-label="Pause">⏸</button>
+        <button class="yp-b" data-y="next" aria-label="Skip">⏭</button>
+        <button class="yp-b" data-y="voice" aria-label="Voice">${prefs.voiceOn ? '🔈' : '🔇'}</button>
+        <button class="yp-b" data-y="close" aria-label="Close">✕</button>
+      </div>
+    </div>`;
+  P.$ = s => el.querySelector(s);
+  chime(); say("Let's begin. Follow your breath.");
+  try { navigator.wakeLock?.request('screen').then(l => (wake = l)).catch(() => {}); } catch {}
+  P.playing = true; P.last = performance.now(); P.t = -2.5; // a short breath before the first cue
+  P.raf = requestAnimationFrame(frame);
+}
+
+function stepAt(t) { let i = 0; while (i + 1 < P.starts.length && P.starts[i + 1] <= t) i++; return i; }
+
+function enter(i) {
+  const s = P.flow.steps[i], prev = P.flow.steps[i - 1];
+  P.from = P.q; P.i = i; P.stepStart = P.starts[i];
+  const dur = s.b * prefs.pace;
+  P.$('.yp-pose').textContent = POSES[s.p].n;
+  P.$('.yp-cue').textContent = s.c;
+  const side = /\bright\b/.test(s.c) ? 'right side' : /\bleft\b/.test(s.c) ? 'left side' : '';
+  P.$('.yp-seg').textContent = s.seg === 'Transition' ? 'Flowing on' : `${s.seg}${side && s.seg !== 'Rest' ? ' · ' + side : ''}`;
+  const nx = P.flow.steps[i + 1]; P.$('.yp-next').textContent = nx ? `Next: ${POSES[nx.p].n}` : 'Last one';
+  P.$('.yp-figwrap').classList.toggle('flip', !!s.m);
+  // breath: half-breath steps follow their cue word; longer holds start on an inhale
+  P.breath0 = /^exhale/i.test(s.c) ? 1 : /^inhale/i.test(s.c) ? 0 : s.b === 0.5 ? (prev && P.breathPrev === 0 ? 1 : 0) : 0;
+  P.breathPrev = s.b === 0.5 ? P.breath0 : 1;
+  say(s.c, dur >= 9 && s.d ? s.d : '');
+  if (s.seg === 'Rest' && prev && prev.seg !== 'Rest') chime(true);
+}
+
+function frame(now) {
+  if (!P) return;
+  const dt = (now - P.last) / 1000; P.last = now;
+  if (P.playing) P.t += dt;
+  if (P.t >= P.total) return finish();
+  if (P.t >= 0) {
+    const i = stepAt(P.t);
+    if (i !== P.i) enter(i);
+    const s = P.flow.steps[P.i], dur = s.b * prefs.pace, into = P.t - P.stepStart;
+    const k = ease(into / Math.min(2.6, dur * 0.8));
+    P.q = blend(P.from, pose(s.p), k);
+    const key = k < 1 ? `${P.i}:${k.toFixed(3)}` : `${P.i}:done`;
+    if (key !== P.drawn) { P.$('.yp-fig').innerHTML = drawFigure(P.q); P.drawn = key; }
+    // breath pacer
+    const half = prefs.pace / 2, n = Math.floor(into / half), ph = (P.breath0 + n) % 2, f = ease((into % half) / half);
+    const sc = ph === 0 ? 0.55 + 0.45 * f : 1 - 0.45 * f;
+    P.$('.yp-ring i').style.transform = `scale(${sc.toFixed(3)})`;
+    P.$('.yp-breath b').textContent = s.seg === 'Rest' ? 'Breathe' : ph === 0 ? 'Inhale' : 'Exhale';
+    P.$('.yp-bar i').style.width = `${(P.t / P.total * 100).toFixed(2)}%`;
+    P.$('.yp-time').textContent = `${fmt(P.total - P.t)} left`;
+  } else if (P.$('.yp-fig').innerHTML === '') {
+    P.$('.yp-fig').innerHTML = drawFigure(P.q);
+    P.$('.yp-pose').textContent = 'Get ready'; P.$('.yp-cue').textContent = 'Step onto your mat.';
+    P.$('.yp-time').textContent = `${fmt(P.total)} left`;
+  }
+  P.raf = requestAnimationFrame(frame);
+}
+
+function jump(d) {
+  if (!P || P.t < 0) return;
+  const i = Math.max(0, Math.min(P.flow.steps.length - 1, P.i + d));
+  P.t = P.starts[i] + 0.001; P.i = -1;
+}
+
+function finish() {
+  cancelAnimationFrame(P.raf);
+  const mins = Math.max(1, Math.round(P.total / 60)), flow = P.flow;
+  chime(true); say('Namaste. Lovely work.');
+  opts.onDone({ minutes: mins, name: flow.name, focus: FOCUS.find(f => f[0] === flow.focus)[1] });
+  P.el.innerHTML = `<div class="yp-intro done">
+      <div class="yp-fig big">${drawFigure(pose('easySeat'))}</div>
+      <small class="eyebrow">Namaste</small><h2 class="serif">Lovely work</h2>
+      <p class="muted">${mins} minutes of ${esc(flow.name)}. Saved to your workouts.</p>
+      <button class="btn primary big" data-y="close">Done</button></div>`;
+  P.done = true;
+}
+
+function closePlayer() {
+  if (!P) return;
+  cancelAnimationFrame(P.raf); synth?.cancel();
+  // most of the way through? count it
+  if (!P.done && P.t > Math.max(180, P.total * 0.5)) { const m = Math.round(P.t / 60); opts.onDone({ minutes: m, name: P.flow.name, focus: FOCUS.find(f => f[0] === P.flow.focus)[1], partial: true }); opts.toast(`${m} min of yoga saved`); }
+  P.el.remove(); P = null; document.documentElement.classList.remove('yoga-open');
+  try { wake?.release(); } catch {} wake = null;
+}
+
+function onClick(e) {
+  const b = e.target.closest('[data-y]'); if (!b) return;
+  const a = b.dataset.y;
+  if (a === 'set') { const k = b.dataset.k; sel[k] = k === 'minutes' ? +b.dataset.v : b.dataset.v; sel.variant = randVariant(sel.time, sel.minutes, sel.focus); why = ''; opts.rerender(); }
+  else if (a === 'shuffle') { sel.variant = randVariant(sel.time, sel.minutes, sel.focus, sel.variant); why = ''; opts.rerender(); }
+  else if (a === 'voiceOn') { prefs.voiceOn = !prefs.voiceOn; savePrefs(); opts.rerender(); }
+  else if (a === 'pace') { prefs.pace = +b.dataset.v; savePrefs(); opts.rerender(); }
+  else if (a === 'chime') { prefs.chime = !prefs.chime; savePrefs(); if (prefs.chime) chime(); opts.rerender(); }
+  else if (a === 'start') openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant));
+  else if (a === 'begin') begin();
+  else if (a === 'close') closePlayer();
+  else if (a === 'toggle' && P) { P.playing = !P.playing; b.textContent = P.playing ? '⏸' : '▶'; if (!P.playing) synth?.cancel(); else { const s = P.flow.steps[P.i]; if (s) say(s.c); } }
+  else if (a === 'next') jump(1);
+  else if (a === 'prev') jump(P && P.t - P.starts[P.i] > 2 ? 0 : -1);
+  else if (a === 'voice' && P) { prefs.voiceOn = !prefs.voiceOn; savePrefs(); b.textContent = prefs.voiceOn ? '🔈' : '🔇'; if (!prefs.voiceOn) synth?.cancel(); }
+}
+
+// For quick links from elsewhere in the app (e.g. "try a flow" on Today).
+export function startSuggested(c, day) { sel = sel || suggest(c, day || {}); openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant)); }
+export { VARIANTS };

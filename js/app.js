@@ -4,17 +4,18 @@ import { parseHealth, applyHealth, shortcutURL, SHORTCUT_NAME, minutesBetween, h
 import { OPTS, label, PHASES, PHASE_ORDER, BLEED_INFO, ENERGY_SCORE, MOOD_DELTA } from './content.js';
 import { context, food, routines, LEVEL_NAME } from './coach.js';
 import { rodie, rodieFace } from './rodie.js';
-import { initWorkouts, sessionsOn } from './workouts/ui.js';
+import { initWorkouts, sessionsOn, logActivity } from './workouts/ui.js';
+import { initYoga, yogaPanel } from './yoga/ui.js';
 
 load();
 if (!S().profile.medSlots) {
   for (const m of S().meds) if (m.times.length === 1 && m.times[0] === '08:00' && m.created === '2026-12-07') m.times = ['Morning'];
   S().profile.medSlots = true; save(true);
 }
-const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'food', showRange: false, sheet: null };
+const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 19;
+const APP_VERSION = 20;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', '🌅'], ['With breakfast', '08:30', '🥐'], ['Midday', '12:00', '☀️'], ['With lunch', '13:00', '🥗'], ['Afternoon', '15:30', '🌤️'], ['With dinner', '19:00', '🍽️'], ['Evening', '20:30', '🌆'], ['Bedtime', '22:30', '🌙']];
@@ -254,6 +255,7 @@ function viewToday() {
   ${notes.length ? `<button class="card notice" data-a="goInsights">${ic('steth')}<div class="grow"><small>Worth mentioning to a clinician</small><b>${esc(notes[0].title)}${notes.length > 1 ? ` + ${notes.length - 1} more` : ''}</b></div>${ic('right')}</button>` : ''}
   <h2 class="sec">For today</h2>
   ${todayFor(a, ctx)}
+  <button class="card notice yg-today" data-a="well" data-d="yoga"><span class="yg-lotus">🧘‍♀️</span><div class="grow"><small>Yoga</small><b>A flowing practice picked for today</b></div>${ic('right')}</button>
   <h2 class="sec">Your gentle plan for today</h2>
   <section class="card list plan">${plan.map((p, i) => {
     const on = p.auto || done.includes(p.id);
@@ -458,12 +460,13 @@ function viewDoctor() {
 }
 
 function viewWellness() {
-  const tabs = [['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep & steps'], ['meds', 'Medications']];
-  if (!tabs.some(t => t[0] === ui.well)) ui.well = 'food';
+  const tabs = [['yoga', 'Yoga'], ['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep & steps'], ['meds', 'Medications']];
+  if (!tabs.some(t => t[0] === ui.well)) ui.well = 'yoga';
   const a = A(), c = context(S(), a), pk = c.phase;
   const seg = `<div class="seg scroll">${tabs.map(([v, l]) => `<button class="${ui.well === v ? 'on' : ''}" data-a="well" data-d="${v}">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (ui.well === 'food') {
+  if (ui.well === 'yoga') body = yogaPanel(c, S().days[D.today()] || {});
+  else if (ui.well === 'food') {
     const TAG = { sleep: ['After short sleep', 'sky'], you: ['For what you logged', 'coral'], phase: [`${PHASES[pk].name} phase`, 'ph'] };
     body = `${basedOn(c)}<section class="card list">${food(c).map(f => `<div class="row"><span class="row-ic nr">${f[2]}</span><div class="grow"><b>${f[0]}</b><small>${f[1]}</small><span class="tags"><em class="t-${TAG[f[3]][1]}">${TAG[f[3]][0]}</em></span></div></div>`).join('')}</section>`;
   } else if (ui.well === 'routines') {
@@ -866,6 +869,7 @@ function shell() {
   <div id="sheet"></div>`;
 }
 onChange(() => { renderView(); if (ui.sheet) drawSheet(); });
+initYoga({ rerender: () => renderView(), toast, onDone: r => logActivity({ title: 'Yoga', duration: r.minutes, notes: `${r.name} · ${r.focus}` }) });
 if (hg.inSession()) ui.view = 'workouts';
 shell(); renderView();
 if (!S().profile.onboarded && !Object.keys(S().days).length) openSheet(onboardSheet, { tall: true });

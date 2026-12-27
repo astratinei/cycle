@@ -1,8 +1,8 @@
 // Offline cache. Bump VERSION when you change any file so phones pick up the update.
-const VERSION = 'cycle-v19';
+const VERSION = 'cycle-v20';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/app.js', 'js/store.js', 'js/cycle.js', 'js/health.js', 'js/content.js', 'js/coach.js', 'js/rodie.js',
+  'js/app.js', 'js/store.js', 'js/cycle.js', 'js/health.js', 'js/content.js', 'js/coach.js', 'js/rodie.js', 'js/yoga/figure.js', 'js/yoga/poses.js', 'js/yoga/flows.js', 'js/yoga/ui.js',
   'css/workouts.css', 'js/workouts/ui.js', 'js/workouts/plan.js', 'js/workouts/store.js',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2', 'fonts/manrope-latin-wght-normal.woff2',
   'fonts/fraunces-latin-wght-normal.woff2', 'fonts/fraunces-latin-wght-italic.woff2', 'fonts/plus-jakarta-sans-latin-wght-normal.woff2',

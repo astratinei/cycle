@@ -40,3 +40,9 @@ Sleep you edit in Cycle is marked *edited*, and later syncs never overwrite it. 
 
 ## Updating the app
 After changing any file, bump `VERSION` in `sw.js` (e.g. `cycle-v2`) so installed copies refresh.
+
+## Yoga
+
+Wellness → Yoga has gentle vinyasa flows, built from 40+ flowing pieces into 680 different practices. Pick the time of day, a length (5 to 30 minutes) and a focus (full body, hips, spine & back, core & stabilisers, balance, shoulders & neck, gentle back care), then shuffle. Flows of 15 minutes or more always include core and balance work. Bedtime and back-care flows stay on the floor.
+
+The player shows an animated figure that moves from pose to pose, a breath pacer and the next pose. A voice reads each cue (iPhone's built-in voices; Enhanced/Premium voices sound best). To follow along on a TV, mirror the iPhone screen and turn the phone sideways. Finished flows are saved to Workouts as Yoga.

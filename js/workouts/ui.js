@@ -598,4 +598,6 @@ export function sessionsOn(date) {
   return S.sessions.filter(s => s.completed && s.date === date).map(s => ({ title: s.title, minutes: s.duration || 0, sets: s.exercises.reduce((n, e) => n + e.sets.filter(t => t.done).length, 0) }));
 }
 export function workoutsData() { return S; }
+// Log a finished activity (e.g. a yoga flow) from elsewhere in Cycle.
+export function logActivity(o) { S.sessions.push({ id: st.uid(), template: 'activity', startTime: Date.now(), exercises: [], tags: [], completed: true, back: null, date: st.iso(), notes: '', ...o }); persist(); }
 export function setWorkoutsData(data) { if (data && Array.isArray(data.sessions)) { S = { ...st.load(), ...data }; persist(); } }
