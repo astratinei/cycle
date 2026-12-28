@@ -99,16 +99,23 @@ function voiceOptions() {
 if (synth) synth.addEventListener?.('voiceschanged', () => { const s = document.querySelector('[data-y-voice]'); if (s) s.innerHTML = voiceOptions(); });
 document.addEventListener('change', e => { if (e.target.matches?.('[data-y-voice]')) { prefs.voice = e.target.value; savePrefs(); say('Hi. I will guide your flow.'); } });
 const aud = typeof Audio !== 'undefined' ? new Audio() : null; let audQ = [];
-if (aud) aud.addEventListener('ended', () => playNext());
+if (aud) { aud.addEventListener('ended', () => playNext()); window.__yogaAudio = aud; }
 function playNext() { const u = audQ.shift(); if (!u || !aud) return; aud.src = u; aud.preservesPitch = true; aud.playbackRate = 0.9; aud.play().catch(() => {}); }
 function stopVoice() { synth?.cancel(); if (aud) { audQ = []; aud.pause(); } }
 // A flow uses the recorded voice only if every line it says has a clip, so voices never mix mid-flow.
 const recordedFor = flow => !!aud && prefs.recorded !== false && ["Let's begin. Follow your breath.", 'Namaste. Lovely work.', ...flow.steps.flatMap(s => [s.c, s.d])].every(t => !t || clipFor(t));
-function say(text, more) {
+// New lines never cut off a line that is still being spoken; they wait their turn (only the latest waits,
+// so the voice can't fall behind). Skipping, going back or resuming does cut in.
+function say(text, more, cut = false) {
   if (!prefs.voiceOn) return;
-  stopVoice();
-  if (P?.recorded) { audQ = [clipFor(text), more && clipFor(more)].filter(Boolean); playNext(); return; }
+  if (P?.recorded && aud) {
+    const next = [clipFor(text), more && clipFor(more)].filter(Boolean);
+    const busy = aud.src && !aud.paused && !aud.ended;
+    if (cut || !busy) { stopVoice(); audQ = next; playNext(); } else audQ = next;
+    return;
+  }
   if (!synth) return;
+  if (cut) synth.cancel();
   const mk = t => { const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.85; u.pitch = 1.02; return u; };
   synth.speak(mk(text)); if (more) synth.speak(mk(more));
 }
@@ -174,7 +181,7 @@ function begin() {
   P.$ = s => el.querySelector(s);
   chime(); say("Let's begin. Follow your breath.");
   try { navigator.wakeLock?.request('screen').then(l => (wake = l)).catch(() => {}); } catch {}
-  P.playing = true; P.last = performance.now(); P.t = -2.5; // a short breath before the first cue
+  P.playing = true; P.last = performance.now(); P.t = -4; // room for the welcome line before the first cue
   P.raf = requestAnimationFrame(frame);
 }
 
@@ -193,7 +200,7 @@ function enter(i) {
   // breath: half-breath steps follow their cue word; longer holds start on an inhale
   P.breath0 = /^exhale/i.test(s.c) ? 1 : /^inhale/i.test(s.c) ? 0 : s.b === 0.5 ? (prev && P.breathPrev === 0 ? 1 : 0) : 0;
   P.breathPrev = s.b === 0.5 ? P.breath0 : 1;
-  say(s.c, dur >= 9 && s.d ? s.d : '');
+  say(s.c, dur >= 9 && s.d ? s.d : '', P.cut); P.cut = false;
   if (s.seg === 'Rest' && prev && prev.seg !== 'Rest') chime(true);
 }
 
@@ -242,7 +249,7 @@ function frame(now) {
 function jump(d) {
   if (!P || P.t < 0) return;
   const i = Math.max(0, Math.min(P.flow.steps.length - 1, P.i + d));
-  P.t = P.starts[i] + 0.001; P.i = -1;
+  P.t = P.starts[i] + 0.001; P.i = -1; P.cut = true;
 }
 
 function finish() {
@@ -279,7 +286,7 @@ function onClick(e) {
   else if (a === 'start') openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant));
   else if (a === 'begin') begin();
   else if (a === 'close') closePlayer();
-  else if (a === 'toggle' && P) { P.playing = !P.playing; b.innerHTML = icon(P.playing ? 'pause.fill' : 'play.fill'); if (!P.playing) stopVoice(); else { const s = P.flow.steps[P.i]; if (s) say(s.c); } }
+  else if (a === 'toggle' && P) { P.playing = !P.playing; b.innerHTML = icon(P.playing ? 'pause.fill' : 'play.fill'); if (!P.playing) stopVoice(); else { const s = P.flow.steps[P.i]; if (s) say(s.c, '', true); } }
   else if (a === 'next') jump(1);
   else if (a === 'prev') jump(P && P.t - P.starts[P.i] > 2 ? 0 : -1);
   else if (a === 'voice' && P) { prefs.voiceOn = !prefs.voiceOn; savePrefs(); b.innerHTML = icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash'); if (!prefs.voiceOn) stopVoice(); }
