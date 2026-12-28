@@ -95,17 +95,45 @@ export function drawFigure(q, opts = {}) {
   minX = Math.min(minX, j.head[0] - L.head); maxX = Math.max(maxX, j.head[0] + L.head);
   const dx = CX - (minX + maxX) / 2, dy = FLOOR - floorOf(j);
   const P = pt => `${(pt[0] + dx).toFixed(1)},${(pt[1] + dy).toFixed(1)}`;
-  const col = { far: opts.far || '#D8CBFF', body: 'url(#yg-body)', skin: opts.skin || '#F0457E' };
   const hx = j.head[0] + dx, hy = j.head[1] + dy;
-  const bun = step([hx, hy], q.f + 180 - 25, L.head * 0.95);
-  const eye = step([hx, hy], q.f - 12, L.head * 0.55);
+  let minY = Infinity; for (const [a, b] of segs) minY = Math.min(minY, a[1], b[1]); minY = Math.min(minY, j.head[1] - L.head);
+  const top = minY + dy, h = FLOOR - top, w = maxX - minX, cy = (top + FLOOR) / 2;
+  const r = Math.min(112, Math.max(46, Math.max(h, w) * .52));
+  // tapered limbs: [from, to, start radius, end radius, layer]
+  const T = {
+    far: [[j.sh, j.e2, 5.2, 4.2], [j.e2, j.w2, 4.2, 3], [j.hip, j.k2, 8.6, 5.6], [j.k2, j.n2, 5.6, 3.6], [j.n2, j.f2, 3.8, 2.6]],
+    body: [[j.hip, j.k1, 9.2, 6], [j.k1, j.n1, 6, 3.8], [j.n1, j.f1, 4, 2.8], [j.hip, j.mid, 10.5, 8.2], [j.mid, j.sh, 8.4, 10.6],
+           [j.sh, step(j.sh, q.h, L.neck + 2), 4, 3.6]],
+    near: [[j.sh, j.e1, 5.4, 4.3], [j.e1, j.w1, 4.3, 3]],
+  };
+  const cap = ([a, b, ra, rb]) => {
+    const A = [a[0] + dx, a[1] + dy], B = [b[0] + dx, b[1] + dy];
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]) || .01, nx = -(B[1] - A[1]) / len, ny = (B[0] - A[0]) / len;
+    const f = v => v.toFixed(1);
+    return `M${f(A[0] + nx * ra)},${f(A[1] + ny * ra)} L${f(B[0] + nx * rb)},${f(B[1] + ny * rb)} A${rb},${rb} 0 0 0 ${f(B[0] - nx * rb)},${f(B[1] - ny * rb)} L${f(A[0] - nx * ra)},${f(A[1] - ny * ra)} A${ra},${ra} 0 0 0 ${f(A[0] + nx * ra)},${f(A[1] + ny * ra)}Z`;
+  };
+  const shapes = k => T[k].map(cap).join(' ');
+  const paths = (k, fill) => T[k].map(c => `<path d="${cap(c)}"${fill ? ` fill="${fill}"` : ''}/>`).join('');
+  const head = `<ellipse cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" rx="${(L.head * .86).toFixed(1)}" ry="${L.head}" transform="rotate(${(q.h + 90).toFixed(0)} ${hx.toFixed(1)} ${hy.toFixed(1)})"/>`;
+  const all = `${paths('far')}${paths('body')}${paths('near')}${head}`;
   return `<svg class="yoga-fig" viewBox="0 0 400 250" role="img" aria-hidden="true">
-    <defs><linearGradient id="yg-body" gradientUnits="userSpaceOnUse" x1="100" y1="20" x2="300" y2="240"><stop offset="0" stop-color="#FF6FA0"/><stop offset="1" stop-color="#9A6BFF"/></linearGradient>
-    <linearGradient id="yg-mat" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="372" y2="0"><stop offset="0" stop-color="#B9A3FF" stop-opacity="0"/><stop offset=".18" stop-color="#B9A3FF" stop-opacity=".9"/><stop offset=".82" stop-color="#FFB3CB" stop-opacity=".9"/><stop offset="1" stop-color="#FFB3CB" stop-opacity="0"/></linearGradient></defs>
-    <rect x="28" y="${FLOOR}" width="344" height="7" rx="3.5" fill="url(#yg-mat)"/>
-    <g fill="none" stroke-linecap="round">${segs.map(([a, b, w, c]) => `<path d="M${P(a)} L${P(b)}" stroke="${col[c]}" stroke-width="${w}"/>`).join('')}</g>
-    <circle cx="${bun[0].toFixed(1)}" cy="${bun[1].toFixed(1)}" r="6.5" fill="#7D55E8"/>
-    <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${L.head}" fill="${col.skin}"/>
-    <circle cx="${eye[0].toFixed(1)}" cy="${eye[1].toFixed(1)}" r="1.7" fill="#fff" opacity=".85"/>
+    <defs>
+      <linearGradient id="yg-body" gradientUnits="userSpaceOnUse" x1="140" y1="10" x2="260" y2="250"><stop offset="0" stop-color="#F8E6F6"/><stop offset=".5" stop-color="#EBCDEE"/><stop offset="1" stop-color="#CDB2E6"/></linearGradient>
+      <linearGradient id="yg-far" gradientUnits="userSpaceOnUse" x1="140" y1="10" x2="260" y2="250"><stop offset="0" stop-color="#DCC0E4"/><stop offset="1" stop-color="#B29ACF"/></linearGradient>
+      <radialGradient id="yg-floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD6BE" stop-opacity=".6"/><stop offset=".5" stop-color="#F2A6D6" stop-opacity=".22"/><stop offset="1" stop-color="#F2A6D6" stop-opacity="0"/></radialGradient>
+      <filter id="yg-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .76  0 0 0 0 .84  0 0 0 1 0"/></filter>
+      <filter id="yg-rim" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="1"/><feGaussianBlur stdDeviation="1.1"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .9  0 0 0 .95 0"/></filter>
+    </defs>
+    <g fill="none" stroke="#FFD0B4">
+      <ellipse cx="${CX}" cy="${cy.toFixed(1)}" rx="${(w * .5 + 18).toFixed(1)}" ry="${Math.min(h * .52 + 10, 122, 238 - cy).toFixed(1)}" stroke-opacity=".32" stroke-width="1.1"/>
+      <ellipse cx="${CX}" cy="${cy.toFixed(1)}" rx="${(w * .55 + 24).toFixed(1)}" ry="${Math.min(h * .58 + 14, 128, 247 - cy).toFixed(1)}" stroke-opacity=".14" stroke-width=".8"/>
+    </g>
+    <ellipse cx="${CX}" cy="${FLOOR + 2}" rx="${Math.max(w * .7, 64).toFixed(1)}" ry="8" fill="url(#yg-floor)"/>
+    <g filter="url(#yg-glow)" fill="#fff">${all}</g>
+    <g filter="url(#yg-rim)" fill="#fff">${all}</g>
+    ${paths('far', 'url(#yg-far)')}
+    ${paths('body', 'url(#yg-body)')}
+    <g fill="url(#yg-body)">${head}</g>
+    ${paths('near', 'url(#yg-body)')}
   </svg>`;
 }

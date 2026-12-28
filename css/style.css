@@ -946,3 +946,11 @@ body, html[data-tab="workouts"] body { background:
 .based .sl-poor .ic, .based .sl-verypoor .ic { color: #FFB08A; }
 .based .sl-none { color: rgba(255,255,255,.75) !important; }
 .yg-hero .ph { background: url('../img/flower-lily-stem.webp') right -18px top -4px / 158px auto no-repeat; }
+
+/* v35: crisp flowers — no filters (Safari renders filtered layers at low resolution) */
+.for-today::after, .card.notice.yg-today .ph, .yg-hero .ph, .rd-av.lotus-av img {
+  mix-blend-mode: normal; filter: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); }
+.yg-hero .ph { -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 98%); mask-image: linear-gradient(180deg, #000 60%, transparent 98%); }
+.for-today::after { opacity: 1; }
