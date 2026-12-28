@@ -554,42 +554,118 @@ html.yoga-open, html.yoga-open body { overflow: hidden; }
 .yg-in summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 6px 0 0; transition: transform .2s; flex: none; }
 .yg-in[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
 
-/* a few jewel-tinted cards so colour lives in the content, not just accents */
-.card.notice { background: linear-gradient(140deg, #E7EDFC 0%, #EFE6FB 100%); }
-.card.notice.yg-today { background: linear-gradient(140deg, #F8E1F2 0%, #ECE3FB 100%); }
-.card.journal { background: linear-gradient(140deg, #FFF5D9 0%, #FCE7DD 100%); } .card.journal > .ic:first-child { color: #B87A05; }
-.for-today .ft-row:first-of-type { border-top-color: var(--line); }
-
-/* ── orchid / fern / mauve backdrop with pink lilies ── */
-html { background: #7E5A8C; }
+/* ════════════ Theme: smoky sage & mauve, soft glows, frosted cards (v26) ════════════ */
+@font-face { font-family: 'Outfit'; src: url('../fonts/outfit-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root {
+  --display: 'Outfit', 'Jakarta', -apple-system, system-ui, sans-serif;
+  --ink: #1D181F; --ink2: #4F4752; --muted: #857B86; --line: rgba(29, 24, 31, .08); --hair: rgba(29, 24, 31, .06);
+  --magenta: #C8467F; --mauve: #B38AAE; --sagey: #8FA694; --moss: #4E6955; --ochre: #C49A4E; --dusk: #7E8DB5;
+  --card: rgba(255, 251, 253, .66); --bg2: rgba(29, 24, 31, .05);
+  --e1: inset 0 0 0 1px rgba(255,255,255,.7), 0 1px 2px rgba(29,24,31,.05), 0 18px 36px -24px rgba(29,24,31,.45);
+  --well: inset 0 1px 2px rgba(29,24,31,.07);
+}
+html { background: #B9B2AF; }
 body {
   background:
-    radial-gradient(75% 38% at 105% -2%, #DA86BF 0%, transparent 68%),
-    radial-gradient(70% 40% at -10% 32%, #9C86DD 0%, transparent 66%),
-    radial-gradient(75% 40% at 110% 68%, #6FB197 0%, transparent 66%),
-    radial-gradient(75% 40% at -10% 102%, #DA86AA 0%, transparent 66%),
-    linear-gradient(180deg, #8C6699 0%, #765484 100%);
-  background-attachment: fixed; }
-body::before, body::after { content: ''; position: fixed; z-index: 0; pointer-events: none; background: url('../img/lily.svg') center / contain no-repeat; }
-body::before { width: 300px; height: 323px; right: -86px; top: calc(var(--safe-t) + 70px); transform: rotate(-14deg); opacity: .7; }
-body::after { width: 250px; height: 270px; left: -92px; bottom: 120px; transform: scaleX(-1) rotate(-18deg); opacity: .6; }
-#view { position: relative; z-index: 1; }
-html[data-tab="workouts"] body::before, html[data-tab="workouts"] body::after { display: none; }
-html[data-tab="workouts"] body { background: #FBF0F4; }
-html[data-tab="workouts"] body::before { display: block; content: ''; background: #7E5A8C; width: 100%; height: var(--safe-t); left: 0; right: 0; top: 0; transform: none; opacity: 1; z-index: 30; }
+    radial-gradient(70% 45% at 0% 45%, rgba(123, 135, 96, .55) 0%, transparent 70%),
+    radial-gradient(70% 45% at 100% 30%, rgba(160, 150, 120, .45) 0%, transparent 70%),
+    radial-gradient(90% 45% at 50% 105%, rgba(168, 122, 150, .65) 0%, transparent 70%),
+    linear-gradient(180deg, #C7C0BE 0%, #B7B2A7 55%, #AE9CA8 100%);
+  background-attachment: fixed; color: var(--ink); }
 
-/* text that sits straight on the dark backdrop */
-.top h1, .sec { color: #FBF2F8; }
-.top .sub { color: rgba(255, 246, 252, .85); }
-.greet .sub { color: #FFD3EE; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
-.sec::before { background: linear-gradient(135deg, #FF9AD5, #B9A2FF); }
-.top-actions { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
-.top-actions .icon-btn, .cal-nav .icon-btn { color: #FBEAF5; }
-.yg-fdesc { color: rgba(251, 236, 246, .75); }
-.seg { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
-.seg button { color: rgba(251, 236, 246, .78); }
-.seg button.on { background: #fff; color: var(--ink); }
-.hero { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.08), 0 34px 60px -26px rgba(0,0,0,.6); }
-.tabbar { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px -14px rgba(0,0,0,.6); }
-.card, .week, .tile { box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(40,10,50,.08), 0 16px 34px -18px rgba(40,10,50,.45); }
-.rd-av { filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+/* type: Outfit for display, light and airy; Jakarta for reading; Fraunces italic only for the phase name */
+.top h1 { font-family: var(--display); font-weight: 300; font-size: 38px; line-height: 1.05; letter-spacing: -.03em; color: var(--ink); }
+.top h1 em { font-style: normal; font-weight: 500; color: var(--ink); }
+.top .sub { color: var(--ink2); }
+.greet .sub { color: var(--ink2); background: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); font-weight: 600; }
+.sec { font-family: var(--display); font-weight: 400; font-size: 23px; letter-spacing: -.02em; color: var(--ink); margin: 34px 4px 12px; }
+.sec::before { content: none; }
+.serif, .card h3, .sh-h, .lvl, .yg-name, .yp-pose, .yp-intro h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.02em; font-variation-settings: normal; }
+.tile b, .hs-cell b, .big-n, .rc-num, .calc b, .w-top b, .pee b, .drinks b, .timer b { font-family: var(--display); font-weight: 300; letter-spacing: -.04em; font-variation-settings: normal; }
+.rd-bubble .rd-lead { font-family: var(--display); font-weight: 400; font-size: 19px; letter-spacing: -.01em; font-variation-settings: normal; }
+.rd-name { color: var(--magenta); }
+
+/* frosted cards */
+.card, .week, .tile { background: var(--card); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); border-radius: 26px; box-shadow: var(--e1); }
+.rd-bubble { background: var(--card); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: var(--e1); }
+.top-actions { background: rgba(255,255,255,.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+.top-actions .icon-btn, .cal-nav .icon-btn { color: var(--ink); }
+.seg { background: rgba(255,255,255,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.seg button { color: var(--ink2); } .seg button.on { background: var(--ink); color: #fff; box-shadow: 0 6px 14px -6px rgba(29,24,31,.6); }
+.yg-fdesc { color: var(--ink2); }
+
+/* the cycle card: near-black with a magenta glow behind the number */
+.hero { --glow: rgba(214, 60, 130, .75); color: #F6EEF3;
+  background:
+    radial-gradient(48% 38% at 50% 44%, var(--glow) 0%, rgba(150, 40, 100, .35) 45%, transparent 72%),
+    radial-gradient(60% 40% at 100% 0%, rgba(143, 166, 148, .28) 0%, transparent 70%),
+    linear-gradient(170deg, #2A2028 0%, #17121A 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 30px 50px -28px rgba(29,24,31,.8); border-radius: 30px; }
+.hero::after { opacity: .35; }
+.ph-follicular { --glow: rgba(110, 170, 130, .7); } .ph-ovulatory { --glow: rgba(214, 160, 70, .7); } .ph-luteal { --glow: rgba(190, 70, 150, .75); } .ph-menstrual { --glow: rgba(220, 50, 90, .8); }
+.rc-num { font-size: 92px; font-weight: 200; color: #fff; text-shadow: none; }
+.ring .track { stroke: rgba(255,255,255,.07); }
+.phase-pill { color: #fff; }
+
+/* glow tiles like soft lit glass */
+.hs-cell { box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); color: #fff; }
+.hs-cell.sleep { background: radial-gradient(70% 80% at 70% 60%, #D94E93 0%, transparent 70%), linear-gradient(150deg, #B691B4, #9A7A9C); }
+.hs-cell.steps { background: radial-gradient(70% 80% at 65% 65%, #24332A 0%, transparent 72%), linear-gradient(150deg, #A3B9A6, #7F9886); }
+.hs-cell .hs-k, .hs-cell small, .hs-cell b, .hs-cell.sleep b, .hs-cell.steps b, .hs-cell .hs-k .ic { color: #fff !important; }
+.hs-cell small { opacity: .85; }
+.hs-cell .bar { background: rgba(255,255,255,.3); } .hs-cell .bar i { background: #fff; }
+
+/* buttons: black pills */
+.btn.primary { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 14px 24px -14px rgba(29,24,31,.8); }
+.btn.soft { background: rgba(255,255,255,.62); color: var(--ink); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.btn.soft .ic { color: var(--magenta); }
+.icon-btn.done { background: var(--ink); box-shadow: 0 8px 16px -8px rgba(29,24,31,.7); }
+.wd.is-today b { background: var(--ink); }
+.wd.is-period b, .cd.p b { background: radial-gradient(circle at 40% 35%, #E2679E, #B83A72); }
+.cd.p::before { background: linear-gradient(90deg, #C9487F, #C9487F); }
+.check.on, .tag.on { background: var(--moss); box-shadow: none; }
+
+/* tab bar: smoky black glass */
+.tabbar { background: rgba(24, 19, 26, .82); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 18px 40px -16px rgba(29,24,31,.7); }
+.tabbar button { color: rgba(255,255,255,.55); }
+.tabbar button.on { background: #fff; color: var(--ink); box-shadow: none; }
+.tabbar button.on .ic { color: var(--magenta); }
+
+/* chips: frosted, filling with a muted jewel tone */
+.chip { background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 1px 2px rgba(29,24,31,.05); }
+.chip.on { background: var(--h); box-shadow: 0 8px 16px -10px var(--h); }
+.chip.g-bleed, .chip.g-flow { --h: #C8467F; } .chip.g-pain { --h: #C47A4E; } .chip.g-mood { --h: #9A72B0; } .chip.g-body { --h: #5F8068; }
+.chip.g-uti { --h: #B5503F; } .chip.g-party { --h: #6E7DAA; } .chip.g-hydration { --h: #5D8F98; } .chip.g-libido { --h: #B3457E; }
+.chip.ygc { --h: var(--ink); } .chip.ygc .ic { color: var(--magenta); }
+.energy, .quality, .toggle i { background: rgba(255,255,255,.4); }
+.en.on { background: var(--ink); color: #fff; box-shadow: none; }
+#sheet .panel { background: linear-gradient(180deg, #EEE9E8 0%, #E4DEDD 100%); }
+.sh-top { background: #EEE9E8; }
+
+/* icon tiles: muted jewel glass */
+.row-ic, .ft-ic { box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.mv { background: radial-gradient(circle at 60% 60%, #C7D6CA, #A9BFAE); color: var(--moss); }
+.nr { background: radial-gradient(circle at 60% 60%, #F0DDB5, #DDC08A); color: #7A5718; }
+.ft-ic.rt { background: radial-gradient(circle at 60% 60%, #D6DBEE, #B9C2DF); color: #4A5A8F; }
+.pill-ic { background: radial-gradient(circle at 60% 60%, #E7D3E4, #CDB0CB); color: #7E4F7A; }
+.ft-ic.yg, .lb { background: radial-gradient(circle at 60% 60%, #F1CADB, #DFA1BE); color: #9A2F63; }
+.tile:nth-child(1) b:not(.nd) { color: var(--magenta); } .tile:nth-child(2) b:not(.nd) { color: #7E5C9C; } .tile:nth-child(3) b:not(.nd) { color: #9A7428; } .tile:nth-child(4) b:not(.nd) { color: var(--moss); }
+
+/* photo cards: real flower pictures sit inside cards (files in img/) */
+.photo-card { position: relative; overflow: hidden; color: #fff; background: #17121A; }
+.photo-card .ph { position: absolute; inset: 0; background-size: cover; background-position: center; z-index: 0; }
+.photo-card .ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,18,26,.85) 0%, rgba(23,18,26,.35) 60%, transparent 100%); }
+.photo-card > *:not(.ph) { position: relative; z-index: 1; }
+.photo-card small { color: rgba(255,255,255,.72); }
+.card.notice.yg-today { background: radial-gradient(60% 90% at 85% 50%, rgba(214,60,130,.55), transparent 70%), #17121A; color: #fff; min-height: 96px; }
+.card.notice.yg-today .ph { background-image: url('../img/lotus.webp'); background-position: right center; background-size: auto 120%; }
+.card.notice.yg-today .ft-ic { background: rgba(255,255,255,.12); color: #fff; }
+.card.notice.yg-today small { color: rgba(255,255,255,.7); } .card.notice.yg-today > .ic:last-child { color: rgba(255,255,255,.7); }
+.yg-hero { background: radial-gradient(70% 70% at 90% 20%, rgba(214,60,130,.45), transparent 70%), #17121A; color: #fff; }
+.yg-hero .ph { background-image: url('../img/lotus-side.webp'); background-position: right top; background-size: auto 85%; background-repeat: no-repeat; }
+.yg-hero .muted, .yg-hero .yg-why { color: rgba(255,255,255,.72); } .yg-hero .eyebrow { color: rgba(255,255,255,.6); }
+.yg-hero .yg-strip { background: rgba(255,255,255,.08); box-shadow: none; }
+.yg-hero .btn.primary { background: #fff; color: var(--ink); } .yg-hero .btn.soft { background: rgba(255,255,255,.12); color: #fff; } .yg-hero .btn.soft .ic { color: #fff; }
+.card.notice { background: var(--card); }
+.card.rodie { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.top h1 { font-size: 34px; }

@@ -54,7 +54,7 @@ export function yogaPanel(c, day) {
   const n = variantsFor(sel.time, sel.minutes, sel.focus).length;
   const f = FOCUS.find(x => x[0] === sel.focus);
   const chip = (k, v, l) => `<button class="chip ygc${sel[k] === v ? ' on' : ''}" data-y="set" data-k="${k}" data-v="${v}">${l}</button>`;
-  return `<section class="card yg-hero">
+  return `<section class="card yg-hero photo-card"><i class="ph"></i>
       <small class="eyebrow">${why ? 'Picked for today' : 'Your flow'}</small>
       <h3 class="serif yg-name">${esc(flow.name)}</h3>
       <p class="muted yg-meta">${Math.round(flow.secs / 60)} min · ${f[1]} · ${TIMES.find(t => t[0] === sel.time)[1]}</p>
