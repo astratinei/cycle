@@ -10,7 +10,7 @@ import { icon } from '../icons.js';
 
 const KEY = 'cycle.yoga';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let prefs = { voiceOn: true, voice: '', pace: 9, chime: true, recorded: true };
+let prefs = { voiceOn: true, voice: '', pace: 9, chime: true, recorded: true, breathCue: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // v2 pace: everything a little slower (old 8/7/6 → 11/9/7.5)
 if (!prefs.pv) { prefs.pace = ({ 8: 11, 7: 9, 6: 7.5 })[prefs.pace] || 9; prefs.pv = 2; }
@@ -73,7 +73,7 @@ export function yogaPanel(c, day) {
     <details class="card yg-in"><summary><b>What's in it</b><small>${n} versions of this combination · ${cat().length} flows in the library</small></summary>
       <ol>${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
     <details class="card yg-set"${setOpen ? ' open' : ''}><summary><b>Voice, pace & TV</b><small>${prefs.voiceOn ? 'Voice on' : 'Voice off'} · ${({11: 'Slow', 9: 'Flowing', 7.5: 'Brisk'})[prefs.pace] || 'Flowing'}</small></summary>
-      <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[11, 'Slow'], [9, 'Flowing'], [7.5, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">${icon('bell')}Chime</button></div>
+      <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[11, 'Slow'], [9, 'Flowing'], [7.5, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">${icon('bell')}Chime</button><button class="chip ygc${prefs.breathCue ? ' on' : ''}" data-y="breathCue">${icon('leaf')}Breath sounds</button></div>
       <div class="chips"><button class="chip ygc${prefs.recorded !== false ? ' on' : ''}" data-y="recorded">Recorded voice</button><button class="chip ygc${prefs.recorded === false ? ' on' : ''}" data-y="recorded">iPhone voice</button></div>
       <label class="yg-voice"><small>iPhone voice</small><select data-y-voice>${voiceOptions()}</select></label>
       <small>Softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English → download an Enhanced voice.</small>
@@ -131,6 +131,21 @@ function chime(big) {
       const o = actx.createOscillator(), v = actx.createGain(); o.type = 'sine'; o.frequency.value = big ? f * 0.75 : f;
       v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 5 : 3));
       o.connect(v).connect(actx.destination); o.start(t); o.stop(t + 5.2);
+    }
+  } catch {}
+}
+
+// Soft rising tone on each inhale, falling on each exhale: quiet, under the voice.
+function breathCue(ph) {
+  if (!prefs.breathCue) return;
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime, lo = 349.2, hi = 523.3, [a, b] = ph === 0 ? [lo, hi] : [hi, lo];
+    for (const [mult, g] of [[1, 0.075], [2, 0.018], [3, 0.006]]) {
+      const o = actx.createOscillator(), v = actx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(a * mult, t); o.frequency.exponentialRampToValueAtTime(b * mult, t + 0.9);
+      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + 0.25); v.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      o.connect(v).connect(actx.destination); o.start(t); o.stop(t + 1.9);
     }
   } catch {}
 }
@@ -232,6 +247,7 @@ function frame(now) {
     }
     // breath pacer
     const half = prefs.pace / 2, n = Math.floor(into / half), ph = (P.breath0 + n) % 2, f = ease((into % half) / half);
+    const bk = P.i + ':' + n; if (bk !== P.bk) { P.bk = bk; if (P.playing && s.seg !== 'Rest') breathCue(ph); }
     const sc = ph === 0 ? 0.55 + 0.45 * f : 1 - 0.45 * f;
     P.$('.yp-ring i').style.transform = `scale(${sc.toFixed(3)})`;
     P.$('.yp-breath b').textContent = s.seg === 'Rest' ? 'Breathe' : ph === 0 ? 'Inhale' : 'Exhale';
@@ -282,6 +298,7 @@ function onClick(e) {
   else if (a === 'voiceOn') { prefs.voiceOn = !prefs.voiceOn; savePrefs(); opts.rerender(); }
   else if (a === 'recorded') { prefs.recorded = prefs.recorded === false; savePrefs(); opts.rerender(); }
   else if (a === 'pace') { prefs.pace = +b.dataset.v; savePrefs(); opts.rerender(); }
+  else if (a === 'breathCue') { prefs.breathCue = !prefs.breathCue; savePrefs(); if (prefs.breathCue) breathCue(0); opts.rerender(); }
   else if (a === 'chime') { prefs.chime = !prefs.chime; savePrefs(); if (prefs.chime) chime(); opts.rerender(); }
   else if (a === 'start') openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant));
   else if (a === 'begin') begin();
