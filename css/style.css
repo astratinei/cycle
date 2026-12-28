@@ -1120,3 +1120,5 @@ html[data-theme="night"] body::before { background: linear-gradient(180deg, rgba
   .yp-intro p { font-size: clamp(14px, 2.6vh, 22px); }
   .yp-intro .btn.big { font-size: clamp(16px, 2.6vh, 22px); padding: 1.6vh 4vh; min-width: min(220px, 30vw); }
 }
+/* v55: Doto is monospaced with one empty dot column on the right of every digit; shift by half of it so the dots sit dead centre */
+.rc-num { transform: translateX(.05em); }
