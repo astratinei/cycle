@@ -1055,3 +1055,6 @@ details.key[open] .key-g { margin-top: 10px; }
 #sheet .chips { gap: 6px; }
 #sheet .chip .ic { width: 16px; height: 16px; }
 .chip { padding: 7px 12px 7px 10px; font-size: 13.5px; }
+/* v41: painted poses a bit larger in the player, growing from the floor */
+.yp-fig .yp-photo { transform: scale(1.32); transform-origin: 50% 93%; }
+.yp-fig .yp-photo.out { transform: scale(1.32); }
