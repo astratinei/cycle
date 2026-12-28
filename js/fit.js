@@ -14,8 +14,18 @@ function fit(el) {
   }
   el.style.fontSize = ''; el.style.textWrap = 'balance'; el.dataset.fit = el.textContent;
 }
+// Dot-matrix numbers carry extra space on the right of each glyph, so they sit off-centre.
+// Measure the real ink and nudge the number so the dots are centred.
+let cv;
+function centerInk(el) {
+  const t = el.textContent; if (el.dataset.ctr === t) return;
+  const cs = getComputedStyle(el); cv ||= document.createElement('canvas').getContext('2d');
+  cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText(t);
+  const dx = m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+  el.style.transform = `translateX(${dx.toFixed(1)}px)`; el.dataset.ctr = t;
+}
 let queued = false;
-const run = roots => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; for (const r of roots()) r.querySelectorAll(SEL).forEach(fit); }); };
+const run = roots => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; for (const r of roots()) { r.querySelectorAll(SEL).forEach(fit); r.querySelectorAll('.rc-num').forEach(centerInk); } }); };
 const LIVE = '.yp-bar, .yp-time, .yp-breath, .yp-ring, [data-live]';
 export function autoFit(roots) {
   const go = () => run(roots), seen = new WeakSet();
@@ -23,5 +33,6 @@ export function autoFit(roots) {
   const watch = () => { for (const r of roots()) { if (seen.has(r)) continue; seen.add(r); mo.observe(r === document ? document.body : r, { childList: true, subtree: true, characterData: true }); } };
   watch();
   addEventListener('resize', () => { for (const r of roots()) r.querySelectorAll('[data-fit]').forEach(e => delete e.dataset.fit); go(); });
+  document.fonts?.ready.then(() => { for (const r of roots()) r.querySelectorAll('[data-ctr]').forEach(e => delete e.dataset.ctr); go(); });
   go(); return go;
 }
