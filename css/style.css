@@ -937,3 +937,11 @@ body, html[data-tab="workouts"] body { background:
           mask-image: radial-gradient(closest-side, #000 62%, rgba(0,0,0,.6) 82%, transparent 100%); }
 .yg-hero .ph { -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 92%); mask-image: linear-gradient(180deg, #000 45%, transparent 92%); }
 .for-today::after { opacity: .9; }
+
+/* v32: readable chips under "Easy day" (sleep and phase) */
+.based span { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.based [class^="ph-"] { background: rgba(160, 110, 240, .45) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22) !important; border-radius: 999px; }
+.based [class^="sl-"] { background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.based .sl-good .ic { color: #8FF0B4; } .based .sl-ok .ic { color: #9CC8FF; }
+.based .sl-poor .ic, .based .sl-verypoor .ic { color: #FFB08A; }
+.based .sl-none { color: rgba(255,255,255,.75) !important; }
