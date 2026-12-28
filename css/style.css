@@ -982,3 +982,8 @@ body, html[data-tab="workouts"] body { background:
 /* v38: small lily on the yoga "Picked for today" card */
 .yg-hero .ph { background: url('../img/flower-lily.webp') right 12px top 8px / 94px auto no-repeat; -webkit-mask-image: none; mask-image: none; }
 .yg-hero .yg-name, .yg-hero .yg-meta { padding-right: 112px; }
+
+/* v39: long lily at its natural proportions, growing from the bottom of the note */
+.rd-av.lotus-av { position: relative; width: 150px; background: radial-gradient(90% 45% at 40% 40%, rgba(255, 90, 190, .32), transparent 75%); }
+.rd-av.lotus-av::before { content: ''; position: absolute; bottom: 0; left: 116px; height: 100%; max-height: 228px; aspect-ratio: 1308 / 1951;
+  transform: translateX(-78.5%); background: url('../img/flower-lily-tall.webp') center bottom / contain no-repeat; }
