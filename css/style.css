@@ -1122,3 +1122,6 @@ html[data-theme="night"] body::before { background: linear-gradient(180deg, rgba
 }
 /* v55: Doto is monospaced with one empty dot column on the right of every digit; shift by half of it so the dots sit dead centre */
 .rc-num { transform: translateX(.05em); }
+
+/* v56: soft glowing wave behind the pose strip on Picked for today */
+.yg-hero .yg-strip { background: url('../img/wave.webp') center / 100% 100% no-repeat; box-shadow: none; }
