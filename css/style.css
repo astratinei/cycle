@@ -1085,3 +1085,4 @@ h1, h2, h3, .yp-pose, .yp-cue { text-wrap: balance; }
 .yp-intro .yp-fig.big { width: min(82vw, 340px); aspect-ratio: 796 / 709; }
 .yg-mini .yp-photo { aspect-ratio: 796 / 709; transform: scale(1.2); transform-origin: 50% 89.6%; }
 .yp.ready .yp-breath { visibility: hidden; }
+.yg-mini .yp-photo { transform: none; }
