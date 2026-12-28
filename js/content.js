@@ -1,16 +1,16 @@
 // Static content: logging options and what each cycle phase is about.
 
 export const OPTS = {
-  bleed: [['period', 'Period', '🩸'], ['spotting', 'Spotting', '•'], ['withdrawal', 'Withdrawal bleed', '◐'], ['breakthrough', 'Breakthrough bleed', '◉']],
+  bleed: [['period', 'Period', 'drop'], ['spotting', 'Spotting', 'drop-simple'], ['withdrawal', 'Withdrawal bleed', 'drop-half-bottom'], ['breakthrough', 'Breakthrough bleed', 'drop-half']],
   flow: [['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy']],
-  pain: [['cramps', 'Cramps', '⚡'], ['pelvic', 'Pelvic pain', '🌀'], ['headache', 'Headache', '🤕'], ['back', 'Back pain', '🦴'], ['breasts', 'Breast tenderness', '💗'], ['joints', 'Joint pain', '🦵']],
-  mood: [['happy', 'Happy', '😊'], ['calm', 'Calm', '🌿'], ['energetic', 'Energetic', '✨'], ['sensitive', 'Sensitive', '🫧'], ['sad', 'Sad', '🌧️'], ['anxious', 'Anxious', '🌪️'], ['irritable', 'Irritable', '🌶️'], ['swings', 'Mood swings', '🎢'], ['stressed', 'Stressed', '📈'], ['low', 'Low', '☁️']],
+  pain: [['cramps', 'Cramps', 'lightning'], ['pelvic', 'Pelvic pain', 'spiral'], ['headache', 'Headache', 'brain'], ['back', 'Back pain', 'bone'], ['breasts', 'Breast tenderness', 'heart'], ['joints', 'Joint pain', 'sneaker']],
+  mood: [['happy', 'Happy', 'smiley'], ['calm', 'Calm', 'leaf'], ['energetic', 'Energetic', 'sparkle'], ['sensitive', 'Sensitive', 'heart-half'], ['sad', 'Sad', 'cloud-rain'], ['anxious', 'Anxious', 'tornado'], ['irritable', 'Irritable', 'pepper'], ['swings', 'Mood swings', 'wave-sine'], ['stressed', 'Stressed', 'gauge'], ['low', 'Low', 'cloud']],
   energy: [['exhausted', 'Exhausted', 1], ['low', 'Low', 2], ['okay', 'Okay', 3], ['high', 'High', 4]],
-  uti: [['burning', 'Burning', '🔥'], ['urgency', 'Urgency', '⏱️'], ['frequency', 'Peeing often', '🔁'], ['pressure', 'Bladder pressure', '🎈'], ['cloudy', 'Cloudy / smelly urine', '🌫️'], ['blood', 'Blood in urine', '🩸'], ['fever', 'Fever / chills', '🌡️'], ['flank', 'Back / side pain', '⚠️'], ['antibiotics', 'On antibiotics', '💊']],
-  party: [['drinks', 'Drinks', '🍸'], ['party', 'Party / night out', '🎉'], ['hungover', 'Hungover', '🥴']],
-  libido: [['liblow', 'Low libido', '🧊'], ['libnormal', 'Usual libido', '🙂'], ['libhigh', 'High libido', '🔥']],
-  hydration: [['dehydrated', 'Dehydrated', '🏜️'], ['low', 'Drank too little', '🥤'], ['good', 'Well hydrated', '💧']],
-  body: [['fatigue', 'Fatigue', '😴'], ['brainfog', 'Brain fog', '🌫️'], ['insomnia', 'Insomnia', '🌙'], ['bloating', 'Bloating', '🎈'], ['acne', 'Acne', '🔴'], ['hairfall', 'Hair fall', '💇‍♀️'], ['cravings', 'Cravings', '🍫'], ['nausea', 'Nausea', '🤢'], ['discharge', 'Discharge', '💧']],
+  uti: [['burning', 'Burning', 'fire'], ['urgency', 'Urgency', 'timer'], ['frequency', 'Peeing often', 'arrows-clockwise'], ['pressure', 'Bladder pressure', 'arrows-in-simple'], ['cloudy', 'Cloudy / smelly urine', 'cloud-fog'], ['blood', 'Blood in urine', 'drop'], ['fever', 'Fever / chills', 'thermometer-hot'], ['flank', 'Back / side pain', 'warning-circle'], ['antibiotics', 'On antibiotics', 'pill']],
+  party: [['drinks', 'Drinks', 'martini'], ['party', 'Party / night out', 'confetti'], ['hungover', 'Hungover', 'smiley-melting']],
+  libido: [['liblow', 'Low libido', 'snowflake'], ['libnormal', 'Usual libido', 'heart'], ['libhigh', 'High libido', 'flame']],
+  hydration: [['dehydrated', 'Dehydrated', 'cactus'], ['low', 'Drank too little', 'drop-half-bottom'], ['good', 'Well hydrated', 'drop']],
+  body: [['fatigue', 'Fatigue', 'battery-low'], ['brainfog', 'Brain fog', 'cloud-fog'], ['insomnia', 'Insomnia', 'moon-stars'], ['bloating', 'Bloating', 'balloon'], ['acne', 'Acne', 'circles-three'], ['hairfall', 'Hair fall', 'hair-dryer'], ['cravings', 'Cravings', 'cookie'], ['nausea', 'Nausea', 'smiley-nervous'], ['discharge', 'Discharge', 'drop-simple']],
 };
 export const label = (group, id) => (OPTS[group].find(o => o[0] === id) || [id, id])[1];
 export const labelAny = id => { for (const g of ['pain', 'mood', 'body', 'uti', 'party', 'libido']) { const o = OPTS[g].find(x => x[0] === id); if (o) return o[1]; } return id; };

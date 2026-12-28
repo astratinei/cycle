@@ -3,6 +3,7 @@
 import { POSES } from './poses.js';
 import { resolve, blend, drawFigure } from './figure.js';
 import { makeFlow, catalog, TIMES, LENGTHS, FOCUS, VARIANTS } from './flows.js';
+import { icon } from '../icons.js';
 
 const KEY = 'cycle.yoga';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,18 +60,18 @@ export function yogaPanel(c, day) {
       <p class="muted yg-meta">${Math.round(flow.secs / 60)} min · ${f[1]} · ${TIMES.find(t => t[0] === sel.time)[1]}</p>
       <div class="yg-strip">${strip(flow)}</div>
       ${why ? `<p class="yg-why">${esc(why)}</p>` : ''}
-      <div class="yg-btns"><button class="btn primary" data-y="start">▶ Start flow</button><button class="btn soft" data-y="shuffle">⤮ Shuffle</button></div>
+      <div class="yg-btns"><button class="btn primary" data-y="start">${icon('play.fill')}Start flow</button><button class="btn soft" data-y="shuffle">${icon('shuffle')}Shuffle</button></div>
     </section>
-    <h2 class="sec">Time of day</h2><div class="chips">${TIMES.map(([v, l, e]) => chip('time', v, `${e} ${l}`)).join('')}</div>
+    <h2 class="sec">Time of day</h2><div class="chips">${TIMES.map(([v, l, e]) => chip('time', v, `${icon(e + '.duo')}${l}`)).join('')}</div>
     <h2 class="sec">Length</h2><div class="chips">${LENGTHS.map(m => chip('minutes', m, `${m} min`)).join('')}</div>
     <h2 class="sec">Focus</h2><div class="chips">${FOCUS.map(([v, l]) => chip('focus', v, l)).join('')}</div>
     <p class="muted yg-fdesc">${f[2]}.</p>
     <details class="card yg-in"><summary><b>What's in it</b><small>${n} versions of this combination · ${cat().length} flows in the library</small></summary>
       <ol>${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
-    <section class="card yg-tv"><b>📺 Watching on your TV</b>
+    <section class="card yg-tv"><b>${icon('television-simple.duo')}Watching on your TV</b>
       <small>Open Control Centre → Screen Mirroring → pick your TV, then turn your phone sideways (rotation lock off). The voice plays through the TV too.</small></section>
     <section class="card yg-set"><b>Voice & pace</b>
-      <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">🔈 Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[8, 'Slow'], [7, 'Flowing'], [6, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">🔔 Chime</button></div>
+      <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[8, 'Slow'], [7, 'Flowing'], [6, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">${icon('bell')}Chime</button></div>
       <label class="yg-voice"><small>Voice</small><select data-y-voice>${voiceOptions()}</select></label>
       <small>For a softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English, download an Enhanced or Premium voice, then pick it here.</small></section>`;
 }
@@ -127,9 +128,9 @@ function openPlayer(flow) {
       <small class="eyebrow">${Math.round(P.total / 60)} min · ${FOCUS.find(f => f[0] === flow.focus)[1]}</small>
       <h2 class="serif">${esc(flow.name)}</h2>
       <p class="muted">Roll out your mat. Follow the figure and the voice; move with your breath and stop anything that pinches.</p>
-      <button class="btn primary big" data-y="begin">▶ Begin</button>
+      <button class="btn primary big" data-y="begin">${icon('play.fill')}Begin</button>
       <button class="btn ghost" data-y="close">Not now</button>
-      <small class="yp-tvtip">📺 Mirroring to your TV? Turn your phone sideways for the big view.</small>
+      <small class="yp-tvtip">${icon('television-simple')} Mirroring to your TV? Turn your phone sideways for the big view.</small>
     </div>`;
   document.documentElement.classList.add('yoga-open');
 }
@@ -148,11 +149,11 @@ function begin() {
       <div class="yp-bar"><i></i></div>
       <div class="yp-ctl">
         <span class="yp-time"></span>
-        <button class="yp-b" data-y="prev" aria-label="Back">⏮</button>
-        <button class="yp-b main" data-y="toggle" aria-label="Pause">⏸</button>
-        <button class="yp-b" data-y="next" aria-label="Skip">⏭</button>
-        <button class="yp-b" data-y="voice" aria-label="Voice">${prefs.voiceOn ? '🔈' : '🔇'}</button>
-        <button class="yp-b" data-y="close" aria-label="Close">✕</button>
+        <button class="yp-b" data-y="prev" aria-label="Back">${icon('skip-back.fill')}</button>
+        <button class="yp-b main" data-y="toggle" aria-label="Pause">${icon('pause.fill')}</button>
+        <button class="yp-b" data-y="next" aria-label="Skip">${icon('skip-forward.fill')}</button>
+        <button class="yp-b" data-y="voice" aria-label="Voice">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}</button>
+        <button class="yp-b" data-y="close" aria-label="Close">${icon('x')}</button>
       </div>
     </div>`;
   P.$ = s => el.querySelector(s);
@@ -248,10 +249,10 @@ function onClick(e) {
   else if (a === 'start') openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant));
   else if (a === 'begin') begin();
   else if (a === 'close') closePlayer();
-  else if (a === 'toggle' && P) { P.playing = !P.playing; b.textContent = P.playing ? '⏸' : '▶'; if (!P.playing) synth?.cancel(); else { const s = P.flow.steps[P.i]; if (s) say(s.c); } }
+  else if (a === 'toggle' && P) { P.playing = !P.playing; b.innerHTML = icon(P.playing ? 'pause.fill' : 'play.fill'); if (!P.playing) synth?.cancel(); else { const s = P.flow.steps[P.i]; if (s) say(s.c); } }
   else if (a === 'next') jump(1);
   else if (a === 'prev') jump(P && P.t - P.starts[P.i] > 2 ? 0 : -1);
-  else if (a === 'voice' && P) { prefs.voiceOn = !prefs.voiceOn; savePrefs(); b.textContent = prefs.voiceOn ? '🔈' : '🔇'; if (!prefs.voiceOn) synth?.cancel(); }
+  else if (a === 'voice' && P) { prefs.voiceOn = !prefs.voiceOn; savePrefs(); b.innerHTML = icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash'); if (!prefs.voiceOn) synth?.cancel(); }
 }
 
 // For quick links from elsewhere in the app (e.g. "try a flow" on Today).

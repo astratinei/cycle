@@ -6,7 +6,7 @@
 const st = (p, c, b = 0.5, d = '', m = 0) => ({ p, c, b, d, m });
 const wave = (n, ...steps) => Array.from({ length: n }, () => steps).flat();
 
-export const TIMES = [['morning', 'Morning', '🌅'], ['midday', 'Midday', '☀️'], ['evening', 'Evening', '🌆'], ['bedtime', 'Bedtime', '🌙']];
+export const TIMES = [['morning', 'Morning', 'sun-horizon'], ['midday', 'Midday', 'sun'], ['evening', 'Evening', 'cloud-moon'], ['bedtime', 'Bedtime', 'moon-stars']];
 export const LENGTHS = [5, 10, 15, 20, 30];
 export const FOCUS = [
   ['full', 'Full body', 'Mobility, balance and core in one flowing practice'],

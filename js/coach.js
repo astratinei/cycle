@@ -89,29 +89,29 @@ export function movement(c) {
 
 // ---------- food ----------
 const PHASE_FOOD = {
-  menstrual: [['Iron-rich foods', 'Red meat, lentils, spinach — with vitamin C (peppers, citrus) to absorb more', '🥩'], ['Warm, filling meals', 'Soups, stews, porridge — easier when you feel drained', '🍲'], ['Ginger or peppermint tea', 'Can ease cramps and an unsettled gut', '🫖']],
-  follicular: [['Protein at every meal', 'Supports the training you\'re likely to feel up for', '🍳'], ['Lots of plants', 'Fermented foods, colourful veg — a good week to try new recipes', '🥗'], ['Carbs around workouts', 'Fuel the harder sessions', '🍚']],
-  ovulatory: [['Keep protein up', 'Appetite often dips now — don\'t under-eat on training days', '🍗'], ['Fibre-rich veg and wholegrains', 'Steady energy for busy, social days', '🥦'], ['Hydrate around sessions', 'Especially on hard days', '💧']],
-  luteal: [['Eat a bit more, regularly', 'Your body burns slightly more now — regular meals beat fighting hunger', '🥙'], ['Magnesium-rich foods', 'Nuts, seeds, beans, dark chocolate', '🥜'], ['Slow carbs at dinner', 'Rice, potatoes, oats — can help you sleep in this phase', '🍠']],
-  unknown: [['Protein + fibre at each meal', 'Keeps energy and hunger steadier', '🍳'], ['Regular meal times', 'Helpful when your cycle isn\'t predictable', '⏰'], ['Notice patterns', 'Log cravings and bloating — Cycle will look for links', '📝']],
+  menstrual: [['Iron-rich foods', 'Red meat, lentils, spinach — with vitamin C (peppers, citrus) to absorb more', 'cooking-pot'], ['Warm, filling meals', 'Soups, stews, porridge — easier when you feel drained', 'bowl-steam'], ['Ginger or peppermint tea', 'Can ease cramps and an unsettled gut', 'tea-bag']],
+  follicular: [['Protein at every meal', 'Supports the training you\'re likely to feel up for', 'egg'], ['Lots of plants', 'Fermented foods, colourful veg — a good week to try new recipes', 'carrot'], ['Carbs around workouts', 'Fuel the harder sessions', 'grains']],
+  ovulatory: [['Keep protein up', 'Appetite often dips now — don\'t under-eat on training days', 'fish'], ['Fibre-rich veg and wholegrains', 'Steady energy for busy, social days', 'carrot'], ['Hydrate around sessions', 'Especially on hard days', 'drop']],
+  luteal: [['Eat a bit more, regularly', 'Your body burns slightly more now — regular meals beat fighting hunger', 'bowl-food'], ['Magnesium-rich foods', 'Nuts, seeds, beans, dark chocolate', 'nut'], ['Slow carbs at dinner', 'Rice, potatoes, oats — can help you sleep in this phase', 'grains']],
+  unknown: [['Protein + fibre at each meal', 'Keeps energy and hunger steadier', 'egg'], ['Regular meal times', 'Helpful when your cycle isn\'t predictable', 'clock'], ['Notice patterns', 'Log cravings and bloating — Cycle will look for links', 'notebook']],
 };
 export function food(c) {
   const out = [];
   if (c.sl.short || c.sl.rundown) {
-    out.push(['Protein-rich breakfast within an hour of waking', 'Eggs, Greek yogurt, cottage cheese. Short sleep makes blood sugar swingier and cravings louder', '🍳', 'sleep']);
-    out.push(['Plan an afternoon snack', 'Fruit + nuts or yogurt around 3–4 pm, when short-sleep cravings usually peak', '🍎', 'sleep']);
-    out.push(['Coffee before 2 pm', 'So tonight\'s sleep doesn\'t take a hit too', '☕', 'sleep']);
-    out.push(['Earlier dinner with slow carbs', 'About 3 hours before bed — rice, potatoes or oats with protein can help you fall asleep', '🍠', 'sleep']);
+    out.push(['Protein-rich breakfast within an hour of waking', 'Eggs, Greek yogurt, cottage cheese. Short sleep makes blood sugar swingier and cravings louder', 'egg', 'sleep']);
+    out.push(['Plan an afternoon snack', 'Fruit + nuts or yogurt around 3–4 pm, when short-sleep cravings usually peak', 'orange-slice', 'sleep']);
+    out.push(['Coffee before 2 pm', 'So tonight\'s sleep doesn\'t take a hit too', 'coffee', 'sleep']);
+    out.push(['Earlier dinner with slow carbs', 'About 3 hours before bed — rice, potatoes or oats with protein can help you fall asleep', 'grains', 'sleep']);
   }
   const you = [];
-  if (c.has('bloating')) you.push(['Go easy on salt and fizzy drinks today', 'Peppermint or ginger tea can help bloating', '🎈', 'you']);
-  if (c.has('cravings')) you.push(['Pair sweets with protein or fat', 'Chocolate with nuts, fruit with yogurt — softer energy crash', '🍫', 'you']);
-  if (c.has('cramps')) you.push(['Warm drinks and ginger', 'Ginger has decent evidence for period pain', '🫚', 'you']);
-  if (c.has('fatigue') || c.energy === 'exhausted') you.push(['Don\'t skip meals', 'Low fuel on a tired day makes everything heavier', '🥪', 'you']);
-  if (c.has('nausea')) you.push(['Small, plain, frequent meals', 'Crackers, toast, rice; sip water through the day', '🍘', 'you']);
-  if (c.dry && !c.bladder) you.unshift(['Catch up on fluids', 'A big glass now, then little and often — soups and fruit count too', '💧', 'you']);
-  if (c.party || c.hung) you.unshift(['Rehydrate and eat a real meal', 'Water, something salty and some protein help more than another coffee', '🍳', 'you']);
-  if (c.bladder) { you.unshift(['Sip water steadily all day', 'Little and often keeps your bladder flushing', '💧', 'you']); you.splice(1, 0, ['Skip alcohol and go easy on coffee and fizzy drinks', 'They can make UTI symptoms feel worse', '🚫', 'you']); }
+  if (c.has('bloating')) you.push(['Go easy on salt and fizzy drinks today', 'Peppermint or ginger tea can help bloating', 'balloon', 'you']);
+  if (c.has('cravings')) you.push(['Pair sweets with protein or fat', 'Chocolate with nuts, fruit with yogurt — softer energy crash', 'cookie', 'you']);
+  if (c.has('cramps')) you.push(['Warm drinks and ginger', 'Ginger has decent evidence for period pain', 'tea-bag', 'you']);
+  if (c.has('fatigue') || c.energy === 'exhausted') you.push(['Don\'t skip meals', 'Low fuel on a tired day makes everything heavier', 'bread', 'you']);
+  if (c.has('nausea')) you.push(['Small, plain, frequent meals', 'Crackers, toast, rice; sip water through the day', 'bread', 'you']);
+  if (c.dry && !c.bladder) you.unshift(['Catch up on fluids', 'A big glass now, then little and often — soups and fruit count too', 'drop', 'you']);
+  if (c.party || c.hung) you.unshift(['Rehydrate and eat a real meal', 'Water, something salty and some protein help more than another coffee', 'egg', 'you']);
+  if (c.bladder) { you.unshift(['Sip water steadily all day', 'Little and often keeps your bladder flushing', 'drop', 'you']); you.splice(1, 0, ['Skip alcohol and go easy on coffee and fizzy drinks', 'They can make UTI symptoms feel worse', 'warning-circle', 'you']); }
   out.push(...you.slice(0, 3));
   for (const f of PHASE_FOOD[c.phase]) out.push([...f, 'phase']);
   return out;
