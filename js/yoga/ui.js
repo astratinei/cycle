@@ -3,13 +3,14 @@
 import { POSES } from './poses.js';
 import { resolve, blend, drawFigure } from './figure.js';
 import { photoFor } from './photos.js';
+import { clipFor } from './voiceclips.js';
 const pic = (k, cls = '') => { const src = photoFor(k); return src ? `<img class="yp-photo ${cls}" src="${src}" alt="">` : drawFigure(pose(k)); };
 import { makeFlow, catalog, TIMES, LENGTHS, FOCUS, VARIANTS } from './flows.js';
 import { icon } from '../icons.js';
 
 const KEY = 'cycle.yoga';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let prefs = { voiceOn: true, voice: '', pace: 7, chime: true };
+let prefs = { voiceOn: true, voice: '', pace: 7, chime: true, recorded: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 const savePrefs = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 
@@ -71,7 +72,8 @@ export function yogaPanel(c, day) {
       <ol>${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
     <details class="card yg-set"${setOpen ? ' open' : ''}><summary><b>Voice, pace & TV</b><small>${prefs.voiceOn ? 'Voice on' : 'Voice off'} · ${({8: 'Slow', 7: 'Flowing', 6: 'Brisk'})[prefs.pace] || 'Flowing'}</small></summary>
       <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[8, 'Slow'], [7, 'Flowing'], [6, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">${icon('bell')}Chime</button></div>
-      <label class="yg-voice"><small>Voice</small><select data-y-voice>${voiceOptions()}</select></label>
+      <div class="chips"><button class="chip ygc${prefs.recorded !== false ? ' on' : ''}" data-y="recorded">Recorded voice</button><button class="chip ygc${prefs.recorded === false ? ' on' : ''}" data-y="recorded">iPhone voice</button></div>
+      <label class="yg-voice"><small>iPhone voice</small><select data-y-voice>${voiceOptions()}</select></label>
       <small>Softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English → download an Enhanced voice.</small>
       <small>${icon('television-simple.duo')} On your TV: Control Centre → Screen Mirroring, then turn your phone sideways.</small></details>`;
 }
@@ -94,9 +96,17 @@ function voiceOptions() {
 }
 if (synth) synth.addEventListener?.('voiceschanged', () => { const s = document.querySelector('[data-y-voice]'); if (s) s.innerHTML = voiceOptions(); });
 document.addEventListener('change', e => { if (e.target.matches?.('[data-y-voice]')) { prefs.voice = e.target.value; savePrefs(); say('Hi. I will guide your flow.'); } });
+const aud = typeof Audio !== 'undefined' ? new Audio() : null; let audQ = [];
+if (aud) aud.addEventListener('ended', () => playNext());
+function playNext() { const u = audQ.shift(); if (!u || !aud) return; aud.src = u; aud.play().catch(() => {}); }
+function stopVoice() { synth?.cancel(); if (aud) { audQ = []; aud.pause(); } }
+// A flow uses the recorded voice only if every line it says has a clip, so voices never mix mid-flow.
+const recordedFor = flow => !!aud && prefs.recorded !== false && ["Let's begin. Follow your breath.", 'Namaste. Lovely work.', ...flow.steps.flatMap(s => [s.c, s.d])].every(t => !t || clipFor(t));
 function say(text, more) {
-  if (!synth || !prefs.voiceOn) return;
-  synth.cancel();
+  if (!prefs.voiceOn) return;
+  stopVoice();
+  if (P?.recorded) { audQ = [clipFor(text), more && clipFor(more)].filter(Boolean); playNext(); return; }
+  if (!synth) return;
   const mk = t => { const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.92; u.pitch = 1.02; return u; };
   synth.speak(mk(text)); if (more) synth.speak(mk(more));
 }
@@ -124,7 +134,7 @@ const ease = t => 0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, t))) / 2;
 function openPlayer(flow) {
   const el = document.createElement('div'); el.id = 'yoga'; el.className = 'yp';
   document.body.appendChild(el);
-  P = { flow, el, i: -1, t: 0, playing: false, last: 0, from: pose(flow.steps[0].p), q: pose(flow.steps[0].p), stepStart: 0, raf: 0, starts: [], drawn: '' };
+  P = { flow, el, i: -1, t: 0, playing: false, last: 0, from: pose(flow.steps[0].p), q: pose(flow.steps[0].p), stepStart: 0, raf: 0, starts: [], drawn: '', recorded: recordedFor(flow) };
   let acc = 0; for (const s of flow.steps) { P.starts.push(acc); acc += s.b * prefs.pace; } P.total = acc;
   el.innerHTML = `<div class="yp-intro">
       <div class="yp-fig big">${pic('easySeat')}</div>
@@ -247,7 +257,7 @@ function finish() {
 
 function closePlayer() {
   if (!P) return;
-  cancelAnimationFrame(P.raf); synth?.cancel();
+  cancelAnimationFrame(P.raf); stopVoice();
   // most of the way through? count it
   if (!P.done && P.t > Math.max(180, P.total * 0.5)) { const m = Math.round(P.t / 60); opts.onDone({ minutes: m, name: P.flow.name, focus: FOCUS.find(f => f[0] === P.flow.focus)[1], partial: true }); opts.toast(`${m} min of yoga saved`); }
   P.el.remove(); P = null; document.documentElement.classList.remove('yoga-open');
@@ -260,15 +270,16 @@ function onClick(e) {
   if (a === 'set') { const k = b.dataset.k; sel[k] = k === 'minutes' ? +b.dataset.v : b.dataset.v; sel.variant = randVariant(sel.time, sel.minutes, sel.focus); why = ''; opts.rerender(); }
   else if (a === 'shuffle') { sel.variant = randVariant(sel.time, sel.minutes, sel.focus, sel.variant); why = ''; opts.rerender(); }
   else if (a === 'voiceOn') { prefs.voiceOn = !prefs.voiceOn; savePrefs(); opts.rerender(); }
+  else if (a === 'recorded') { prefs.recorded = prefs.recorded === false; savePrefs(); opts.rerender(); }
   else if (a === 'pace') { prefs.pace = +b.dataset.v; savePrefs(); opts.rerender(); }
   else if (a === 'chime') { prefs.chime = !prefs.chime; savePrefs(); if (prefs.chime) chime(); opts.rerender(); }
   else if (a === 'start') openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant));
   else if (a === 'begin') begin();
   else if (a === 'close') closePlayer();
-  else if (a === 'toggle' && P) { P.playing = !P.playing; b.innerHTML = icon(P.playing ? 'pause.fill' : 'play.fill'); if (!P.playing) synth?.cancel(); else { const s = P.flow.steps[P.i]; if (s) say(s.c); } }
+  else if (a === 'toggle' && P) { P.playing = !P.playing; b.innerHTML = icon(P.playing ? 'pause.fill' : 'play.fill'); if (!P.playing) stopVoice(); else { const s = P.flow.steps[P.i]; if (s) say(s.c); } }
   else if (a === 'next') jump(1);
   else if (a === 'prev') jump(P && P.t - P.starts[P.i] > 2 ? 0 : -1);
-  else if (a === 'voice' && P) { prefs.voiceOn = !prefs.voiceOn; savePrefs(); b.innerHTML = icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash'); if (!prefs.voiceOn) synth?.cancel(); }
+  else if (a === 'voice' && P) { prefs.voiceOn = !prefs.voiceOn; savePrefs(); b.innerHTML = icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash'); if (!prefs.voiceOn) stopVoice(); }
 }
 
 // For quick links from elsewhere in the app (e.g. "try a flow" on Today).
