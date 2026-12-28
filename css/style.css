@@ -862,3 +862,46 @@ html[data-tab="workouts"] body { background:
 .icon-btn.done { background: linear-gradient(135deg, rgba(232, 84, 170, .95), rgba(160, 80, 200, .9)); }
 #sheet .panel { background: linear-gradient(180deg, rgba(56, 58, 58, .97), rgba(38, 40, 42, .98)); }
 .yp { background: radial-gradient(45% 35% at 0% 25%, rgba(214,72,160,.55) 0%, transparent 70%), radial-gradient(50% 35% at 100% 10%, rgba(130,160,128,.45) 0%, transparent 70%), radial-gradient(45% 35% at 100% 80%, rgba(200,80,165,.4) 0%, transparent 70%), #27292A; }
+
+/* ════════════ v31: glowier, more vibrant; pink cycle card always ════════════ */
+body, html[data-tab="workouts"] body { background:
+    radial-gradient(40% 26% at -8% 20%, rgba(255, 60, 180, .85) 0%, transparent 72%),
+    radial-gradient(36% 26% at 108% 46%, rgba(240, 70, 190, .75) 0%, transparent 72%),
+    radial-gradient(46% 30% at 102% 2%, rgba(120, 200, 140, .62) 0%, transparent 72%),
+    radial-gradient(48% 30% at -8% 76%, rgba(100, 190, 130, .55) 0%, transparent 72%),
+    radial-gradient(50% 28% at 70% 102%, rgba(220, 70, 200, .6) 0%, transparent 72%),
+    radial-gradient(40% 24% at 40% 55%, rgba(150, 90, 230, .22) 0%, transparent 75%),
+    linear-gradient(180deg, #2C2E2E 0%, #222428 100%);
+  background-attachment: fixed; }
+:root { --card: linear-gradient(160deg, rgba(240, 236, 244, .17), rgba(240, 236, 244, .05));
+  --e1: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 1.5px 0 rgba(255,255,255,.28), inset 0 -20px 40px -30px rgba(255, 120, 210, .35), 0 22px 44px -24px rgba(0,0,0,.6); }
+.card, .week, .tile { -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
+
+/* the cycle card: luminous pink in every phase */
+.hero, .ph-menstrual, .ph-follicular, .ph-ovulatory, .ph-luteal, .ph-unknown {
+  background:
+    radial-gradient(75% 55% at 0% 0%, rgba(255, 70, 185, .75) 0%, transparent 70%),
+    radial-gradient(55% 45% at 100% 100%, rgba(170, 80, 230, .5) 0%, transparent 72%),
+    radial-gradient(42% 34% at 50% 44%, rgba(255, 60, 170, .38) 0%, transparent 75%),
+    linear-gradient(160deg, rgba(120, 50, 110, .55), rgba(60, 30, 70, .5));
+  -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: inset 0 0 0 1px rgba(255, 190, 235, .35), inset 0 1.5px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(255, 80, 190, .15), 0 18px 60px -18px rgba(255, 60, 180, .65), 0 24px 44px -24px rgba(0,0,0,.6); }
+.hero { --berry: #FF4FBF; --coral: #C46BFF; }
+.ring .track { stroke: rgba(255, 200, 240, .2); }
+.ring .arc.per { filter: drop-shadow(0 0 6px rgba(255, 80, 190, 1)) drop-shadow(0 0 16px rgba(255, 60, 180, .8)); }
+.ring .arc { filter: drop-shadow(0 0 8px rgba(255, 90, 200, .7)); }
+.rc-num { text-shadow: 0 0 14px rgba(255, 140, 215, .9), 0 0 34px rgba(255, 60, 180, .6); }
+.hero-foot { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255, 210, 240, .22); }
+
+/* the other cards glow in their colours */
+.hs-cell.sleep { background: radial-gradient(80% 70% at 85% 95%, rgba(170, 130, 255, .7) 0%, transparent 70%), linear-gradient(160deg, rgba(130, 110, 255, .75), rgba(80, 60, 200, .55)); box-shadow: inset 0 0 0 1px rgba(210, 200, 255, .35), 0 14px 36px -16px rgba(130, 100, 255, .7); }
+.hs-cell.steps { background: radial-gradient(80% 70% at 85% 95%, rgba(140, 230, 160, .6) 0%, transparent 70%), linear-gradient(160deg, rgba(100, 185, 125, .7), rgba(60, 130, 90, .5)); box-shadow: inset 0 0 0 1px rgba(200, 255, 215, .3), 0 14px 36px -16px rgba(100, 200, 130, .6); }
+.for-today { background: radial-gradient(60% 70% at 100% 0%, rgba(255, 70, 185, .4), transparent 70%), radial-gradient(50% 50% at 0% 0%, rgba(110, 200, 140, .3), transparent 70%), var(--card); }
+.card.notice.yg-today { background: radial-gradient(60% 100% at 10% 50%, rgba(255, 70, 185, .55), transparent 70%), var(--card); }
+.card.rodie { background: radial-gradient(55% 100% at 0% 50%, rgba(255, 70, 185, .5), transparent 70%), var(--card); }
+.yg-hero { background: radial-gradient(70% 70% at 100% 0%, rgba(255, 70, 185, .55), transparent 70%), radial-gradient(70% 60% at 0% 100%, rgba(150, 90, 240, .45), transparent 70%), var(--card); }
+.wd.is-today b { background: radial-gradient(circle at 35% 30%, #FF8AD6, #FF3FAF); box-shadow: 0 0 10px #FF4FBF, 0 0 26px rgba(255, 60, 180, .7); }
+.btn.primary { background: linear-gradient(135deg, #FF4FBF, #B45CF0); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 10px 30px -8px rgba(255, 60, 180, .85); }
+.tabbar button.on { background: radial-gradient(80% 90% at 50% 50%, rgba(255, 70, 185, .55), rgba(255, 70, 185, .15)); box-shadow: 0 0 22px -4px rgba(255, 60, 180, .7); }
+.chip.on, .chip[aria-pressed="true"], .seg-time .on, .yg-len .on { box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), 0 0 20px -4px color-mix(in srgb, var(--h, #B45CF0) 90%, transparent); }
+.lg.per { background: #FF4FBF; box-shadow: 0 0 8px #FF4FBF; }
