@@ -260,3 +260,80 @@ textarea { width: 100%; margin-top: 12px; padding: 12px 14px; border: 0; border-
 .lock-setup p { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
 .lock-setup code { background: rgba(0,0,0,.06); padding: 1px 6px; border-radius: 6px; }
 .lock-setup button { padding: 8px 16px; border-radius: 99px; border: 0; font-weight: 700; background: #1FC4A0; color: #fff; }
+
+/* ════════════ Smoky glass, to match the rest of Cycle ════════════ */
+:host {
+  --bg: transparent; --bg2: rgba(255,255,255,.08); --paper: rgba(255,255,255,.08); --input: rgba(255,255,255,.1);
+  --plum: #2A2430; --plum2: #8D62FF; --ink: #F8F4F9; --ink2: rgba(248,244,249,.76); --muted: rgba(248,244,249,.55); --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.22);
+  --crimson: #F2479C; --berry: #8D62FF; --olive: #1FB596; --olive-lt: #4CD3AE; --forest: #1FB596; --petal: #FF8CC4; --blush: rgba(255,255,255,.16);
+  --serif: 'Outfit', 'Jakarta', -apple-system, system-ui, sans-serif; --sans: 'Jakarta', -apple-system, system-ui, sans-serif;
+  --dots: 'Doto', 'Outfit', sans-serif;
+  --glassbg: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05));
+  --glassline: inset 0 0 0 1px rgba(255,255,255,.13), inset 0 1px 0 rgba(255,255,255,.12), 0 22px 40px -26px rgba(0,0,0,.7);
+}
+.root { color: var(--ink); }
+h1, h2, h3, .sec, .page h1, .hello h1, .tpl h3, .ex-head h2, .sess h1, .backcheck h2, .cal-h h2, .card h3, .extras h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; font-style: normal; }
+.hello h1 { font-size: 52px; } .page h1 { font-size: 44px; } .tpl h3 { font-size: 21px; font-weight: 500; } .ex-head h2 { font-size: 32px; }
+.kicker { color: var(--muted); }
+
+/* the glute card: luminous pink glass with dot numbers */
+.glass { color: #fff; background: radial-gradient(60% 70% at 25% 30%, rgba(255, 80, 175, .9) 0%, rgba(220, 70, 170, .4) 50%, transparent 80%), linear-gradient(160deg, rgba(220,100,200,.5), rgba(140,80,170,.35));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.25), 0 30px 60px -28px rgba(200,40,140,.55); border-radius: 26px; }
+.glass-n, .timer, .rest span, .step input, .step.sm output { font-family: var(--dots); font-style: normal; font-weight: 800; font-variation-settings: 'ROND' 100; color: #fff; letter-spacing: 0; }
+.glass-n { font-size: 84px; text-shadow: 0 0 22px rgba(255,255,255,.35); }
+.glass-of { color: rgba(255,255,255,.85); }
+.ticks i { background: rgba(255,255,255,.18); } .ticks i.on { background: linear-gradient(180deg, #fff, #FFB3D9); box-shadow: 0 0 10px rgba(255,255,255,.5); } .ticks i.on.over { background: #4CD3AE; }
+.week { border-top-color: rgba(255,255,255,.22); } .wd { color: rgba(255,255,255,.65); } .wd.now span { color: #fff; }
+.glass .dots b { box-shadow: none; }
+
+/* cards & rows become glass */
+.backcheck, .cyc, .warm, .cal, .set, .lock-setup, .warn { background: var(--glassbg); border: 0; box-shadow: var(--glassline); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); color: var(--ink); }
+.cyc { border-radius: 20px; } .cyc.lv-rest, .cyc.lv-easy { box-shadow: var(--glassline), inset 3px 0 0 var(--olive); } .cyc.lv-hard { box-shadow: var(--glassline), inset 3px 0 0 var(--crimson); }
+.cyc-h i { background: rgba(255,255,255,.3); }
+.warn { border-left: 0; box-shadow: var(--glassline), inset 3px 0 0 var(--berry); }
+.tpls { border-top: 0; display: grid; gap: 10px; }
+.tpl { padding: 16px 14px 16px 18px; border: 0; border-radius: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 34%, transparent), rgba(255,255,255,.05)); box-shadow: var(--glassline); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.tpl::before { content: none; }
+.tpl p { color: var(--ink2); } .tpl p em { color: #7FF0CF; }
+.start { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c)); box-shadow: 0 10px 20px -10px var(--c); color: #fff; }
+.c-plum { --c: #8D62FF; }
+.subnav { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.subnav button { color: var(--ink2); } .subnav button.on { background: rgba(255,255,255,.88); color: #221C27; }
+.seg button { background: rgba(255,255,255,.1); color: var(--ink); } .seg button[aria-pressed="true"] { background: rgba(255,255,255,.88); color: #221C27; }
+.acts button, .tags button { background: rgba(255,255,255,.09); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: var(--ink); }
+.acts button:active, .acts button[aria-pressed="true"], .tags button[aria-pressed="true"] { background: linear-gradient(135deg, #2BC8A4, #168B78); color: #fff; box-shadow: none; }
+.past-link, .filter button, .card-a, .set-actions, .undo { color: #FF8CC4; }
+
+/* session */
+.sess { color: #fff; background: linear-gradient(180deg, rgba(60, 50, 70, .92), rgba(50, 42, 60, .85)); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: inset 0 -1px 0 rgba(255,255,255,.1), 0 10px 30px -14px rgba(0,0,0,.6); }
+.timer { color: #FF8CC4; } .bar i { background: linear-gradient(90deg, #FF5FAE, #6F8DFF); }
+.chip.on { background: rgba(255,255,255,.88); color: #221C27; }
+.set.done { background: linear-gradient(135deg, rgba(242,71,156,.35), rgba(255,255,255,.05)); }
+.tick { border-color: rgba(255,255,255,.22); color: rgba(255,255,255,.3); }
+.tick[aria-pressed="true"] { background: linear-gradient(135deg, #FF5FAE, #E3358C); border-color: transparent; color: #fff; box-shadow: 0 0 16px rgba(255,80,170,.5); }
+.step input { font-size: 28px; }
+.hint.up { background: rgba(31,181,150,.25); color: #BFF5E4; } .hint.hold { background: rgba(255,255,255,.08); color: var(--ink2); } .hint.harder { background: rgba(141,98,255,.25); color: #DCCFFF; }
+.hint button { background: linear-gradient(135deg, #2BC8A4, #168B78); }
+.pager button { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.pager button:last-child { background: linear-gradient(135deg, #FF5FAE, #E3358C); color: #fff; box-shadow: none; }
+.final button { background: rgba(255,255,255,.08); color: var(--ink2); } .final .primary { background: linear-gradient(135deg, #FF5FAE, #E3358C); color: #fff; }
+.edit-meta input, .add select, .opt input[type=date], textarea { background: rgba(255,255,255,.08); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: var(--ink); }
+.warm li button { border-color: rgba(255,255,255,.25); } .warm li button[aria-pressed="true"] { background: linear-gradient(135deg, #2BC8A4, #168B78); border-color: transparent; }
+.rest { color: #fff; background: linear-gradient(135deg, rgba(110, 60, 140, .92), rgba(60, 50, 110, .92)); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 14px 30px -12px rgba(0,0,0,.6); }
+.rest span { color: #fff; font-size: 36px; } .rest button { background: rgba(255,255,255,.14); } .rest button:last-child { background: #fff; color: #221C27; }
+
+/* history & settings */
+.day { color: var(--ink2); } .day:disabled { color: rgba(255,255,255,.2); }
+.day.has { background: rgba(255,255,255,.1); color: #fff; }
+.day.sel { background: linear-gradient(160deg, #6F8DFF, #3F6BFF); color: #fff; box-shadow: 0 0 16px rgba(63,107,255,.5); }
+.day.now span { text-decoration-color: #FF8CC4; }
+.cards { border-top: 0; display: grid; gap: 10px; }
+.card { border: 0; border-radius: 20px; padding: 0 14px; background: var(--glassbg); box-shadow: var(--glassline); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.mini-tags span { background: rgba(255,255,255,.1); }
+.card td span.skip { color: rgba(255,255,255,.3); }
+.opts { border-top: 0; } .opt { border-bottom-color: rgba(255,255,255,.1); }
+.btns button { background: rgba(255,255,255,.08); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.tgl { background: rgba(255,255,255,.18); } .tgl.on { background: linear-gradient(135deg, #2BC8A4, #168B78); }
+.lock-setup code { background: rgba(255,255,255,.1); }
+#toast { background: rgba(30,26,36,.92); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.back { color: rgba(255,255,255,.75); }

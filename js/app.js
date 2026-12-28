@@ -17,7 +17,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 28;
+const APP_VERSION = 29;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -204,7 +204,7 @@ function rodieCard(a, c) {
   const untaken = [...new Set(s.meds.filter(m => m.active !== false).flatMap(m => m.times.filter(tm => slotHour(tm) < now && !log[`${m.id}@${tm}`]).map(() => m.name)))];
   const r = rodie(s, a, c, { untaken, workedOut: sessionsOn(t).length > 0 });
   return `<section class="card rodie rd-${r.mood}">
-    <div class="rd-av lotus-av"><img src="img/lotus-open.webp" alt=""></div>
+    <div class="rd-av lotus-av"><img src="img/lily-soft.webp" alt=""></div>
     <div class="rd-bubble"><b class="rd-name">A note for today</b><p class="rd-lead">${esc(r.lead)}</p>${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}
       ${r.why ? `<p class="rd-why">${esc(r.why)}</p>` : ''}</div>
   </section>`;
