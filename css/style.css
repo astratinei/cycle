@@ -972,3 +972,9 @@ body, html[data-tab="workouts"] body { background:
 .card.notice.yg-today .ph { background: url('../img/flower-lily.webp') left 8px center / 92px auto no-repeat; }
 .card.notice.yg-today { padding-left: 116px; }
 .yg-hero .ph { background: url('../img/flower-lily-stem.webp') right 6px top 8px / 132px auto no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+
+/* v37: tall lily, stem running to the bottom of the note */
+.card.rodie { align-items: stretch; }
+.rd-av.lotus-av { width: 138px; flex: none; align-self: stretch; min-height: 200px; margin: 0;
+  background: url('../img/flower-lily-tall.webp') left 0 top 18px / 136px auto no-repeat,
+              radial-gradient(80% 40% at 45% 22%, rgba(255, 90, 190, .4), transparent 75%); }
