@@ -954,3 +954,21 @@ body, html[data-tab="workouts"] body { background:
           mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); }
 .yg-hero .ph { -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 98%); mask-image: linear-gradient(180deg, #000 60%, transparent 98%); }
 .for-today::after { opacity: 1; }
+
+/* v36: painted pose pictures, cross-fading */
+.yp-fig, .yg-mini { position: relative; }
+.yp-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen; animation: ypIn .9s ease both; transition: opacity .9s ease; }
+.yp-photo.out { opacity: 0; }
+.yg-mini .yp-photo { position: static; display: block; height: auto; aspect-ratio: 16 / 10; }
+.yg-mini.flip .yp-photo { transform: scaleX(-1); }
+@keyframes ypIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* flowers: whole flower inside its spot, no edge fade */
+.for-today::after, .card.notice.yg-today .ph, .yg-hero .ph, .rd-av.lotus-av img { -webkit-mask-image: none; mask-image: none; }
+.for-today::after { right: 8px; top: 8px; width: 118px; height: 108px; }
+.for-today .ft-h, .for-today .based { padding-right: 116px; }
+.rd-av.lotus-av { width: 124px; }
+.rd-av.lotus-av img { width: 108px; margin: 0; }
+.card.notice.yg-today .ph { background: url('../img/flower-lily.webp') left 8px center / 92px auto no-repeat; }
+.card.notice.yg-today { padding-left: 116px; }
+.yg-hero .ph { background: url('../img/flower-lily-stem.webp') right 6px top 8px / 132px auto no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }

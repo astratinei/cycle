@@ -2,6 +2,8 @@
 // figure, breath pacer and voice narration. Landscape layout is made for mirroring to a TV.
 import { POSES } from './poses.js';
 import { resolve, blend, drawFigure } from './figure.js';
+import { photoFor } from './photos.js';
+const pic = (k, cls = '') => { const src = photoFor(k); return src ? `<img class="yp-photo ${cls}" src="${src}" alt="">` : drawFigure(pose(k)); };
 import { makeFlow, catalog, TIMES, LENGTHS, FOCUS, VARIANTS } from './flows.js';
 import { icon } from '../icons.js';
 
@@ -45,7 +47,7 @@ const strip = flow => {
   const seen = new Set(), picks = [];
   for (const s of flow.steps) if (!seen.has(s.p) && !s.bridge && s.p !== 'kneesBent' && s.p !== 'savasana') { seen.add(s.p); picks.push(s); }
   const step = Math.max(1, Math.floor(picks.length / 6));
-  return picks.filter((_, i) => i % step === 0).slice(0, 6).map(s => `<span class="yg-mini${s.m ? ' flip' : ''}">${drawFigure(pose(s.p))}</span>`).join('');
+  return picks.filter((_, i) => i % step === 0).slice(0, 6).map(s => `<span class="yg-mini${s.m ? ' flip' : ''}">${pic(s.p)}</span>`).join('');
 };
 
 export function yogaPanel(c, day) {
@@ -124,7 +126,7 @@ function openPlayer(flow) {
   P = { flow, el, i: -1, t: 0, playing: false, last: 0, from: pose(flow.steps[0].p), q: pose(flow.steps[0].p), stepStart: 0, raf: 0, starts: [], drawn: '' };
   let acc = 0; for (const s of flow.steps) { P.starts.push(acc); acc += s.b * prefs.pace; } P.total = acc;
   el.innerHTML = `<div class="yp-intro">
-      <div class="yp-fig big">${drawFigure(pose('easySeat'))}</div>
+      <div class="yp-fig big">${pic('easySeat')}</div>
       <small class="eyebrow">${Math.round(P.total / 60)} min · ${FOCUS.find(f => f[0] === flow.focus)[1]}</small>
       <h2 class="serif">${esc(flow.name)}</h2>
       <p class="muted">Roll out your mat. Follow the figure and the voice; move with your breath and stop anything that pinches.</p>
@@ -194,7 +196,18 @@ function frame(now) {
     const k = ease(into / Math.min(2.6, dur * 0.8));
     P.q = blend(P.from, pose(s.p), k);
     const key = k < 1 ? `${P.i}:${k.toFixed(3)}` : `${P.i}:done`;
-    if (key !== P.drawn) { P.$('.yp-fig').innerHTML = drawFigure(P.q); P.drawn = key; }
+    const src = photoFor(s.p), fig = P.$('.yp-fig');
+    if (src) {
+      if (src !== P.src) {
+        fig.querySelector('svg')?.remove();
+        fig.querySelectorAll('.yp-photo').forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 900); });
+        fig.insertAdjacentHTML('beforeend', `<img class="yp-photo" src="${src}" alt="">`);
+        P.src = src; P.drawn = '';
+      }
+    } else {
+      if (P.src) { fig.innerHTML = ''; P.src = null; }
+      if (key !== P.drawn) { fig.innerHTML = drawFigure(P.q); P.drawn = key; }
+    }
     // breath pacer
     const half = prefs.pace / 2, n = Math.floor(into / half), ph = (P.breath0 + n) % 2, f = ease((into % half) / half);
     const sc = ph === 0 ? 0.55 + 0.45 * f : 1 - 0.45 * f;
@@ -222,7 +235,7 @@ function finish() {
   chime(true); say('Namaste. Lovely work.');
   opts.onDone({ minutes: mins, name: flow.name, focus: FOCUS.find(f => f[0] === flow.focus)[1] });
   P.el.innerHTML = `<div class="yp-intro done">
-      <div class="yp-fig big">${drawFigure(pose('easySeat'))}</div>
+      <div class="yp-fig big">${pic('easySeat')}</div>
       <small class="eyebrow">Namaste</small><h2 class="serif">Lovely work</h2>
       <p class="muted">${mins} minutes of ${esc(flow.name)}. Saved to your workouts.</p>
       <button class="btn primary big" data-y="close">Done</button></div>`;
