@@ -95,16 +95,16 @@ export function drawFigure(q, opts = {}) {
   minX = Math.min(minX, j.head[0] - L.head); maxX = Math.max(maxX, j.head[0] + L.head);
   const dx = CX - (minX + maxX) / 2, dy = FLOOR - floorOf(j);
   const P = pt => `${(pt[0] + dx).toFixed(1)},${(pt[1] + dy).toFixed(1)}`;
-  const col = { far: opts.far || '#F9B4CB', body: 'url(#yg-body)', skin: opts.skin || '#E8467C' };
+  const col = { far: opts.far || '#D8CBFF', body: 'url(#yg-body)', skin: opts.skin || '#F0457E' };
   const hx = j.head[0] + dx, hy = j.head[1] + dy;
   const bun = step([hx, hy], q.f + 180 - 25, L.head * 0.95);
   const eye = step([hx, hy], q.f - 12, L.head * 0.55);
   return `<svg class="yoga-fig" viewBox="0 0 400 250" role="img" aria-hidden="true">
-    <defs><linearGradient id="yg-body" gradientUnits="userSpaceOnUse" x1="100" y1="20" x2="300" y2="240"><stop offset="0" stop-color="#FF8AA8"/><stop offset="1" stop-color="#D6336C"/></linearGradient>
+    <defs><linearGradient id="yg-body" gradientUnits="userSpaceOnUse" x1="100" y1="20" x2="300" y2="240"><stop offset="0" stop-color="#FF6FA0"/><stop offset="1" stop-color="#9A6BFF"/></linearGradient>
     <linearGradient id="yg-mat" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="372" y2="0"><stop offset="0" stop-color="#B9A3FF" stop-opacity="0"/><stop offset=".18" stop-color="#B9A3FF" stop-opacity=".9"/><stop offset=".82" stop-color="#FFB3CB" stop-opacity=".9"/><stop offset="1" stop-color="#FFB3CB" stop-opacity="0"/></linearGradient></defs>
     <rect x="28" y="${FLOOR}" width="344" height="7" rx="3.5" fill="url(#yg-mat)"/>
     <g fill="none" stroke-linecap="round">${segs.map(([a, b, w, c]) => `<path d="M${P(a)} L${P(b)}" stroke="${col[c]}" stroke-width="${w}"/>`).join('')}</g>
-    <circle cx="${bun[0].toFixed(1)}" cy="${bun[1].toFixed(1)}" r="6.5" fill="#B5285E"/>
+    <circle cx="${bun[0].toFixed(1)}" cy="${bun[1].toFixed(1)}" r="6.5" fill="#7D55E8"/>
     <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${L.head}" fill="${col.skin}"/>
     <circle cx="${eye[0].toFixed(1)}" cy="${eye[1].toFixed(1)}" r="1.7" fill="#fff" opacity=".85"/>
   </svg>`;
