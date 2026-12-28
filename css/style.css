@@ -945,3 +945,4 @@ body, html[data-tab="workouts"] body { background:
 .based .sl-good .ic { color: #8FF0B4; } .based .sl-ok .ic { color: #9CC8FF; }
 .based .sl-poor .ic, .based .sl-verypoor .ic { color: #FFB08A; }
 .based .sl-none { color: rgba(255,255,255,.75) !important; }
+.yg-hero .ph { background: url('../img/flower-lily-stem.webp') right -18px top -4px / 158px auto no-repeat; }

@@ -586,8 +586,11 @@ export function initWorkouts(o = {}) {
   Object.assign(opts, o);
   host = document.createElement('div'); host.className = 'workouts-host';
   root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<link rel="stylesheet" href="css/workouts.css"><div class="root"><main id="view"></main><div id="restbar"></div><div id="toast" role="status" aria-live="polite"></div><input type="file" id="file" accept=".csv,.json,text/csv,application/json" hidden></div>`;
-  $wrap = root.querySelector('.root'); $view = root.getElementById('view'); $rest = root.getElementById('restbar'); $toast = root.getElementById('toast');
+  root.innerHTML = `<link rel="stylesheet" href="css/workouts.css"><div class="root" style="visibility:hidden"><main id="view"></main><div id="restbar"></div><div id="toast" role="status" aria-live="polite"></div><input type="file" id="file" accept=".csv,.json,text/csv,application/json" hidden></div>`;
+  $wrap = root.querySelector('.root');
+  const lk = root.querySelector('link'), show = () => { $wrap.style.visibility = ''; };
+  lk.addEventListener('load', show); lk.addEventListener('error', show); if (lk.sheet) show();
+  $view = root.getElementById('view'); $rest = root.getElementById('restbar'); $toast = root.getElementById('toast');
   listen();
   if (S.active) keepAwake(true);
   return { host, render: () => render(false), inSession: () => !!S.active };
