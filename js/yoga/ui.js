@@ -206,6 +206,7 @@ function frame(now) {
     const i = stepAt(P.t);
     if (i !== P.i) enter(i);
     const s = P.flow.steps[P.i], dur = s.b * prefs.pace, into = P.t - P.stepStart;
+    if (P.ready) { P.ready = false; P.el.classList.remove('ready'); }
     const k = ease(into / Math.min(2.6, dur * 0.8));
     P.q = blend(P.from, pose(s.p), k);
     const key = k < 1 ? `${P.i}:${k.toFixed(3)}` : `${P.i}:done`;
@@ -232,7 +233,7 @@ function frame(now) {
   } else if (P.$('.yp-fig').innerHTML === '') {
     const src0 = photoFor(P.flow.steps[0].p);
     P.$('.yp-fig').innerHTML = src0 ? `<img class="yp-photo" src="${src0}" alt="">` : drawFigure(P.q); P.src = src0 || null;
-    P.$('.yp-pose').textContent = 'Get ready'; P.$('.yp-cue').textContent = 'Step onto your mat.';
+    P.$('.yp-pose').textContent = 'Get ready'; P.$('.yp-cue').textContent = 'Step onto your mat.'; P.ready = true; P.el.classList.add('ready');
     P.$('.yp-time').textContent = `${fmt(P.total)} left`;
   }
   P.raf = requestAnimationFrame(frame);

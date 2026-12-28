@@ -1076,3 +1076,12 @@ details.key[open] .key-g { margin-top: 10px; }
 .yp-tvtip .ic { display: inline-block; vertical-align: -3px; margin-right: 6px; }
 p, li, small { text-wrap: pretty; }
 h1, h2, h3, .yp-pose, .yp-cue { text-wrap: balance; }
+
+/* v49: one shared tight frame for the pose pictures (796×709, floor at 89.6%), figure 20% larger, nothing clipped */
+.yp-stage { container-type: size; overflow: visible; }
+.yp-stage .yp-figwrap { aspect-ratio: 796 / 709; width: min(100cqw, 100cqh * 1.123 * .8); max-width: 900px; height: auto; overflow: visible; }
+.yp-fig, .yp-figwrap .yp-fig { overflow: visible; }
+.yp-fig .yp-photo, .yp-fig .yp-photo.out { transform: scale(1.2); transform-origin: 50% 89.6%; }
+.yp-intro .yp-fig.big { width: min(82vw, 340px); aspect-ratio: 796 / 709; }
+.yg-mini .yp-photo { aspect-ratio: 796 / 709; transform: scale(1.2); transform-origin: 50% 89.6%; }
+.yp.ready .yp-breath { visibility: hidden; }
