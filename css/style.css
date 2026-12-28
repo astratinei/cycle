@@ -978,3 +978,7 @@ body, html[data-tab="workouts"] body { background:
 .rd-av.lotus-av { width: 138px; flex: none; align-self: stretch; min-height: 200px; margin: 0;
   background: url('../img/flower-lily-tall.webp') left 0 top 18px / 136px auto no-repeat,
               radial-gradient(80% 40% at 45% 22%, rgba(255, 90, 190, .4), transparent 75%); }
+
+/* v38: small lily on the yoga "Picked for today" card */
+.yg-hero .ph { background: url('../img/flower-lily.webp') right 12px top 8px / 94px auto no-repeat; -webkit-mask-image: none; mask-image: none; }
+.yg-hero .yg-name, .yg-hero .yg-meta { padding-right: 112px; }
