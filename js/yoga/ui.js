@@ -201,8 +201,9 @@ function frame(now) {
     if (src) {
       if (src !== P.src) {
         fig.querySelector('svg')?.remove();
-        fig.querySelectorAll('.yp-photo').forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 900); });
-        fig.insertAdjacentHTML('beforeend', `<img class="yp-photo" src="${src}" alt="">`);
+        const olds = fig.querySelectorAll('.yp-photo');
+        olds.forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 700); });
+        fig.insertAdjacentHTML('beforeend', `<img class="yp-photo${olds.length ? ' late' : ''}" src="${src}" alt="">`);
         P.src = src; P.drawn = '';
       }
     } else {
@@ -217,7 +218,8 @@ function frame(now) {
     P.$('.yp-bar i').style.width = `${(P.t / P.total * 100).toFixed(2)}%`;
     P.$('.yp-time').textContent = `${fmt(P.total - P.t)} left`;
   } else if (P.$('.yp-fig').innerHTML === '') {
-    P.$('.yp-fig').innerHTML = drawFigure(P.q);
+    const src0 = photoFor(P.flow.steps[0].p);
+    P.$('.yp-fig').innerHTML = src0 ? `<img class="yp-photo" src="${src0}" alt="">` : drawFigure(P.q); P.src = src0 || null;
     P.$('.yp-pose').textContent = 'Get ready'; P.$('.yp-cue').textContent = 'Step onto your mat.';
     P.$('.yp-time').textContent = `${fmt(P.total)} left`;
   }

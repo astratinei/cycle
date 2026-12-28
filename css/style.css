@@ -1058,3 +1058,10 @@ details.key[open] .key-g { margin-top: 10px; }
 /* v41: painted poses a bit larger in the player, growing from the floor */
 .yp-fig .yp-photo { transform: scale(1.32); transform-origin: 50% 93%; }
 .yp-fig .yp-photo.out { transform: scale(1.32); }
+
+/* v44: poses have their own transparency now — no blend modes, no black boxes */
+.yp-photo { mix-blend-mode: normal; animation: ypIn .5s ease both; transition: opacity .35s ease; }
+.yp-photo.late { animation: ypIn .55s ease .3s both; }
+.yp-photo.out { opacity: 0; }
+.yg-hero .yg-strip, .yg-strip { background: rgba(28, 16, 34, .34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); border-radius: 16px; }
+.yg-mini .yp-photo { transform: scale(1.25); transform-origin: 50% 93%; }
