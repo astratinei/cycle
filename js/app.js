@@ -18,7 +18,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 56;
+const APP_VERSION = 57;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -276,7 +276,7 @@ function viewCalendar() {
   for (const g of ['pain', 'mood', 'body', 'uti', 'party']) for (const v of dd[g] || []) bits.push(label(g, v));
   if (dd.hydration) bits.push(label('hydration', dd.hydration));
   if (dd.libido) bits.push(label('libido', dd.libido));
-  { const ml = s.medLog[k] || {}, tk = Object.values(ml).filter(v => v === 'taken').length; if (tk) bits.push(`${ic('pill')} ${tk} taken`); }
+  { const ml = s.medLog[k] || {}, tk = Object.values(ml).filter(v => v === 'taken').length; if (tk) bits.push({ raw: `${ic('pill')} ${tk} taken` }); }
   if (dd.energy) bits.push('Energy: ' + label('energy', dd.energy));
   if (dd.sex) bits.push('Intercourse');
   const sl = s.sleep[k], st = s.steps[k];
@@ -287,7 +287,7 @@ function viewCalendar() {
   <section class="card daycard">
     <div class="dc-top"><div><b>${D.long(k)}</b><small>${cday ? 'Cycle day ' + cday : ''}${(() => { const p = phaseOn(s, a, k); return p ? ` · ${PHASES[p.phase].name}${p.pred || p.phase !== 'menstrual' ? ' (estimate)' : ''}` : ''; })()}${est.has(k) ? ' · estimated period' : ''}${fer.get(k) === 'ovu' ? ' · estimated ovulation' : fer.get(k) ? ' · fertile window (estimate)' : ''}</small></div>
       <button class="btn small soft" data-a="log" data-d="${k}">${ic('plus')} Log this day</button></div>
-    <p class="${bits.length ? '' : 'muted'}">${bits.length ? bits.map(b => `<span class="mini">${esc(b)}</span>`).join('') : 'Nothing logged'}</p>
+    <p class="${bits.length ? '' : 'muted'}">${bits.length ? bits.map(b => `<span class="mini">${b.raw ?? esc(b)}</span>`).join('') : 'Nothing logged'}</p>
     ${dd.fromHealth ? '<p class="tiny muted">Bleeding imported from Apple Health</p>' : ''}
     ${dd.note ? `<p class="note-q">“${esc(dd.note)}”</p>` : ''}
     ${sessionsOn(k).length ? `<div class="dc-h dc-w">${sessionsOn(k).map(w => `<button class="plain" data-a="tab" data-v="workouts">${ic('lift')} ${esc(w.title)}${w.minutes ? ` · ${w.minutes} min` : ''}</button>`).join('')}</div>` : ''}
