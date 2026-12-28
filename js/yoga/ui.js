@@ -64,19 +64,20 @@ export function yogaPanel(c, day) {
       ${why ? `<p class="yg-why">${esc(why)}</p>` : ''}
       <div class="yg-btns"><button class="btn primary" data-y="start">${icon('play.fill')}Start flow</button><button class="btn soft" data-y="shuffle">${icon('shuffle')}Shuffle</button></div>
     </section>
-    <h2 class="sec">Time of day</h2><div class="chips">${TIMES.map(([v, l, e]) => chip('time', v, `${icon(e + '.duo')}${l}`)).join('')}</div>
-    <h2 class="sec">Length</h2><div class="chips">${LENGTHS.map(m => chip('minutes', m, `${m} min`)).join('')}</div>
-    <h2 class="sec">Focus</h2><div class="chips">${FOCUS.map(([v, l]) => chip('focus', v, l)).join('')}</div>
-    <p class="muted yg-fdesc">${f[2]}.</p>
+    <div class="yg-pick"><small class="yg-lbl">Time</small><div class="chips yg-row">${TIMES.map(([v, l, e]) => chip('time', v, `${icon(e + '.duo')}${l}`)).join('')}</div>
+    <small class="yg-lbl">Length</small><div class="chips yg-row">${LENGTHS.map(m => chip('minutes', m, `${m} min`)).join('')}</div>
+    <small class="yg-lbl">Focus</small><div class="chips yg-row">${FOCUS.map(([v, l]) => chip('focus', v, l)).join('')}</div></div>
     <details class="card yg-in"><summary><b>What's in it</b><small>${n} versions of this combination · ${cat().length} flows in the library</small></summary>
       <ol>${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
-    <section class="card yg-tv"><b>${icon('television-simple.duo')}Watching on your TV</b>
-      <small>Open Control Centre → Screen Mirroring → pick your TV, then turn your phone sideways (rotation lock off). The voice plays through the TV too.</small></section>
-    <section class="card yg-set"><b>Voice & pace</b>
+    <details class="card yg-set"${setOpen ? ' open' : ''}><summary><b>Voice, pace & TV</b><small>${prefs.voiceOn ? 'Voice on' : 'Voice off'} · ${({8: 'Slow', 7: 'Flowing', 6: 'Brisk'})[prefs.pace] || 'Flowing'}</small></summary>
       <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[8, 'Slow'], [7, 'Flowing'], [6, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">${icon('bell')}Chime</button></div>
       <label class="yg-voice"><small>Voice</small><select data-y-voice>${voiceOptions()}</select></label>
-      <small>For a softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English, download an Enhanced or Premium voice, then pick it here.</small></section>`;
+      <small>Softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English → download an Enhanced voice.</small>
+      <small>${icon('television-simple.duo')} On your TV: Control Centre → Screen Mirroring, then turn your phone sideways.</small></details>`;
 }
+
+let setOpen = false;
+if (typeof document !== 'undefined') document.addEventListener('toggle', e => { if (e.target.classList?.contains('yg-set')) setOpen = e.target.open; }, true);
 
 // ── voice ─────────────────────────────────────────────────────────────────────
 const synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;

@@ -135,7 +135,7 @@ export function analyze(state, today = D.today()) {
   if (sym && sym.pred && sym.ovu) { // ~14 days after ovulation beats a calendar guess
     const next = D.add(sym.pred.from, 2);
     prediction = { base: D.diff(last.start, next), next, from: sym.pred.from, to: sym.pred.to, half: 2,
-      confidence: 'From your symptoms', basis: `About two weeks after you likely ovulated (around ${D.fmt(sym.ovu)}), going by your symptoms`,
+      confidence: 'From your symptoms', basis: `Ovulation likely ~${D.fmt(sym.ovu)}, from your symptoms`,
       late: today > sym.pred.to && !inPeriod ? D.diff(sym.pred.to, today) : 0 };
   }
 

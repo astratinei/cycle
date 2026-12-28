@@ -17,7 +17,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 39;
+const APP_VERSION = 40;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -196,7 +196,7 @@ function medRows(t) {
 function medsToday(t) {
   const rows = medRows(t);
   if (!rows) return '';
-  return `<h2 class="sec">Medications today</h2><section class="card list meds">${rows}<p class="tiny muted">One missed dose is okay — just take today's when you can. Forgot to tick a day? Open it in Log this day.</p></section>`;
+  return `<h2 class="sec">Medications today</h2><section class="card list meds">${rows}<p class="tiny muted">Missed one? Take today's when you can. Past days: open it in Log this day.</p></section>`;
 }
 
 function rodieCard(a, c) {
@@ -205,7 +205,7 @@ function rodieCard(a, c) {
   const r = rodie(s, a, c, { untaken, workedOut: sessionsOn(t).length > 0 });
   return `<section class="card rodie rd-${r.mood}">
     <div class="rd-av lotus-av" aria-hidden="true"></div>
-    <div class="rd-bubble"><b class="rd-name">A note for today</b><p class="rd-lead">${esc(r.lead)}</p>${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}
+    <div class="rd-bubble"><b class="rd-name">A note for today</b><p class="rd-lead">${esc(r.lead)}</p>${r.lines.slice(0, 2).map(l => `<p>${esc(l)}</p>`).join('')}
       ${r.why ? `<p class="rd-why">${esc(r.why)}</p>` : ''}</div>
   </section>`;
 }
@@ -217,7 +217,7 @@ function viewToday() {
   const plan = planItems(a), done = day(t).plan || [], ctx = context(s, a);
   const since = a.last ? (a.last.kind === 'withdrawal' ? 'withdrawal bleed' : 'last period') : '';
   return `
-  <header class="top greet"><div><p class="sub">${D.long(t)}</p><h1>${greeting()}${s.profile.name ? `,<br><em>${esc(s.profile.name)}</em>` : ''}</h1></div>
+  <header class="top greet"><div><p class="sub">${D.long(t)}</p><h1>${greeting()}${s.profile.name ? `, <em>${esc(s.profile.name)}</em>` : ''}</h1></div>
     <div class="top-actions"><button class="icon-btn" data-a="search">${ic('search')}</button><button class="icon-btn" data-a="settings">${ic('user')}</button></div></header>
   <section class="hero ph-${pk}">
     <div class="hero-top"><span class="phase-pill">${ph.name}${a.phaseConf === 'symptoms' ? ' <i class="guess">guessed</i>' : a.phaseConf === 'likely' ? ' <i class="guess">likely</i>' : ''}</span><span class="hero-short">${ph.short}</span></div>
@@ -242,12 +242,6 @@ ${a.prediction && !a.prediction.late ? `<div class="hero-foot">${ic('calendar-he
   <h2 class="sec">For today</h2>
   ${todayFor(a, ctx)}
   <button class="card notice yg-today photo-card" data-a="well" data-d="yoga"><i class="ph"></i><span class="ft-ic yg">${ic('person-simple-tai-chi.duo')}</span><div class="grow"><small>Yoga</small><b>A flowing practice picked for today</b></div>${ic('right')}</button>
-  <h2 class="sec">Your gentle plan for today</h2>
-  <section class="card list plan">${plan.map((p, i) => {
-    const on = p.auto || done.includes(p.id);
-    return `<div class="row"><button class="check ${on ? 'on' : ''}" data-a="plan" data-id="${p.id}" aria-label="Done">${on ? ic('check') : i + 1}</button>
-      <button class="grow plain" data-a="${p.a}" data-d="${p.d}"${p.v ? ` data-v="${p.v}"` : ''}><b class="${on ? 'struck' : ''}">${p.text}</b></button><span class="mins">${p.min} min</span></div>`;
-  }).join('')}</section>
   ${medsToday(t)}
   <h2 class="sec">Today's journal</h2>
   <button class="card journal" data-a="log" data-d="${t}" data-focus="note">${ic('edit')}<div class="grow"><b>${day(t).note ? 'Your entry' : "Write today's entry"}</b><small>${day(t).note ? esc(day(t).note.slice(0, 120)) : 'How are you feeling today?'}</small></div>${ic('right')}</button>
@@ -284,7 +278,7 @@ function viewCalendar() {
   if (dd.energy) bits.push('Energy: ' + label('energy', dd.energy));
   if (dd.sex) bits.push('Intercourse');
   const sl = s.sleep[k], st = s.steps[k];
-  const sub = a.last ? `${a.prediction || a.inPeriod ? 'Cycle day' : 'Day'} ${a.cycleDay}${a.prediction && !a.prediction.late ? ' · next period likely ' + rangeFmt(a.prediction.from, a.prediction.to) : ''}` : 'Tap a day to log it';
+  const sub = a.last ? `${a.prediction || a.inPeriod ? 'Cycle day' : 'Day'} ${a.cycleDay}${a.prediction && !a.prediction.late ? ' · period ' + rangeFmt(a.prediction.from, a.prediction.to) : ''}` : 'Tap a day to log it';
   return `${header(`${D.parse(first).toLocaleDateString('en-GB', { month: 'long' })} <span class="light">${y}</span>`, sub)}
   <div class="cal-nav"><button class="icon-btn" data-a="calMove" data-n="-1">${ic('left')}</button><button class="btn small soft" data-a="calToday">Today</button><button class="icon-btn" data-a="calMove" data-n="1">${ic('right')}</button></div>
   <section class="card calendar"><div class="cal-h">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="cal-g">${cells}</div></section>
@@ -297,11 +291,11 @@ function viewCalendar() {
     ${sessionsOn(k).length ? `<div class="dc-h dc-w">${sessionsOn(k).map(w => `<button class="plain" data-a="tab" data-v="workouts">${ic('lift')} ${esc(w.title)}${w.minutes ? ` · ${w.minutes} min` : ''}</button>`).join('')}</div>` : ''}
     ${(sl || st != null) ? `<div class="dc-h">${sl ? `<button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} ${hm(sl.asleepMin)} <small>${timeOf(sl.bed)}→${timeOf(sl.wake)}</small>${sl.edited ? ' <em class="badge">edited</em>' : ''}</button>` : ''}${st != null ? `<span>${ic('feet')} ${nf(st)} steps</span>` : ''}</div>` : `<div class="dc-h"><button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} Add sleep</button></div>`}
   </section>
-  <section class="card key"><b>Key</b><div class="key-g">
+  <details class="card key"><summary><b>What the colours mean</b></summary><div class="key-g">
     <span><i class="k per"></i>Period</span><span><i class="k wd"></i>Withdrawal bleed</span><span><i class="k spot"></i>Spotting / other bleeding</span>
     <span><i class="k est"></i>Estimated period</span>${a.fertile ? '<span><i class="k fert"></i>Fertile window (estimate)</span><span><i class="k ovu"></i>Ovulation (estimate)</span>' : ''}<span><i class="k tod"></i>Today</span><span><i class="k dots">•••</i>Logged symptoms or notes</span><span><i class="k sxk">${ic('heart.fill')}</i>Intercourse</span><span><i class="k uxk">${ic('diamond.fill')}</i>UTI symptoms</span><span><i class="k pxk">${ic('martini.fill')}</i>Drinks / party</span></div>
     <div class="key-ph">${PHASE_ORDER.map(p => `<span><i class="sw t-${p}"></i>${PHASES[p].name}</span>`).join('')}<span><i class="sw t-luteal tp"></i>Predicted</span></div>
-    <p class="tiny muted">Phase colours are estimates. Striped = predicted.</p></section>
+    <p class="tiny muted">Phase colours are estimates. Striped = predicted.</p></details>
   <div class="spacer"></div>`;
 }
 
@@ -338,7 +332,7 @@ function viewInsights() {
   if (ui.insight === 'story') return header('Insights', 'Your pattern story') + seg + viewStory();
   if (ui.insight === 'doctor') return header('Insights', 'Questions for your next appointment') + seg + viewDoctor();
   const notes = patternNotes(s, a), st = a.stats, py = periodsPerYear(s, a), top = topSymptoms();
-  return `${header('Insights', st ? `Based on ${st.n} completed cycle${st.n > 1 ? 's' : ''}` : 'Keep logging — insights grow with your data')}${seg}
+  return `${header('Insights', st ? `Based on ${st.n} completed cycle${st.n > 1 ? 's' : ''}` : 'Grows as you log')}${seg}
   ${notes.map(n => `<section class="card pnote"><div class="pn-h">${ic('steth')}<div><small>Worth mentioning to a clinician</small><b>${esc(n.title)}</b></div></div>
     <p>${esc(n.body)}</p>
     <button class="btn small soft" data-a="addQ" data-q="${esc(n.q)}">${ic('clip')} Add to doctor questions</button>

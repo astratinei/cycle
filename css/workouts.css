@@ -351,3 +351,7 @@ h1, h2, h3, .sec, .page h1, .hello h1, .tpl h3, .ex-head h2, .sess h1, .backchec
 .start { box-shadow: 0 0 22px -4px var(--c); }
 .glass { background: radial-gradient(120% 100% at 0% 0%, rgba(255, 70, 185, .7) 0%, rgba(255, 70, 185, .35) 35%, rgba(255, 70, 185, .1) 65%, transparent 100%), radial-gradient(100% 90% at 100% 100%, rgba(170, 80, 230, .48) 0%, rgba(170, 80, 230, .18) 45%, transparent 100%), linear-gradient(160deg, rgba(120, 50, 110, .5), rgba(60, 30, 70, .45)); }
 .tpl { background: radial-gradient(120% 180% at 0% 0%, color-mix(in srgb, var(--c) 42%, transparent) 0%, color-mix(in srgb, var(--c) 14%, transparent) 45%, transparent 100%), linear-gradient(160deg, rgba(240,236,244,.16), rgba(240,236,244,.05)); }
+/* v40: tighter */
+.hello h1 { font-size: 38px; margin: 2px 0 6px; } .page h1 { font-size: 32px; margin: 4px 0 12px; }
+.glass { padding: 14px 16px 12px; } .glass-n { font-size: 60px; }
+.tpl { padding: 11px 12px 11px 16px; } .tpl h3 { font-size: 18px; }
