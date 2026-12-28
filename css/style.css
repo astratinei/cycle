@@ -1065,3 +1065,8 @@ details.key[open] .key-g { margin-top: 10px; }
 .yp-photo.out { opacity: 0; }
 .yg-hero .yg-strip, .yg-strip { background: rgba(28, 16, 34, .34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); border-radius: 16px; }
 .yg-mini .yp-photo { transform: scale(1.25); transform-origin: 50% 93%; }
+
+/* v45: lily pads on Picked for today; lotus bouquet when a flow is done */
+.yg-hero .ph { background: url('../img/lilypads.webp') right 14px top 8px / 80px auto no-repeat; }
+.yp-bouquet { display: block; height: min(34vh, 300px); width: auto; margin: 0 auto 6px; filter: drop-shadow(0 14px 26px rgba(0,0,0,.35)); }
+.yp-intro.done .eyebrow { margin-top: 4px; }

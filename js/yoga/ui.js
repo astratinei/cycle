@@ -238,7 +238,7 @@ function finish() {
   chime(true); say('Namaste. Lovely work.');
   opts.onDone({ minutes: mins, name: flow.name, focus: FOCUS.find(f => f[0] === flow.focus)[1] });
   P.el.innerHTML = `<div class="yp-intro done">
-      <div class="yp-fig big">${pic('easySeat')}</div>
+      <img class="yp-bouquet" src="img/lotus-bouquet.webp" alt="">
       <small class="eyebrow">Namaste</small><h2 class="serif">Lovely work</h2>
       <p class="muted">${mins} minutes of ${esc(flow.name)}. Saved to your workouts.</p>
       <button class="btn primary big" data-y="close">Done</button></div>`;

@@ -355,3 +355,7 @@ h1, h2, h3, .sec, .page h1, .hello h1, .tpl h3, .ex-head h2, .sess h1, .backchec
 .hello h1 { font-size: 38px; margin: 2px 0 6px; } .page h1 { font-size: 32px; margin: 4px 0 12px; }
 .glass { padding: 14px 16px 12px; } .glass-n { font-size: 60px; }
 .tpl { padding: 11px 12px 11px 16px; } .tpl h3 { font-size: 18px; }
+/* v45: lotus leaves beside the week heading */
+.hello { position: relative; }
+.hello::after { content: ''; position: absolute; right: -4px; top: -6px; width: 84px; height: 126px; background: url('../img/lotus-leaves.webp') center top / contain no-repeat; pointer-events: none; }
+.hello .stage { padding-right: 84px; }
