@@ -5,6 +5,7 @@ import { OPTS, label, PHASES, PHASE_ORDER, BLEED_INFO, ENERGY_SCORE, MOOD_DELTA 
 import { context, food, routines, LEVEL_NAME } from './coach.js';
 import { rodie, rodieFace } from './rodie.js';
 import { icon } from './icons.js';
+import { autoFit } from './fit.js';
 try { document.documentElement.dataset.theme = localStorage.getItem('cycle.theme') || 'dusk'; } catch {}
 import { initWorkouts, sessionsOn, logActivity } from './workouts/ui.js';
 import { initYoga, yogaPanel } from './yoga/ui.js';
@@ -17,7 +18,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 47;
+const APP_VERSION = 48;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -100,6 +101,7 @@ function cycleInfo() {
 }
 const MOVE_FOR = { hard: 'Your gym day or next planned session', moderate: 'Your next planned session', easy: 'Home session or short gym session', rest: 'Rest, stretching or a walk' };
 const hg = initWorkouts({ cycle: cycleInfo });
+autoFit(() => [document, document.querySelector('.workouts-host')?.shadowRoot].filter(Boolean));
 
 // ---------- views ----------
 function header(title, sub = '') {

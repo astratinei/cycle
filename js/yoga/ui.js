@@ -10,8 +10,10 @@ import { icon } from '../icons.js';
 
 const KEY = 'cycle.yoga';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let prefs = { voiceOn: true, voice: '', pace: 7, chime: true, recorded: true };
+let prefs = { voiceOn: true, voice: '', pace: 9, chime: true, recorded: true };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+// v2 pace: everything a little slower (old 8/7/6 → 11/9/7.5)
+if (!prefs.pv) { prefs.pace = ({ 8: 11, 7: 9, 6: 7.5 })[prefs.pace] || 9; prefs.pv = 2; }
 const savePrefs = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 
 let CAT = null;
@@ -70,8 +72,8 @@ export function yogaPanel(c, day) {
     <small class="yg-lbl">Focus</small><div class="chips yg-row">${FOCUS.map(([v, l]) => chip('focus', v, l)).join('')}</div></div>
     <details class="card yg-in"><summary><b>What's in it</b><small>${n} versions of this combination · ${cat().length} flows in the library</small></summary>
       <ol>${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
-    <details class="card yg-set"${setOpen ? ' open' : ''}><summary><b>Voice, pace & TV</b><small>${prefs.voiceOn ? 'Voice on' : 'Voice off'} · ${({8: 'Slow', 7: 'Flowing', 6: 'Brisk'})[prefs.pace] || 'Flowing'}</small></summary>
-      <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[8, 'Slow'], [7, 'Flowing'], [6, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">${icon('bell')}Chime</button></div>
+    <details class="card yg-set"${setOpen ? ' open' : ''}><summary><b>Voice, pace & TV</b><small>${prefs.voiceOn ? 'Voice on' : 'Voice off'} · ${({11: 'Slow', 9: 'Flowing', 7.5: 'Brisk'})[prefs.pace] || 'Flowing'}</small></summary>
+      <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[11, 'Slow'], [9, 'Flowing'], [7.5, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">${icon('bell')}Chime</button></div>
       <div class="chips"><button class="chip ygc${prefs.recorded !== false ? ' on' : ''}" data-y="recorded">Recorded voice</button><button class="chip ygc${prefs.recorded === false ? ' on' : ''}" data-y="recorded">iPhone voice</button></div>
       <label class="yg-voice"><small>iPhone voice</small><select data-y-voice>${voiceOptions()}</select></label>
       <small>Softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English → download an Enhanced voice.</small>
@@ -98,7 +100,7 @@ if (synth) synth.addEventListener?.('voiceschanged', () => { const s = document.
 document.addEventListener('change', e => { if (e.target.matches?.('[data-y-voice]')) { prefs.voice = e.target.value; savePrefs(); say('Hi. I will guide your flow.'); } });
 const aud = typeof Audio !== 'undefined' ? new Audio() : null; let audQ = [];
 if (aud) aud.addEventListener('ended', () => playNext());
-function playNext() { const u = audQ.shift(); if (!u || !aud) return; aud.src = u; aud.play().catch(() => {}); }
+function playNext() { const u = audQ.shift(); if (!u || !aud) return; aud.src = u; aud.preservesPitch = true; aud.playbackRate = 0.9; aud.play().catch(() => {}); }
 function stopVoice() { synth?.cancel(); if (aud) { audQ = []; aud.pause(); } }
 // A flow uses the recorded voice only if every line it says has a clip, so voices never mix mid-flow.
 const recordedFor = flow => !!aud && prefs.recorded !== false && ["Let's begin. Follow your breath.", 'Namaste. Lovely work.', ...flow.steps.flatMap(s => [s.c, s.d])].every(t => !t || clipFor(t));
@@ -107,7 +109,7 @@ function say(text, more) {
   stopVoice();
   if (P?.recorded) { audQ = [clipFor(text), more && clipFor(more)].filter(Boolean); playNext(); return; }
   if (!synth) return;
-  const mk = t => { const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.92; u.pitch = 1.02; return u; };
+  const mk = t => { const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.85; u.pitch = 1.02; return u; };
   synth.speak(mk(text)); if (more) synth.speak(mk(more));
 }
 
@@ -143,7 +145,7 @@ function openPlayer(flow) {
       <p class="muted">Roll out your mat. Follow the figure and the voice; move with your breath and stop anything that pinches.</p>
       <button class="btn primary big" data-y="begin">${icon('play.fill')}Begin</button>
       <button class="btn ghost" data-y="close">Not now</button>
-      <small class="yp-tvtip">${icon('television-simple')} Mirroring to your TV? Turn your phone sideways for the big view.</small>
+      <small class="yp-tvtip">${icon('television-simple')}<span>Mirroring to your TV? Turn your phone sideways for the big view.</span></small>
     </div>`;
   document.documentElement.classList.add('yoga-open');
 }

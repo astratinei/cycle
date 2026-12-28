@@ -1070,3 +1070,9 @@ details.key[open] .key-g { margin-top: 10px; }
 .yg-hero .ph { background: url('../img/lilypads.webp') right 14px top 8px / 80px auto no-repeat; }
 .yp-bouquet { display: block; height: min(34vh, 300px); width: auto; margin: 0 auto 6px; filter: drop-shadow(0 14px 26px rgba(0,0,0,.35)); }
 .yp-intro.done .eyebrow { margin-top: 4px; }
+
+/* v48: TV hint centred as one block; no lonely words at line ends */
+.yp-tvtip { display: block; text-align: center; max-width: 340px; margin: 10px auto 0; }
+.yp-tvtip .ic { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+p, li, small { text-wrap: pretty; }
+h1, h2, h3, .yp-pose, .yp-cue { text-wrap: balance; }

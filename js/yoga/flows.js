@@ -205,7 +205,7 @@ function route(a, b) {
 }
 
 const RANK = { S: 6, D: 5, T: 4, R: 3, Q: 2, U: 1 };
-export const BREATH = 7; // seconds per full breath at the default pace
+export const BREATH = 9; // seconds per full breath at the default pace
 
 function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
