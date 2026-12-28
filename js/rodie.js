@@ -59,7 +59,7 @@ export function rodie(state, a, c, extra = {}) {
 
   // sleep
   if (sl.has) {
-    if (sl.min < 300) say(70, pick([`${hm(sl.min)} of sleep? Bold strategy. Easy mode today and bed before midnight — I'll be watching.`, `Only ${hm(sl.min)} of sleep. Expect a shorter fuse and bigger cravings — that's sleep debt talking, not you.`], seed + 'sl'), 'sleepy');
+    if (sl.min < 300) say(70, pick([`${hm(sl.min)} of sleep? Bold strategy. Easy mode today and bed before midnight.`, `Only ${hm(sl.min)} of sleep. Expect a shorter fuse and bigger cravings — that's sleep debt talking, not you.`], seed + 'sl'), 'sleepy');
     else if (sl.min < 390) say(55, pick([`A bit short on sleep (${hm(sl.min)}). Be extra nice to yourself, and maybe give the phone a curfew tonight.`, `${hm(sl.min)} of sleep — not terrible, not great. Coffee before 2pm only, deal?`], seed + 'sl'), 'sleepy');
     else if (sl.quality && sl.quality <= 2) say(50, 'Enough hours, rough quality. Some nights are like that — a calm evening tonight will help.', 'sleepy');
     else if (sl.min >= 480) say(35, pick([`${hm(sl.min)} of sleep — look at you, well-rested and dangerous.`, `${hm(sl.min)} of sleep! Your future self says thank you.`], seed + 'sl'), 'happy');
@@ -71,7 +71,7 @@ export function rodie(state, a, c, extra = {}) {
   else if (has(d.mood, 'sad', 'low')) say(65, pick(['Feeling low is allowed. No fixing needed today — water, food, something soft to watch.', 'Heavy day. You don\'t have to be productive to be doing okay.'], seed + 'sad') + (late ? ' It often lifts once your period starts.' : ''), 'worried');
   else if (has(d.mood, 'sensitive')) say(55, 'Crying at your show counts as having a heart, not being dramatic.', 'happy');
   else if (has(d.mood, 'irritable', 'swings')) say(55, pick(['Short fuse today? Valid. Maybe eat before replying to that one message.', 'Mood swings are on the menu. Feel them, don\'t text them.'], seed + 'irr'), 'sassy');
-  else if (has(d.mood, 'happy', 'calm', 'energetic')) say(40, pick(['Good mood detected. Not saying it\'s because of me, but I\'m not not saying it.', 'You\'re in a good place today — notice it, it counts too.'], seed + 'hap'), 'happy');
+  else if (has(d.mood, 'happy', 'calm', 'energetic')) say(40, pick(['Good mood today. Notice what helped, it counts.', 'You\'re in a good place today — notice it, it counts too.'], seed + 'hap'), 'happy');
 
   // libido
   if (d.libido === 'libhigh') {
@@ -97,7 +97,7 @@ export function rodie(state, a, c, extra = {}) {
   // nudges
   if (extra.untaken?.length) say(47, `Also — ${extra.untaken.join(' and ')} ${extra.untaken.length > 1 ? 'aren\'t' : 'isn\'t'} ticked yet. Just saying.`, 'sassy');
   if (extra.workedOut) say(38, 'And you trained today. Look at you.', 'happy');
-  if (!Object.keys(d).some(k => !['plan', 'fromHealth', 'noHealth'].includes(k))) say(30, 'Tell me how you\'re doing — tap Add symptoms. I\'m cute, but I\'m not psychic.', 'sassy');
+  if (!Object.keys(d).some(k => !['plan', 'fromHealth', 'noHealth'].includes(k))) say(30, 'Nothing logged yet today. Tap Add symptoms and this note gets more personal.', 'sassy');
 
   // phase line always leads
   const key = c.phase === 'menstrual' ? `menstrual-${a.phaseSub || 'early'}` : c.phase === 'luteal' ? `luteal-${c.sub || 'early'}` : c.phase;
