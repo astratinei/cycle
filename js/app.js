@@ -5,6 +5,7 @@ import { OPTS, label, PHASES, PHASE_ORDER, BLEED_INFO, ENERGY_SCORE, MOOD_DELTA 
 import { context, food, routines, LEVEL_NAME } from './coach.js';
 import { rodie, rodieFace } from './rodie.js';
 import { icon } from './icons.js';
+try { document.documentElement.dataset.theme = localStorage.getItem('cycle.theme') || 'dusk'; } catch {}
 import { initWorkouts, sessionsOn, logActivity } from './workouts/ui.js';
 import { initYoga, yogaPanel } from './yoga/ui.js';
 
@@ -16,7 +17,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 27;
+const APP_VERSION = 28;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -612,6 +613,7 @@ function settingsSheet() {
     <label>Daily steps goal<input type="number" name="stepsGoal" min="1000" step="500" value="${p.stepsGoal || 8000}"/></label>
     <button class="btn primary wide" type="submit">${ic('check')} Save</button>
   </form>
+  <h3 class="sh-h">Look</h3><div class="seg">${[['dusk', 'Dusk'], ['night', 'Night']].map(([v, l]) => `<button class="${(document.documentElement.dataset.theme || 'dusk') === v ? 'on' : ''}" data-a="theme" data-v="${v}">${l}</button>`).join('')}</div>
   <h3 class="sh-h">Apple Health</h3><button class="btn soft wide" data-a="guide">${ic('sync')} Health sync setup</button>
   <h3 class="sh-h">Backup</h3>
   <p class="tiny muted">Your data lives only in this app on this phone. Export a backup now and then (save it to Files or iCloud Drive).</p>
@@ -703,6 +705,7 @@ document.addEventListener('visibilitychange', () => {
 const go = v => { ui.view = v; renderView(true); };
 const actions = {
   close: closeSheet,
+  theme: d => { try { localStorage.setItem('cycle.theme', d.v); } catch {} document.documentElement.dataset.theme = d.v; drawSheet(); },
   forceUpdate: async () => {
     toast('Updating…');
     try { const regs = await navigator.serviceWorker?.getRegistrations() || []; await Promise.all(regs.map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch {}
