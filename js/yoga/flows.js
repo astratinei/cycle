@@ -93,6 +93,10 @@ const SEG = [
     st('threeLegDog', 'Inhale, lift your {side} leg.'),
     ...wave(3, st('dogKnee', 'Exhale, knee to nose, round your back.'), st('threeLegDog', 'Inhale, reach the leg long.')),
     st('dogKnee', 'Hold, and press the floor away.', 1.5), st('downDog', 'Step back to down dog.', 1) ] },
+  { id: 'kneeCore', name: 'Plank knee to nose', from: 'D', to: 'D', tags: ['core'], lvl: 2, sided: 1, steps: [
+    st('plank', 'Inhale, shift forward to plank.'),
+    ...wave(3, st('tableKnee', 'Exhale, {side} knee to nose, round your back.'), st('plank', 'Inhale, step it back to plank.')),
+    st('tableKnee', 'Hold the knee in, press the floor away.', 1.5), st('downDog', 'Exhale, lift back to down dog.', 1) ] },
   { id: 'kneesVinyasa', name: 'Gentle vinyasa', from: 'D', to: 'D', tags: ['core', 'shoulders', 'energy'], lvl: 2, steps: [
     st('plank', 'Inhale, shift forward to plank.'), st('kneelPlank', 'Lower your knees.'),
     st('lowPush', 'Exhale, lower halfway, elbows hugging in.'), st('babyCobra', 'Inhale, baby cobra.'),
@@ -112,9 +116,6 @@ const SEG = [
   { id: 'threadNeedle', name: 'Thread the needle', from: 'T', to: 'T', tags: ['shoulders', 'spine', 'cool'], lvl: 1, sided: 1, steps: [
     st('table', 'Inhale, reach your {side} arm up to the sky.'), st('threadNeedle', 'Exhale, thread it under, shoulder to the floor.', 3, 'Let your upper back melt. Hips stay over your knees.'),
     st('table', 'Unwind back to tabletop.') ] },
-  { id: 'kneeCore', name: 'Knee to nose', from: 'T', to: 'T', tags: ['core'], lvl: 1, sided: 1, steps: [
-    ...wave(3, st('tableKnee', 'Exhale, {side} knee to nose.'), st('birdDog', 'Inhale, reach long.')),
-    st('tableKnee', 'Hold the knee in, press the floor away.', 1.5), st('table', 'Back to tabletop.') ] },
   { id: 'childFlow', name: "Child's pose", from: 'T', to: 'T', tags: ['back', 'calm', 'cool'], lvl: 1, steps: [
     st('child', 'Sink back into child\'s pose.', 3, 'Knees wide if that is kinder on your back. Breathe into the back of your ribs.'),
     st('childReach', 'Walk your hands to the right.', 1.5), st('childReach', 'Now walk them to the left.', 1.5, '', 1),

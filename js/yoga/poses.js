@@ -34,7 +34,7 @@ export const POSES = {
   cat: { n: 'Cat', t1: -28, t2: 6, h: 62, hand: 2, l: [90, 180, 180] },
   birdDog: { n: 'Bird dog', t1: -10, t2: -10, h: -5, a1: [-6, -6], hand2: 2, l1: [90, 180, 180], l2: [180, 180, 180] },
   birdDogCrunch: { n: 'Bird dog crunch', t1: -26, t2: 8, h: 60, a1: [80, 140], hand2: 2, l1: [90, 180, 180], l2: [45, 150, 160] },
-  tableKnee: { n: 'Knee to nose', t1: -24, t2: 6, h: 62, hand: 2, l1: [90, 180, 180], l2: [40, 140, 150] },
+  tableKnee: { n: 'Plank knee to nose', t1: -24, t2: 6, h: 62, hand: 2, l1: [90, 180, 180], l2: [40, 140, 150] },
   threadNeedle: { n: 'Thread the needle', t1: 0, t2: 20, h: 35, a1: [150, 170], hand2: 18, l: [90, 180, 180] },
   child: { n: "Child's pose", t1: 3, t2: 6, h: 14, a: [8, 5], l: [20, 180, 180] },
   childReach: { n: "Child's pose, side reach", t1: 3, t2: 6, h: 14, a1: [12, 4], a2: [4, 0], l: [20, 180, 180] },
