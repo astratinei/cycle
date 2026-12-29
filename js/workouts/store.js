@@ -53,7 +53,8 @@ export function lastSets(state, key, excludeId) {
     .sort((a, b) => b.date.localeCompare(a.date) || (b.startTime || 0) - (a.startTime || 0))
     .find(x => x.exercises.some(e => e.key === key && e.sets.some(t => t.done)));
   if (!s) return null;
-  return { date: s.date, sets: s.exercises.find(e => e.key === key).sets.filter(t => t.done) };
+  const e = s.exercises.find(x => x.key === key);
+  return { date: s.date, sets: e.sets.filter(t => t.done), note: e.note || '' };
 }
 
 // What to do next time, from the last session's sets.

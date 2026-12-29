@@ -62,14 +62,15 @@ export function templates(stageIdx) {
   return [
     {
       id: 'gym', title: 'Gym day', color: 'crimson', minutes: '60–75 min', where: 'Gym, once a week',
-      note: 'One machine at a time, hip thrusts first. Exercises on the same machine sit together. Rest 1.5–2 minutes.',
+      note: 'Go in whatever order the machines are free. Hip thrusts usually last. Rest 1.5–2 minutes.',
       warmup: ['10 minutes on the elliptical'],
       // Grouped by machine: abduction + adduction, leg curl + leg extension, chest press + rear delt fly.
       exercises: [
-        e('ht_machine', four), e('abduction', four), e('adduction', 3),
+        e('abduction', four), e('adduction', 3),
         e('leg_curl', 3), e('leg_ext', 2),
         e('chest_press', 3), e('rear_delt', 3), e('row', 3),
         ...(stageIdx >= 2 ? [e('kickback', 3)] : []),
+        e('ht_machine', four),
         ...(stageIdx >= 3 ? [e('smith_rdl', 2)] : []),
         e('dead_bug', 2),
       ],

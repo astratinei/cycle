@@ -27,6 +27,7 @@ const icon = (name) => ({
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   minus: '<path d="M6 12h12"/>', plus: '<path d="M12 6v12M6 12h12"/>',
+  note: '<path d="M5 19h4L19.5 8.5l-4-4L5 15v4z"/><path d="M13.5 6.5l4 4"/>',
   left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
 }[name]);
 const svg = (name, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`;
@@ -61,12 +62,11 @@ function viewToday() {
     return `<div class="wd${ds === st.iso() ? ' now' : ''}"><span>${'MTWTFSS'[i]}</span><div class="dots">${dots}</div></div>`;
   }).join('');
 
-  const check = st.pendingBackCheck(S);
   const lastBack = st.lastBackAnswer(S);
   const recentSore = lastBack && lastBack.back !== 'fine' && (st.parseDay(st.iso()) - st.parseDay(lastBack.date)) / 864e5 <= 8;
   const secondDone = weekS.some(s => s.template === 'home_bb' || s.template === 'ht_stop');
 
-  const rows = templates(stg.idx).map(t => {
+  const row = t => {
     const locked = t.from && stg.idx < t.from;
     const doneNote = t.second && secondDone ? 'Done this week' : '';
     return `<li class="tpl c-${t.color}${locked ? ' locked' : ''}">
@@ -76,29 +76,20 @@ function viewToday() {
       </div>
       ${locked ? '<span class="soon">From week 3</span>' : `<button class="start" data-act="start" data-id="${t.id}">Start</button>`}
     </li>`;
-  }).join('');
+  };
+  const all = templates(stg.idx), main = all.filter(t => t.id === 'gym' || t.id === 'home'), more = all.filter(t => !main.includes(t));
 
   return `
   <header class="hello">
     <p class="kicker">${longDate(today)}</p>
-    <h1>Week ${stg.week}</h1>
-    <p class="stage"><strong>${h(stg.title)}.</strong> ${h(stg.text)}</p>
+    <div class="hello-t"><h1>Week ${stg.week}</h1><span class="stage-pill">${h(stg.title)}</span></div>
+    <p class="stage">${h(stg.text)}</p>
   </header>
   ${cycleStrip()}
 
   ${S.active ? `<button class="resume" data-act="go" data-v="session"><span>${h(S.active.title)} in progress</span><span class="resume-t" data-live="elapsed">${clock((Date.now() - S.active.startTime) / 1000)}</span></button>` : ''}
 
-  ${check ? `<section class="backcheck">
-    <h2>How is your lower back this morning?</h2>
-    <p>After ${h(check.title.toLowerCase())} on ${shortDate(check.date)}.</p>
-    <div class="seg">
-      <button data-act="back" data-id="${check.id}" data-v="fine">Fine</button>
-      <button data-act="back" data-id="${check.id}" data-v="sore">A bit sore</button>
-      <button data-act="back" data-id="${check.id}" data-v="flare">Flare</button>
-    </div>
-  </section>` : ''}
-
-  ${!check && recentSore ? `<section class="warn">
+  ${recentSore ? `<section class="warn">
     <p><strong>Your back was ${lastBack.back === 'flare' ? 'flaring' : 'sore'} after ${h(lastBack.title.toLowerCase())} on ${shortDate(lastBack.date)}.</strong>
     Repeat that week's loads next time: no extra weight and no extra sets.${lastBack.back === 'flare' ? ' Numbness in the groin or saddle area, leg weakness, or bladder or bowel changes mean see a doctor.' : ''}</p>
     <button class="undo" data-act="backReset" data-id="${lastBack.id}">Change answer</button>
@@ -114,7 +105,8 @@ function viewToday() {
   </section>
 
   <h2 class="sec">Start a session</h2>
-  <ul class="tpls">${rows}</ul>
+  <ul class="tpls">${main.map(row).join('')}</ul>
+  ${more.length ? `<details class="more-tpl"${ui.moreOpen ? ' open' : ''}><summary data-act="moreTpl">See more options</summary><ul class="tpls">${more.map(row).join('')}</ul></details>` : ''}
 
   <button class="past-link" data-act="go" data-v="past">Log a session you did on another day</button>
 
@@ -164,82 +156,83 @@ function setRow(ex, si, t, ei) {
   </div>`;
 }
 
-function viewSession() {
-  const editing = !!ui.editing;
-  const s = editing ? ui.editing : S.active;
-  if (!s) { ui.view = 'today'; return viewToday(); }
-  const tpl = tplById(s.template);
-  ui.exIdx = Math.min(ui.exIdx, s.exercises.length - 1);
-  const ei = ui.exIdx, ex = s.exercises[ei];
-  const total = s.exercises.reduce((n, e) => n + e.sets.length, 0);
-  const doneN = s.exercises.reduce((n, e) => n + e.sets.filter(t => t.done).length, 0);
-  const d = EX[ex?.key];
-  const last = ex ? st.lastSets(S, ex.key, s.id) : null;
-  const hint = ex ? st.progressHint(S, ex.key, s.id) : null;
-  const lastTxt = last ? last.sets.map(t => d?.kind === 'load' && t.w !== '' ? `${t.w}×${t.r}` : `${t.r}`).join(', ') : '';
+const fmtSet = (key, t) => (EX[key]?.kind === 'load' || (!EX[key] && t.w)) && t.w !== '' && t.w != null ? `${num(t.w)}×${num(t.r)}` : `${num(t.r)}`;
+const warmSecs = w => { const m = /(\d+)\s*min/.exec(w); return m ? +m[1] * 60 : 0; };
+const warmLeft = wt => wt.target - (wt.acc + (wt.start ? (Date.now() - wt.start) / 1000 : 0));
+const warmClock = wt => { const l = warmLeft(wt); return l >= 0 ? clock(l) : '+' + clock(-l); };
+const SHORT_TIP = { hold: (d) => `Same weight. Add a rep or two until every set reaches ${d.range[1]}.` };
 
-  const chips = s.exercises.map((e, i) => {
-    const dn = e.sets.filter(t => t.done).length, all = dn === e.sets.length && dn > 0;
-    return `<button class="chip${i === ei ? ' on' : ''}${all ? ' all' : ''}" data-act="ex" data-i="${i}">${h(st.exName(e))}<span>${dn}/${e.sets.length}</span></button>`;
-  }).join('');
-
-  const warm = !editing && tpl?.warmup ? `<details class="warm"${s.warmDone.length < tpl.warmup.length && doneN === 0 ? ' open' : ''}>
-      <summary>Warm-up <span>${s.warmDone.length}/${tpl.warmup.length}</span></summary>
-      <ul>${tpl.warmup.map((w, i) => `<li><button data-act="warm" data-i="${i}" aria-pressed="${s.warmDone.includes(i)}">${svg('check')}</button>${h(w)}</li>`).join('')}</ul>
-    </details>` : '';
-
-  const addOpts = Object.entries(EX).map(([k, v]) => `<option value="${k}">${h(v.name)}</option>`).join('');
-
-  const panel = ex ? `
-    <section class="panel">
-      <div class="ex-head">
-        <h2>${h(st.exName(ex))}</h2>
-        <p class="target">${exTarget(ex, ex.sets.length)}</p>
-      </div>
-      ${d?.cue ? `<p class="cue">${h(d.cue)}</p>` : ''}
-      ${last ? `<p class="last"><span>Last time, ${shortDate(last.date)}</span> ${h(lastTxt)}</p>` : ''}
-      ${hint ? `<div class="hint ${hint.type}"><p>${h(hint.text)}</p>${hint.weight ? `<button data-act="useW" data-ei="${ei}" data-w="${hint.weight}">Use ${hint.weight} kg</button>` : ''}</div>` : ''}
-      <div class="sets">${ex.sets.map((t, si) => setRow(ex, si, t, ei)).join('')}</div>
-      <div class="set-actions">
-        ${editing ? `<button data-act="tickAll" data-ei="${ei}">Tick all sets</button>` : ''}
-        <button data-act="addSet" data-ei="${ei}">Add a set</button>
-        <button data-act="rmSet" data-ei="${ei}"${ex.sets.length <= 1 ? ' disabled' : ''}>Remove last set</button>
-        <button data-act="moveEx" data-ei="${ei}" data-d="-1"${ei === 0 ? ' disabled' : ''}>Move earlier</button>
-        <button data-act="moveEx" data-ei="${ei}" data-d="1"${ei >= s.exercises.length - 1 ? ' disabled' : ''}>Move later</button>
-        <button data-act="rmEx" data-ei="${ei}" class="quiet">Remove exercise</button>
-      </div>
-      <div class="pager">
-        <button data-act="ex" data-i="${ei - 1}"${ei === 0 ? ' disabled' : ''}>${svg('left')}<span>${ei > 0 ? h(st.exName(s.exercises[ei - 1])) : ''}</span></button>
-        <button data-act="ex" data-i="${ei + 1}"${ei >= s.exercises.length - 1 ? ' disabled' : ''}><span>${ei < s.exercises.length - 1 ? h(st.exName(s.exercises[ei + 1])) : ''}</span>${svg('right')}</button>
-      </div>
-    </section>` : '<p class="empty">No exercises. Add one below.</p>';
-
-  return `
-  <header class="sess c-${colorOf(s)}">
-    <div class="sess-top">
-      <div>
-        <button class="back" data-act="go" data-v="${editing ? (s.isNew ? 'past' : 'history') : 'today'}">${svg('left')}<span>Workouts</span></button>
-        <p class="kicker">${editing ? (s.isNew ? `Logging ${shortDate(s.date)}` : 'Editing') : 'In progress'}</p>
-        <h1>${h(s.title)}</h1>
-      </div>
-      ${editing ? '' : `<div class="timer" data-live="elapsed">${clock((Date.now() - s.startTime) / 1000)}</div>`}
-    </div>
-    <div class="bar"><i style="width:${total ? (doneN / total) * 100 : 0}%"></i></div>
-    <p class="count">${doneN} of ${total} sets</p>
-    <nav class="chips">${chips}</nav>
-  </header>
-  ${editing ? `<div class="edit-meta">
-      <label>Date<input type="date" data-in="date" value="${h(s.date)}"></label>
-      <label>Minutes<input inputmode="numeric" data-in="duration" value="${h(s.duration || '')}"></label>
+function warmPanel(s, tpl) {
+  const wt = s.wt || (s.wt = { target: warmSecs(tpl.warmup.find(warmSecs) || '') || 0, acc: 0, start: null, done: false });
+  const timed = tpl.warmup.findIndex(w => warmSecs(w));
+  const running = !!wt.start, started = running || wt.acc > 0, over = warmLeft(wt) < 0;
+  const list = tpl.warmup.map((w, i) => i === timed ? '' : `<li><button data-act="warm" data-i="${i}" aria-pressed="${s.warmDone.includes(i)}">${svg('check')}</button>${h(w)}</li>`).join('');
+  return `<section class="panel wu">
+    <div class="ex-head"><h2>Warm-up</h2></div>
+    ${timed >= 0 ? `<div class="wt${running ? ' run' : ''}${over ? ' over' : ''}${wt.done ? ' fin' : ''}">
+      <p class="wt-k">${h(tpl.warmup[timed].replace(/^\d+\s*minutes?\s*(on the |of )?/i, '').replace(/^./, c => c.toUpperCase()))}</p>
+      <div class="wt-clock" data-live="warm">${wt.done ? clock(wt.min * 60) : warmClock(wt)}</div>
+      ${wt.done ? `<p class="wt-done">${svg('check')} Done, ${wt.min} min</p>` : `
+      <div class="wt-btns">
+        <button data-act="wAdj" data-d="-60" aria-label="One minute less">−1 min</button>
+        <button class="wt-go" data-act="${running ? 'wPause' : 'wStart'}">${running ? 'Pause' : started ? 'Resume' : 'Start'}</button>
+        <button data-act="wAdj" data-d="60" aria-label="One minute more">+1 min</button>
+      </div>`}
     </div>` : ''}
-  ${warm}
-  ${tpl?.note && !editing ? `<p class="tpl-note">${h(tpl.note)}</p>` : ''}
-  ${panel}
-  <section class="extras">
+    ${list ? `<ul class="wu-list">${list}</ul>` : ''}
+    <div class="wu-foot">
+      ${wt.done || s.warmSkipped ? `<button class="wt-next" data-act="ex" data-i="0">Start exercises ${svg('right')}</button>`
+        : `<button class="wt-next" data-act="wDone">${started ? 'Done' : 'Done, I warmed up'}</button><button class="wt-skip" data-act="wSkip">Skip warm-up</button>`}
+    </div>
+  </section>`;
+}
+
+function exPanel(s, ex, ei, editing) {
+  const d = EX[ex.key];
+  const last = st.lastSets(S, ex.key, s.id);
+  const hint = st.progressHint(S, ex.key, s.id);
+  const lastPills = last ? last.sets.map(t => `<b>${h(fmtSet(ex.key, t))}</b>`).join('') : '';
+  const nowPills = ex.sets.map((t, i) => {
+    if (!t.done) return '<b class="todo">–</b>';
+    const p = last?.sets[i] || last?.sets.at(-1), wv = num(t.w) || 0, rv = num(t.r) || 0, pw = num(p?.w) || 0, pr = num(p?.r) || 0;
+    const cls = !p ? '' : (wv > pw || (wv === pw && rv > pr)) ? 'up' : (wv < pw || (wv === pw && rv < pr)) ? 'down' : 'same';
+    return `<b class="${cls}">${h(fmtSet(ex.key, t))}</b>`;
+  }).join('');
+  const [a, b] = d?.range || [];
+  return `<section class="panel">
+    <div class="ex-head"><h2>${h(st.exName(ex))}</h2>
+      <div class="ex-meta"><span>${ex.sets.length} ${ex.sets.length === 1 ? 'set' : 'sets'}</span>${d ? `<span>${a === b ? a : `${a}–${b}`} ${d.kind === 'time' ? 'sec' : 'reps'}${d.side ? ' per side' : ''}</span>` : ''}${d?.glute ? '<span class="gl">Glutes</span>' : ''}</div>
+    </div>
+    ${d?.cue ? `<p class="cue">${h(d.cue)}</p>` : ''}
+    ${last ? `<div class="cmp">
+      <div class="cmp-r"><span class="cmp-k">Last time<small>${shortDate(last.date)}</small></span><div class="cmp-v">${lastPills}</div></div>
+      <div class="cmp-r now"><span class="cmp-k">Today</span><div class="cmp-v">${nowPills}</div></div>
+      ${hint ? `<div class="cmp-tip ${hint.type}"><p>${h(hint.type === 'hold' ? SHORT_TIP.hold(d) : hint.text)}</p>${hint.weight ? `<button data-act="useW" data-ei="${ei}" data-w="${hint.weight}">Use ${hint.weight} kg</button>` : ''}</div>` : ''}
+      ${last.note ? `<p class="cmp-note">${svg('note')} ${h(last.note)}</p>` : ''}
+    </div>` : ''}
+    <div class="sets">${ex.sets.map((t, si) => setRow(ex, si, t, ei)).join('')}</div>
+    <div class="set-actions">
+      ${editing ? `<button data-act="tickAll" data-ei="${ei}">Tick all sets</button>` : ''}
+      <button data-act="addSet" data-ei="${ei}">Add a set</button>
+      <button data-act="rmSet" data-ei="${ei}"${ex.sets.length <= 1 ? ' disabled' : ''}>Remove last set</button>
+      <button data-act="moveEx" data-ei="${ei}" data-d="-1"${ei === 0 ? ' disabled' : ''}>Move earlier</button>
+      <button data-act="moveEx" data-ei="${ei}" data-d="1"${ei >= s.exercises.length - 1 ? ' disabled' : ''}>Move later</button>
+      <button data-act="rmEx" data-ei="${ei}" class="quiet">Remove exercise</button>
+    </div>
+    <details class="exnote"${ex.note ? ' open' : ''}><summary>${svg('note')} Note for this exercise</summary>
+      <textarea data-in="exNote" data-ei="${ei}" rows="2" placeholder="Seat height, how it felt, what to try next time">${h(ex.note || '')}</textarea></details>
+  </section>`;
+}
+
+function finishPanel(s, tpl, editing) {
+  const addOpts = Object.entries(EX).map(([k, v]) => `<option value="${k}">${h(v.name)}</option>`).join('');
+  const doneN = s.exercises.reduce((n, e) => n + e.sets.filter(t => t.done).length, 0);
+  return `<section class="panel fin">
+    <div class="ex-head"><h2>${editing ? 'Save' : 'Finish'}</h2><div class="ex-meta"><span>${doneN} ${doneN === 1 ? 'set' : 'sets'} ticked</span></div></div>
+    ${tpl?.finish && !editing ? `<p class="cue"><strong>To finish:</strong> ${h(tpl.finish.join('. '))}.</p>` : ''}
     <label class="add"><span>Add an exercise</span>
       <select data-act-change="addEx"><option value="">Choose…</option>${addOpts}<option value="custom">Something else…</option></select>
     </label>
-    ${tpl?.finish && !editing ? `<p class="finish-note"><strong>To finish:</strong> ${h(tpl.finish.join('. '))}.</p>` : ''}
     <h3>How it went</h3>
     <div class="tags">${TAGS.map(t => `<button data-act="tag" data-v="${h(t)}" aria-pressed="${s.tags.includes(t)}">${h(t)}</button>`).join('')}</div>
     <textarea data-in="notes" rows="3" placeholder="Anything to remember for next time">${h(s.notes)}</textarea>
@@ -249,6 +242,48 @@ function viewSession() {
         : `<button class="primary" data-act="finish">Finish workout</button><button data-act="discard">Discard</button>`}
     </div>
   </section>`;
+}
+
+function viewSession() {
+  const editing = !!ui.editing;
+  const s = editing ? ui.editing : S.active;
+  if (!s) { ui.view = 'today'; return viewToday(); }
+  const tpl = tplById(s.template);
+  const hasWarm = !editing && !!tpl?.warmup?.length, n = s.exercises.length;
+  ui.exIdx = Math.max(hasWarm ? -1 : 0, Math.min(ui.exIdx, n));
+  const ei = ui.exIdx;
+  const total = s.exercises.reduce((a, e) => a + e.sets.length, 0);
+  const doneN = s.exercises.reduce((a, e) => a + e.sets.filter(t => t.done).length, 0);
+  const warmOk = s.wt?.done || s.warmSkipped || (tpl?.warmup && s.warmDone.length >= tpl.warmup.length);
+  const chips = (hasWarm ? `<button class="chip wchip${ei === -1 ? ' on' : ''}${warmOk ? ' all' : ''}" data-act="ex" data-i="-1">Warm-up${s.wt?.done ? `<span>${s.wt.min} min</span>` : s.warmSkipped ? '<span>skipped</span>' : ''}</button>` : '')
+    + s.exercises.map((e, i) => {
+      const dn = e.sets.filter(t => t.done).length, all = dn === e.sets.length && dn > 0;
+      return `<button class="chip${i === ei ? ' on' : ''}${all ? ' all' : ''}" data-act="ex" data-i="${i}">${h(st.exName(e))}<span>${dn}/${e.sets.length}</span></button>`;
+    }).join('')
+    + `<button class="chip fchip${ei === n ? ' on' : ''}" data-act="ex" data-i="${n}">${editing ? 'Save' : 'Finish'}</button>`;
+  const label = i => i === -1 ? 'Warm-up' : i === n ? (editing ? 'Save' : 'Finish') : h(st.exName(s.exercises[i]));
+  const pager = ei === -1 ? '' : `<div class="pager">
+      <button data-act="ex" data-i="${ei - 1}"${ei <= (hasWarm ? -1 : 0) ? ' disabled' : ''}>${svg('left')}<span>${ei > (hasWarm ? -1 : 0) ? label(ei - 1) : ''}</span></button>
+      <button data-act="ex" data-i="${ei + 1}"${ei >= n ? ' disabled' : ''}><span>${ei < n ? label(ei + 1) : ''}</span>${svg('right')}</button>
+    </div>`;
+  const body = ei === -1 ? warmPanel(s, tpl) : ei === n ? finishPanel(s, tpl, editing) : exPanel(s, s.exercises[ei], ei, editing);
+  return `
+  <header class="sess c-${colorOf(s)}">
+    <button class="back" data-act="go" data-v="${editing ? (s.isNew ? 'past' : 'history') : 'today'}">${svg('left')}<span>Workouts</span></button>
+    <div class="sess-top">
+      <div class="sess-t"><h1>${h(s.title)}</h1><p class="sess-k">${editing ? (s.isNew ? `Logging ${shortDate(s.date)}` : 'Editing') : '<i class="pulse"></i>In progress'}</p></div>
+      ${editing ? '' : `<div class="timer" data-live="elapsed">${clock((Date.now() - s.startTime) / 1000)}</div>`}
+    </div>
+    <div class="bar"><i style="width:${total ? (doneN / total) * 100 : 0}%"></i></div>
+    <nav class="chips">${chips}</nav>
+  </header>
+  ${editing ? `<div class="edit-meta">
+      <label>Date<input type="date" data-in="date" value="${h(s.date)}"></label>
+      <label>Minutes<input inputmode="numeric" data-in="duration" value="${h(s.duration || '')}"></label>
+    </div>` : ''}
+  ${n === 0 && ei !== n ? '<p class="empty">No exercises yet. Add one on the Finish page.</p>' : ''}
+  ${body}
+  ${pager}`;
 }
 
 function activityCard(s) {
@@ -274,9 +309,9 @@ function sessionCard(s) {
     </button>
     ${open ? `<div class="card-b">
       ${back ? `<p class="backline ${s.back}">${back}</p>` : ''}
-      ${s.exercises.some(e => EX[e.key]?.glute && e.sets.some(t => t.done)) ? `<div class="seg sm" aria-label="Back the next morning">${['fine', 'sore', 'flare'].map(v => `<button data-act="back" data-id="${s.id}" data-v="${v}" aria-pressed="${s.back === v}">${{ fine: 'Back fine', sore: 'A bit sore', flare: 'Flare' }[v]}</button>`).join('')}</div>` : ''}
+      ${s.wt?.done ? `<p class="note">Warm-up: ${s.wt.min} min</p>` : ''}
       ${s.notes ? `<p class="note">${h(s.notes)}</p>` : ''}
-      <table>${s.exercises.filter(e => e.sets.some(t => t.done)).map(e => `<tr><th>${h(st.exName(e))}</th><td>${e.sets.filter(t => t.done).map(t => `<span class="${t.done ? '' : 'skip'}">${EX[e.key]?.kind === 'load' || (!EX[e.key] && t.w) ? `${h(t.w || '–')}×${h(t.r || '–')}` : h(t.r || '–')}</span>`).join('')}</td></tr>`).join('')}</table>
+      <table>${s.exercises.filter(e => e.sets.some(t => t.done)).map(e => `<tr><th>${h(st.exName(e))}${e.note ? `<small class="exn">${h(e.note)}</small>` : ''}</th><td>${e.sets.filter(t => t.done).map(t => `<span class="${t.done ? '' : 'skip'}">${EX[e.key]?.kind === 'load' || (!EX[e.key] && t.w) ? `${h(t.w || '–')}×${h(t.r || '–')}` : h(t.r || '–')}</span>`).join('')}</td></tr>`).join('')}</table>
       <div class="card-a"><button data-act="edit" data-id="${s.id}">Edit</button><button data-act="del" data-id="${s.id}" class="quiet">Delete</button></div>
     </div>` : ''}
   </article>`;
@@ -341,7 +376,8 @@ function viewPast() {
   <section class="opts"><div class="opt"><div class="grow"><h3>Day</h3><p>When you did it.</p></div>
     <input type="date" data-in="pastDate" value="${h(ui.pastDate)}" max="${st.iso()}"></div></section>
   <p class="help">Pick the session, then fill in your weights and reps and tick the sets you did. Pole, stretching and the rest have their own day picker under "Log something else" on Today.</p>
-  <ul class="tpls">${rows}</ul>`;
+  <ul class="tpls">${main.map(row).join('')}</ul>
+  ${more.length ? `<details class="more-tpl"${ui.moreOpen ? ' open' : ''}><summary data-act="moreTpl">See more options</summary><ul class="tpls">${more.map(row).join('')}</ul></details>` : ''}`;
 }
 
 function viewSettings() {
@@ -433,6 +469,11 @@ let restWasOn = false;
 function tick() {
   if (S.active) {
     const el = (Date.now() - S.active.startTime) / 1000;
+    const wt = S.active.wt;
+    if (wt?.start && !wt.done) {
+      root?.querySelectorAll('[data-live="warm"]').forEach(n => { n.textContent = warmClock(wt); n.closest('.wt')?.classList.toggle('over', warmLeft(wt) < 0); });
+      if (warmLeft(wt) <= 0 && !wt.beeped) { wt.beeped = true; persist(); beep(); toast('Warm-up time is up'); }
+    }
     root?.querySelectorAll('[data-live="elapsed"]').forEach(n => n.textContent = clock(el));
     if (S.active.restEnd) {
       const left = (S.active.restEnd - Date.now()) / 1000;
@@ -454,13 +495,21 @@ const actions = {
     if (S.active && !confirm(`You have ${S.active.title} in progress. Discard it and start a new session?`)) return;
     const tpl = tplById(b.dataset.id); S.active = buildSession(tpl);
     const c = opts.cycle(); if (c?.bleeding) S.active.tags.push('Period'); if (c?.shortSleep) S.active.tags.push('Bad sleep');
-    ui.exIdx = 0; ui.editing = null; persist(); keepAwake(true); go('session');
+    ui.exIdx = tpl.warmup?.length ? -1 : 0; ui.editing = null; persist(); keepAwake(true); go('session');
   },
+  moreTpl: () => { ui.moreOpen = !ui.moreOpen; },
   back: b => { const s = S.sessions.find(x => x.id === b.dataset.id); if (s) { s.back = b.dataset.v; persist(); toast(b.dataset.v === 'fine' ? 'Noted. Carry on as planned.' : 'Noted. Repeat those loads next time.'); render(); } },
   backReset: b => { const s = S.sessions.find(x => x.id === b.dataset.id); if (s) { s.back = null; persist(); render(); } },
-  ex: b => { const i = +b.dataset.i; const s = cur(); if (i < 0 || i >= s.exercises.length) return; ui.exIdx = i; render(false); },
-  warm: b => { const s = S.active, i = +b.dataset.i; s.warmDone = s.warmDone.includes(i) ? s.warmDone.filter(x => x !== i) : [...s.warmDone, i]; persist();
-    b.setAttribute('aria-pressed', s.warmDone.includes(i)); b.closest('details').querySelector('summary span').textContent = `${s.warmDone.length}/${tplById(s.template).warmup.length}`; },
+  ex: b => { const i = +b.dataset.i; const s = cur(); const lo = !ui.editing && tplById(s.template)?.warmup?.length ? -1 : 0; if (i < lo || i > s.exercises.length) return; ui.exIdx = i; render(false); },
+  wStart: () => { const wt = S.active.wt; wt.start = Date.now(); persist(); try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} render(); },
+  wPause: () => { const wt = S.active.wt; if (wt.start) { wt.acc += (Date.now() - wt.start) / 1000; wt.start = null; } persist(); render(); },
+  wAdj: b => { const wt = S.active.wt; wt.target = Math.max(60, wt.target + +b.dataset.d); if (warmLeft(wt) > 0) wt.beeped = false; persist(); render(); },
+  wDone: () => { const s = S.active, wt = s.wt, tpl = tplById(s.template);
+    const el = wt.acc + (wt.start ? (Date.now() - wt.start) / 1000 : 0);
+    wt.min = Math.max(1, Math.round((el > 30 ? el : wt.target) / 60)); wt.start = null; wt.done = true;
+    s.warmDone = tpl.warmup.map((_, i) => i); s.warmSkipped = false; persist(); toast(`Warm-up done, ${wt.min} min`); ui.exIdx = 0; render(false); },
+  wSkip: () => { const s = S.active; s.warmSkipped = true; if (s.wt) s.wt.start = null; persist(); ui.exIdx = 0; render(false); },
+  warm: b => { const s = S.active, i = +b.dataset.i; s.warmDone = s.warmDone.includes(i) ? s.warmDone.filter(x => x !== i) : [...s.warmDone, i]; persist(); render(); },
   step: b => {
     const s = cur(), t = s.exercises[+b.dataset.ei].sets[+b.dataset.si], f = b.dataset.f, dlt = parseFloat(b.dataset.d);
     const base = num(t[f]) === '' ? 0 : num(t[f]);
@@ -485,7 +534,7 @@ const actions = {
   finish: () => {
     const s = S.active; const n = s.exercises.reduce((a, e) => a + e.sets.filter(t => t.done).length, 0);
     if (!n && !confirm('No sets are ticked. Finish anyway?')) return;
-    s.completed = true; s.duration = Math.round((Date.now() - s.startTime) / 6e4); delete s.restEnd;
+    s.completed = true; s.duration = Math.round((Date.now() - s.startTime) / 6e4); delete s.restEnd; if (s.wt) { s.wt.start = null; if (!s.wt.done) delete s.wt; }
     S.sessions.push(s); S.active = null; persist(); keepAwake(false);
     ui.openCard = s.id; ui.histDay = null; ui.histMonth = null; toast('Workout saved'); go('history');
   },
@@ -576,6 +625,7 @@ root.addEventListener('input', e => {
   const s = cur(); if (!s) return;
   if (f === 'w' || f === 'r') { const set = s.exercises[+t.dataset.ei].sets[+t.dataset.si]; set[f] = t.value.replace(',', '.'); changed(); }
   else if (f === 'notes') { s.notes = t.value; changed(); }
+  else if (f === 'exNote') { s.exercises[+t.dataset.ei].note = t.value; changed(); }
   else if (f === 'duration' && ui.editing) ui.editing.duration = parseInt(t.value) || 0;
 });
 root.addEventListener('focusin', e => { if (e.target.matches('.step input')) e.target.select(); });
