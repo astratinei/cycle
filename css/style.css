@@ -1321,3 +1321,43 @@ html:root .home .hm-sleep { background: radial-gradient(90% 120% at 100% 100%, r
 html:root body::before { background: url('../img/bg-mesh.webp') center / cover no-repeat, #160A1D; }
 html, body { overflow-x: clip; } /* v60d: decorations may bleed past the screen edge without making the page scroll sideways */
 html, body, button, a, input, select, textarea, label { touch-action: manipulation; } /* v60e: no double-tap zoom when tapping + and − quickly */
+
+/* ===== v61 Insights: same look as Home / Calendar / Workouts ===== */
+.ins-pg .hm-top h1 { font-size: clamp(24px, 7vw, 30px); font-weight: 600; }
+/* segmented controls: frosted bar, active = electric blue */
+.ins-pg .seg { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.13); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); border-radius: 99px; }
+.ins-pg .seg button { color: rgba(255,255,255,.75); border-radius: 99px; }
+.ins-pg .seg button.on { background: linear-gradient(135deg, #5AA8FF, #4F5DFF); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 22px -6px rgba(70, 140, 255, .85); }
+.ins-pg .seg.small { align-self: center; }
+/* tiles: frosted glass, the number keeps its jewel colour */
+html:root .ins-pg .tile { background: rgba(255,255,255,.07); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.13), inset 0 1px 0 rgba(255,255,255,.14); border-radius: 24px; }
+.ins-pg .tiles { margin: 0; }
+.ins-pg .tile small { color: rgba(255,255,255,.62); }
+.ins-pg .tile > small:first-child { color: rgba(255,255,255,.85); font-weight: 650; }
+.ins-pg .tile:nth-child(1) b:not(.nd) { color: #FF8CC4; text-shadow: 0 0 12px rgba(255, 79, 142, .6); }
+.ins-pg .tile:nth-child(2) b:not(.nd) { color: #C9B8FF; text-shadow: 0 0 12px rgba(160, 120, 255, .6); }
+.ins-pg .tile:nth-child(3) b:not(.nd) { color: #8FD0FF; text-shadow: 0 0 12px rgba(80, 160, 255, .7); }
+.ins-pg .tile:nth-child(4) b:not(.nd) { color: #7FF0CF; text-shadow: 0 0 12px rgba(76, 211, 174, .6); }
+.ins-pg .tile b.nd { color: rgba(255,255,255,.55) !important; }
+/* card titles like Home's */
+.ins-pg .eyebrow { color: rgba(255,255,255,.7); }
+.ins-pg h3.serif { font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.35; letter-spacing: 0; color: #fff; }
+.ins-pg .ch-h h3.serif { font-size: 20px; }
+.ins-pg .big-n { color: #FF8CC4; text-shadow: 0 0 12px rgba(255, 79, 142, .55); }
+.ins-pg .vs { border-top-color: rgba(255,255,255,.1); color: rgba(255,255,255,.8); }
+/* charts */
+.ins-pg .chart .refband { fill: rgba(76, 211, 174, .2); }
+.ins-pg .chart.sleepc .br { fill: url(#none); }
+.ins-pg .chart.sleepc { --c: #6FA8FF; }
+.ins-pg .chart.sleepc .br { fill: #6FA8FF; filter: drop-shadow(0 0 5px rgba(80, 160, 255, .8)); }
+.ins-pg .chart.sleepc .br.mk { fill: #B8D8FF; }
+.ins-pg .chart .goal { stroke: rgba(200, 225, 255, .6); opacity: 1; }
+.ins-pg .chart.energy .ln { stroke: #FF7EB0; filter: drop-shadow(0 0 4px rgba(255, 79, 142, .8)); }
+/* most logged */
+.ins-pg .sym div { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); border-radius: 16px; }
+/* story insight + doctor list */
+.ins-pg .insight-card p { color: rgba(255,255,255,.8); }
+.ins-pg .addq input { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.ins-pg .addq .btn.primary { background: linear-gradient(135deg, #5AA8FF, #4F5DFF); box-shadow: 0 6px 22px -6px rgba(70, 140, 255, .85); }
+.ins-pg .btn.soft.wide { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; }
+.ins-pg .pnote .btn.soft { background: rgba(255,255,255,.08); }

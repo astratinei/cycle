@@ -18,7 +18,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 60;
+const APP_VERSION = 61;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -332,10 +332,11 @@ function topSymptoms(days = 90) {
 function viewInsights() {
   const a = A(), s = S();
   const seg = `<div class="seg"><button class="${ui.insight === 'cycles' ? 'on' : ''}" data-a="insight" data-v="cycles">Cycles</button><button class="${ui.insight === 'story' ? 'on' : ''}" data-a="insight" data-v="story">My story</button><button class="${ui.insight === 'doctor' ? 'on' : ''}" data-a="insight" data-v="doctor">Doctor list</button></div>`;
-  if (ui.insight === 'story') return header('Insights', 'Your pattern story') + seg + viewStory();
-  if (ui.insight === 'doctor') return header('Insights', 'Questions for your next appointment') + seg + viewDoctor();
+  const page = (sub, body) => `<div class="home ins-pg">${topBar('Insights', sub)}${seg}${body.replace('<div class="spacer"></div>', '')}</div>`;
+  if (ui.insight === 'story') return page('Your pattern story', viewStory());
+  if (ui.insight === 'doctor') return page('Questions for your next appointment', viewDoctor());
   const notes = patternNotes(s, a), st = a.stats, py = periodsPerYear(s, a), top = topSymptoms();
-  return `${header('Insights', st ? `Based on ${st.n} completed cycle${st.n > 1 ? 's' : ''}` : 'Grows as you log')}${seg}
+  return page(st ? `Based on ${st.n} completed cycle${st.n > 1 ? 's' : ''}` : 'Grows as you log', `
   ${notes.map(n => `<section class="card pnote"><div class="pn-h">${ic('steth')}<div><small>Worth mentioning to a clinician</small><b>${esc(n.title)}</b></div></div>
     <p>${esc(n.body)}</p>
     <button class="btn small soft" data-a="addQ" data-q="${esc(n.q)}">${ic('clip')} Add to doctor questions</button>
@@ -352,7 +353,7 @@ function viewInsights() {
     ${cycleChart(a)}
     <div class="chart-key"><span><i class="refsw"></i>${REF.min}–${REF.max} days · typical adult range (FIGO)</span>${st ? '<span><i class="usualsw"></i>Your usual range</span>' : ''}<span><i class="hatchsw"></i>Cycle in progress</span></div></section>
   ${top.length ? `<section class="card"><small class="eyebrow">Most logged · last 90 days</small><div class="sym">${top.map(t => `<div><span>${t.emoji ? ic(t.emoji + '.duo') : ''}</span><b>${esc(t.name)}</b><em>${t.n}×</em></div>`).join('')}</div></section>` : ''}
-  <div class="spacer"></div>`;
+  `);
 }
 
 function seriesFor(n) {
@@ -416,8 +417,7 @@ function viewStory() {
   const sc = keys.map(score), real = sc.filter(v => v != null), avg = real.length ? Math.round(real.reduce((a, b) => a + b) / real.length) : null;
   const prevKeys = keys.map(k => D.add(k, -n)), prev = prevKeys.map(score).filter(v => v != null), pavg = prev.length ? Math.round(prev.reduce((a, b) => a + b) / prev.length) : null;
   const sleepV = keys.map(k => s.sleep[k] ? s.sleep[k].asleepMin / 60 : null), sleepE = keys.map(k => s.sleep[k]?.edited);
-  const stepsV = keys.map(k => s.steps[k] ?? null);
-  const sv = sleepV.filter(v => v != null), stv = stepsV.filter(v => v != null);
+  const sv = sleepV.filter(v => v != null);
   const ins = storyInsights(keys);
   return `<div class="seg small">${['week', 'month', '3m'].map(v => `<button class="${ui.story === v ? 'on' : ''}" data-a="story" data-v="${v}">${{ week: 'Week', month: 'Month', '3m': '3 Months' }[v]}</button>`).join('')}</div>
   <section class="card"><div class="ch-h"><small class="eyebrow">Energy flow</small><small class="eyebrow">Avg score</small></div>
@@ -425,9 +425,7 @@ function viewStory() {
     ${lineChart(keys, sc, 'energy')}
     ${avg != null && pavg != null ? `<p class="vs">${ic('chart')} This ${ui.story === 'week' ? 'week' : 'period'} vs. your usual <span class="pillnum">${avg - pavg >= 0 ? '+' : ''}${avg - pavg}</span></p>` : ''}</section>
   <section class="card"><div class="ch-h"><small class="eyebrow">${ic('moon')} Sleep</small><b>${sv.length ? hm(sv.reduce((a, b) => a + b) / sv.length * 60) : '—'} <small>avg</small></b></div>
-    ${barChart(keys, sleepV, 'sleepc', v => hm(v * 60), 7, sleepE)}<p class="tiny muted">Darker bars are nights you corrected. Goal line: 7 h.</p></section>
-  <section class="card"><div class="ch-h"><small class="eyebrow">${ic('feet')} Steps</small><b>${stv.length ? nf(Math.round(stv.reduce((a, b) => a + b) / stv.length)) : '—'} <small>avg</small></b></div>
-    ${barChart(keys, stepsV, 'stepsc', nf, s.profile.stepsGoal || 8000)}</section>
+    ${barChart(keys, sleepV, 'sleepc', v => hm(v * 60), 7, sleepE)}<p class="tiny muted">Brighter bars are nights you corrected. Dashed line: 7 h goal.</p></section>
   <section class="card insight-card"><div class="ins-h"><span class="lotus">${ic('flower-lotus.duo')}</span><small class="eyebrow">Insight from your log</small></div>
     <h3 class="serif">${ins.length ? 'Quietly finding rhythm' : 'Your story starts here'}</h3>
     ${ins.length ? ins.map(t => `<p>${esc(t)}</p>`).join('') : '<p>Log energy, mood and sleep for a few days and Cycle will start connecting the dots — like how your sleep shows up in your energy.</p>'}</section>
