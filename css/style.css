@@ -1319,3 +1319,4 @@ html:root .home .hm-sleep { background: radial-gradient(90% 120% at 100% 100%, r
 .tabbar button.on { background: linear-gradient(135deg, #5AA8FF, #4F5DFF); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 22px -6px rgba(70, 140, 255, .85); }
 /* v59b: one smooth pre-blended background image instead of separate CSS glows (no visible orbs) */
 html:root body::before { background: url('../img/bg-mesh.webp') center / cover no-repeat, #160A1D; }
+html, body { overflow-x: clip; } /* v60d: decorations may bleed past the screen edge without making the page scroll sideways */

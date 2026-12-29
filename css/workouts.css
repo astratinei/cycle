@@ -551,3 +551,8 @@ h1, h2, h3, .sec, .page h1, .hello h1, .tpl h3, .ex-head h2, .sess h1, .backchec
 .cmp-v b { flex: 1 1 0; min-width: 0; text-align: center; font-size: 13px; padding: 4px 2px; letter-spacing: 0; white-space: nowrap; }
 .cmp-v { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
 .cmp-v b { flex: none; }
+/* v60d: bigger lily pads tucked into the top right, bleeding off the edge and sitting behind the phase card */
+.hello { padding-right: 112px; }
+.hello::after { right: -40px; top: -14px; transform: none; width: 168px; height: 189px; z-index: 0; filter: drop-shadow(0 10px 24px rgba(0,0,0,.4)); }
+.hello > * { position: relative; z-index: 1; }
+.cyc { position: relative; z-index: 2; }
