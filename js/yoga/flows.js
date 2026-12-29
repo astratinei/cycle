@@ -7,16 +7,18 @@ const st = (p, c, b = 0.5, d = '', m = 0) => ({ p, c, b, d, m });
 const wave = (n, ...steps) => Array.from({ length: n }, () => steps).flat();
 
 export const TIMES = [['morning', 'Morning', 'sun-horizon'], ['midday', 'Midday', 'sun'], ['evening', 'Evening', 'cloud-moon'], ['bedtime', 'Bedtime', 'moon-stars']];
-export const LENGTHS = [5, 10, 15, 20, 30];
+export const LENGTHS = [15, 30, 45];
 export const FOCUS = [
-  ['full', 'Full body', 'Mobility, balance and core in one flowing practice'],
-  ['hips', 'Hips', 'Lunges, squats and openers for tight hips'],
-  ['spine', 'Spine & back', 'Waves, twists and gentle extension for a supple spine'],
-  ['core', 'Core & stabilisers', 'Slow, controlled work for the deep core and small stabilising muscles'],
-  ['balance', 'Balance', 'Proprioception: wobbly, mindful one-legged work'],
-  ['shoulders', 'Shoulders & neck', 'Openers for desk shoulders and a tired neck'],
-  ['back', 'Gentle back care', 'Floor-based, nothing deep: for a sore or grumpy lower back'],
+  ['mobility', 'Full body mobility', 'Mobility, balance and core in one flowing practice'],
+  ['strength', 'Full body strength', 'Slow, strong holds and flowing strength work, head to toe'],
+  ['hips', 'Hips mobility', 'Lunges, squats and openers for tight hips'],
+  ['spine', 'Spine & back mobility', 'Waves, twists and gentle extension for a supple spine'],
+  ['core', 'Core & stabilisers', 'Pilates, yoga and vinyasa blended: slow, controlled deep-core work'],
+  ['balance', 'Balance', 'Wobbly, mindful one-legged work'],
+  ['shoulders', 'Shoulders & neck', 'Pain relief and mobility for desk shoulders and a tight neck'],
 ];
+// Until the new flow library is built, the new options borrow from the closest existing material.
+const LIB_FOCUS = { mobility: 'full', strength: 'core' };
 
 const SEG = [
   // ── arriving ──
@@ -224,7 +226,8 @@ const NAMES = {
 };
 
 export const VARIANTS = 5;
-export function makeFlow(time, minutes, focus, variant = 0) {
+export function makeFlow(time, minutes, focusKey, variant = 0) {
+  const focus = LIB_FOCUS[focusKey] || focusKey;
   const r = rng(hash(`${time}|${minutes}|${focus}|${variant}`));
   const target = minutes * 60;
   const bed = time === 'bedtime', gentle = focus === 'back';
@@ -291,7 +294,7 @@ export function makeFlow(time, minutes, focus, variant = 0) {
   steps.push({ p: 'kneesBent', c: 'Wiggle your fingers and toes. Roll to your side when you are ready.', b: 2, d: '', m: 0, seg: 'Rest' });
 
   const nm = NAMES.time[time][variant % 5] + ' ' + NAMES.focus[focus][(variant * 3 + minutes) % 5];
-  return { id: `${time}-${minutes}-${focus}-${variant}`, name: nm[0].toUpperCase() + nm.slice(1), time, minutes, focus, steps, secs: secs(steps), segs: segs.map(s => s.name).concat('Rest') };
+  return { id: `${time}-${minutes}-${focusKey}-${variant}`, name: nm[0].toUpperCase() + nm.slice(1), time, minutes, focus: focusKey, steps, secs: secs(steps), segs: segs.map(s => s.name).concat('Rest') };
 }
 
 export function catalog() {

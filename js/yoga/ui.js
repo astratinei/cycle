@@ -31,17 +31,17 @@ const randVariant = (t, m, f, not) => { const v = variantsFor(t, m, f).filter(x 
 // What would suit today, from the log, sleep and phase.
 function suggest(c, day) {
   const sym = [...(day.pain || []), ...(day.body || [])], time = timeNow();
-  let focus = 'full', reason = '';
-  if (sym.includes('back')) { focus = 'back'; reason = 'You logged back pain, so this stays on the floor and gentle.'; }
+  let focus = 'mobility', reason = '';
+  if (sym.includes('back')) { focus = 'spine'; reason = 'You logged back pain, so gentle spine mobility.'; }
   else if (sym.includes('cramps') || sym.includes('pelvic')) { focus = 'hips'; reason = 'Cramps logged: slow hip openers can ease the pelvis.'; }
   else if (sym.includes('bloating')) { focus = 'spine'; reason = 'Bloating logged: gentle twists and waves help things move.'; }
-  else if (c.level === 'rest') { focus = 'back'; reason = 'A recovery day, so just the kind stuff.'; }
+  else if (c.level === 'rest') { focus = 'spine'; reason = 'A recovery day, so gentle mobility.'; }
   else if (c.phase === 'menstrual') { focus = 'hips'; reason = 'Period days: soft hips and low effort.'; }
   else if (c.phase === 'ovulatory') { focus = 'balance'; reason = 'Around ovulation you are often steadiest: nice day for balance work.'; }
   else if (c.phase === 'luteal') { focus = c.sub === 'late' ? 'spine' : 'core'; reason = c.sub === 'late' ? 'Days before your period: unwinding waves and twists.' : 'Luteal phase: steady core work suits you now.'; }
-  else if (c.phase === 'follicular') { focus = 'full'; reason = 'Follicular phase: energy is up, so a full flow.'; }
-  if (time === 'bedtime' && ['core', 'balance', 'full'].includes(focus)) { focus = 'spine'; reason = 'Bedtime: slow floor waves and twists to wind down.'; }
-  const minutes = c.level === 'rest' || c.sl?.level === 'very poor' ? 10 : time === 'bedtime' ? 10 : 15;
+  else if (c.phase === 'follicular') { focus = 'strength'; reason = 'Follicular phase: energy is up, a good day for strength.'; }
+  if (time === 'bedtime' && ['core', 'balance', 'mobility', 'strength'].includes(focus)) { focus = 'spine'; reason = 'Bedtime: slow floor waves and twists to wind down.'; }
+  const minutes = 15;
   if (c.sl?.level === 'very poor' || c.sl?.level === 'poor') reason += ' Short sleep, so nothing too hard.';
   return { time, minutes, focus, variant: randVariant(time, minutes, focus), why: reason.trim() };
 }
