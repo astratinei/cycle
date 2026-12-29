@@ -112,7 +112,9 @@ function viewToday() {
   </section>
 
   <h2 class="sec">Start a session</h2>
-  <ul class="tpls">${main.map(row).join('')}</ul>
+  <ul class="tpls">${row(main[0])}
+    <li class="tpl c-yoga"><div class="grow"><h3>Yoga</h3><p>Pick a time, length and focus.</p></div><button class="start" data-act="yoga">Start</button></li>
+    ${main.slice(1).map(row).join('')}</ul>
   ${more.length ? `<details class="more-tpl"${ui.moreOpen ? ' open' : ''}><summary data-act="moreTpl">See more options</summary><ul class="tpls">${more.map(row).join('')}</ul></details>` : ''}
 
   <button class="past-link" data-act="go" data-v="past">Log a session you did on another day</button>
@@ -385,7 +387,9 @@ function viewPast() {
   <section class="opts"><div class="opt"><div class="grow"><h3>Day</h3><p>When you did it.</p></div>
     <input type="date" data-in="pastDate" value="${h(ui.pastDate)}" max="${st.iso()}"></div></section>
   <p class="help">Pick the session, then fill in your weights and reps and tick the sets you did. Pole, stretching and the rest have their own day picker under "Log something else" on Today.</p>
-  <ul class="tpls">${main.map(row).join('')}</ul>
+  <ul class="tpls">${row(main[0])}
+    <li class="tpl c-yoga"><div class="grow"><h3>Yoga</h3><p>Pick a time, length and focus.</p></div><button class="start" data-act="yoga">Start</button></li>
+    ${main.slice(1).map(row).join('')}</ul>
   ${more.length ? `<details class="more-tpl"${ui.moreOpen ? ' open' : ''}><summary data-act="moreTpl">See more options</summary><ul class="tpls">${more.map(row).join('')}</ul></details>` : ''}`;
 }
 
@@ -506,6 +510,7 @@ const actions = {
     const c = opts.cycle(); if (c?.bleeding) S.active.tags.push('Period'); if (c?.shortSleep) S.active.tags.push('Bad sleep');
     ui.exIdx = tpl.warmup?.length ? -1 : 0; ui.editing = null; persist(); keepAwake(true); go('session');
   },
+  yoga: () => opts.openYoga?.(),
   moreTpl: () => { ui.moreOpen = !ui.moreOpen; },
   back: b => { const s = S.sessions.find(x => x.id === b.dataset.id); if (s) { s.back = b.dataset.v; persist(); toast(b.dataset.v === 'fine' ? 'Noted. Carry on as planned.' : 'Noted. Repeat those loads next time.'); render(); } },
   backReset: b => { const s = S.sessions.find(x => x.id === b.dataset.id); if (s) { s.back = null; persist(); render(); } },

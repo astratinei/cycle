@@ -1392,46 +1392,111 @@ html:not([data-theme="night"]) #sheet .panel { background: linear-gradient(180de
 #sheet .sh-top .icon-btn:not(.done) { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
 
 /* ===== v62 Wellness: same look as the other pages ===== */
-.wl-pg .hm-top h1 { font-size: clamp(24px, 7vw, 30px); font-weight: 600; }
-.wl-pg .seg { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.13); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); border-radius: 99px; }
-.wl-pg .seg button { color: rgba(255,255,255,.75); border-radius: 99px; }
-.wl-pg .seg button.on { background: linear-gradient(135deg, #5AA8FF, #4F5DFF); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 22px -6px rgba(70, 140, 255, .85); }
-.wl-pg .sec { font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: 0; margin: 8px 0 0 !important; color: #fff; }
-.wl-pg h3.serif, .wl-pg b.serif { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
-.wl-pg .muted { color: rgba(255,255,255,.62); }
+.yoga-pg .hm-top h1 { font-size: clamp(24px, 7vw, 30px); font-weight: 600; }
+.yoga-pg .seg { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.13); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); border-radius: 99px; }
+.yoga-pg .seg button { color: rgba(255,255,255,.75); border-radius: 99px; }
+.yoga-pg .seg button.on { background: linear-gradient(135deg, #5AA8FF, #4F5DFF); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 22px -6px rgba(70, 140, 255, .85); }
+.yoga-pg .sec { font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: 0; margin: 8px 0 0 !important; color: #fff; }
+.yoga-pg h3.serif, .yoga-pg b.serif { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
+.yoga-pg .muted { color: rgba(255,255,255,.62); }
 /* "based on" pills */
-.wl-pg .based span { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: rgba(255,255,255,.85); }
+.yoga-pg .based span { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: rgba(255,255,255,.85); }
 /* yoga: Home-style glass with a pink glow, glowy Start, blue selected chips */
-html:root .wl-pg .yg-hero { background: radial-gradient(70% 80% at 15% 20%, rgba(255, 79, 142, .38), transparent 75%), radial-gradient(60% 70% at 100% 100%, rgba(141, 98, 255, .3), transparent 75%), rgba(255,255,255,.06); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.16); }
-.wl-pg .yg-hero .yg-name { font-size: 21px; }
-.wl-pg .yg-hero .btn.primary { background: linear-gradient(135deg, rgba(255, 79, 191, .62), rgba(180, 92, 240, .5)); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 8px 26px -8px rgba(255, 60, 180, .6); }
-.wl-pg .yg-hero .btn.primary .ic { color: #fff; }
-.wl-pg .yg-hero .btn.soft { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); color: #fff; }
-.wl-pg .yg-lbl { color: rgba(255,255,255,.7); font-weight: 650; }
-.wl-pg .chip.ygc { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
-.wl-pg .chip.ygc.on { background: linear-gradient(135deg, #5AA8FF, #4F5DFF); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 18px -6px rgba(70, 140, 255, .85); }
-.wl-pg .chip.ygc.on .ic { color: #fff; }
-.wl-pg .yg-in summary b, .wl-pg .yg-set summary b { font-family: var(--display); font-size: 16px; font-weight: 600; color: #fff; }
-.wl-pg .yg-in summary small, .wl-pg .yg-set summary small { color: rgba(255,255,255,.6); }
+html:root .yoga-pg .yg-hero { background: radial-gradient(70% 80% at 15% 20%, rgba(255, 79, 142, .38), transparent 75%), radial-gradient(60% 70% at 100% 100%, rgba(141, 98, 255, .3), transparent 75%), rgba(255,255,255,.06); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.16); }
+.yoga-pg .yg-hero .yg-name { font-size: 21px; }
+.yoga-pg .yg-hero .btn.primary { background: linear-gradient(135deg, rgba(255, 79, 191, .62), rgba(180, 92, 240, .5)); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 8px 26px -8px rgba(255, 60, 180, .6); }
+.yoga-pg .yg-hero .btn.primary .ic { color: #fff; }
+.yoga-pg .yg-hero .btn.soft { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); color: #fff; }
+.yoga-pg .yg-lbl { color: rgba(255,255,255,.7); font-weight: 650; }
+.yoga-pg .chip.ygc { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.yoga-pg .chip.ygc.on { background: linear-gradient(135deg, #5AA8FF, #4F5DFF); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 18px -6px rgba(70, 140, 255, .85); }
+.yoga-pg .chip.ygc.on .ic { color: #fff; }
+.yoga-pg .yg-in summary b, .yoga-pg .yg-set summary b { font-family: var(--display); font-size: 16px; font-weight: 600; color: #fff; }
+.yoga-pg .yg-in summary small, .yoga-pg .yg-set summary small { color: rgba(255,255,255,.6); }
 /* food + routines */
-.wl-pg .row-ic.nr { background: rgba(242, 192, 99, .16); color: #F2C063; box-shadow: none; }
-.wl-pg .list .row b { color: #fff; } .wl-pg .list .row small { color: rgba(255,255,255,.62); }
-.wl-pg .ritual .rt-h b { font-size: 18px; color: #fff; }
-.wl-pg .ritual ol { color: rgba(255,255,255,.85); }
-.wl-pg .mins { background: rgba(255,255,255,.1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-.wl-pg .ritual .btn.soft { background: rgba(90, 168, 255, .18); box-shadow: inset 0 0 0 1px rgba(120, 180, 255, .45); color: #fff; }
+.yoga-pg .row-ic.nr { background: rgba(242, 192, 99, .16); color: #F2C063; box-shadow: none; }
+.yoga-pg .list .row b { color: #fff; } .yoga-pg .list .row small { color: rgba(255,255,255,.62); }
+.yoga-pg .ritual .rt-h b { font-size: 18px; color: #fff; }
+.yoga-pg .ritual ol { color: rgba(255,255,255,.85); }
+.yoga-pg .mins { background: rgba(255,255,255,.1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.yoga-pg .ritual .btn.soft { background: rgba(90, 168, 255, .18); box-shadow: inset 0 0 0 1px rgba(120, 180, 255, .45); color: #fff; }
 /* sleep: Home's sleep card on top, then the nights */
-.wl-pg .nights .row { padding: 10px 0; }
-.wl-pg .nights .nd b { color: #fff; } .wl-pg .nights .grow b { font-family: var(--dots); font-weight: 800; font-size: 18px; color: #fff; }
-.wl-pg .nights .grow b.soft { font-family: var(--sans); font-weight: 600; font-size: 14px; color: rgba(255,255,255,.5); }
+.yoga-pg .nights .row { padding: 10px 0; }
+.yoga-pg .nights .nd b { color: #fff; } .yoga-pg .nights .grow b { font-family: var(--dots); font-weight: 800; font-size: 18px; color: #fff; }
+.yoga-pg .nights .grow b.soft { font-family: var(--sans); font-weight: 600; font-size: 14px; color: rgba(255,255,255,.5); }
 /* medications */
 .wl-adh { display: flex; align-items: center; gap: 14px; }
 .wl-adh b { font-family: var(--dots); font-weight: 800; font-size: 44px; line-height: 1; color: #7FF0CF; text-shadow: 0 0 14px rgba(76, 211, 174, .7); }
 .wl-adh b span { font-size: 24px; }
 .wl-adh small { font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.75); }
-.wl-pg .row-ic.pill-ic { background: rgba(180, 155, 255, .16); color: #C9B8FF; box-shadow: inset 0 0 0 1px rgba(180, 155, 255, .28); }
-.wl-pg .btn.soft.wide { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; }
-.wl-pg .yg-hero .ph { background: url('../img/lily-lotus.webp') right 12px top 10px / 84px auto no-repeat; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
-.wl-pg .yg-set summary, .wl-pg .yg-in summary { list-style: none; }
-.wl-pg .yg-set summary::-webkit-details-marker, .wl-pg .yg-in summary::-webkit-details-marker { display: none; }
-.wl-pg .seg.scroll button { flex: 1 0 auto; }
+.yoga-pg .row-ic.pill-ic { background: rgba(180, 155, 255, .16); color: #C9B8FF; box-shadow: inset 0 0 0 1px rgba(180, 155, 255, .28); }
+.yoga-pg .btn.soft.wide { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; }
+.yoga-pg .yg-hero .ph { background: url('../img/lily-lotus.webp') right 12px top 10px / 84px auto no-repeat; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+.yoga-pg .yg-set summary, .yoga-pg .yg-in summary { list-style: none; }
+.yoga-pg .yg-set summary::-webkit-details-marker, .yoga-pg .yg-in summary::-webkit-details-marker { display: none; }
+.yoga-pg .seg.scroll button { flex: 1 0 auto; }
+
+/* ===== v62b Yoga page (opened from Workouts) ===== */
+.pg-back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 -4px -6px !important; padding: 4px 8px 4px 2px; border-radius: 99px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.75); }
+.pg-back .ic { width: 16px; height: 16px; }
+.yoga-pg .yg-make { padding: 16px 14px 14px; }
+.yg-t { margin: 0 0 4px; font-family: var(--display); font-size: 18px; font-weight: 600; color: #fff; }
+.yoga-pg .yg-lbl { display: block; margin: 12px 0 6px; font-size: 12.5px; font-weight: 650; color: rgba(255,255,255,.7); }
+.yg-grid { display: grid; gap: 6px; }
+.yg-grid.g2 { grid-template-columns: 1fr 1fr; } .yg-grid.g3 { grid-template-columns: repeat(3, 1fr); }
+.yg-grid.g4 { grid-template-columns: repeat(4, 1fr); } .yg-grid.g5 { grid-template-columns: repeat(5, 1fr); }
+.yg-grid.g-focus { display: flex; flex-wrap: wrap; }
+.yg-grid.g-focus .yo { flex: 1 1 auto; padding: 8px 12px; }
+.yo { min-width: 0; min-height: 40px; padding: 8px 6px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 13px; font-weight: 650; line-height: 1.15; color: rgba(255,255,255,.88); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.yo.stk { flex-direction: column; gap: 4px; padding: 10px 2px 8px; font-size: 12.5px; }
+.yo.stk .ic { width: 22px; height: 22px; color: #FF8CC4; }
+.yo.len { flex-direction: column; gap: 0; padding: 7px 2px; }
+.yo.len b { font-family: var(--dots); font-weight: 800; font-size: 20px; line-height: 1.1; }
+.yo.len span { font-size: 11px; color: rgba(255,255,255,.6); }
+.yo.on { color: #fff; background: linear-gradient(135deg, #5AA8FF, #4F5DFF); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 18px -6px rgba(70, 140, 255, .85); }
+.yo.on .ic { color: #fff; } .yo.on span { color: #fff; }
+.yg-fdesc { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.4; color: rgba(255,255,255,.6); text-align: center; }
+/* flow card with the new lotus leaves, stems fading into the card */
+.yoga-pg .yg-hero { position: relative; overflow: hidden; }
+.yoga-pg .yg-hero .ph { position: absolute; right: -6px; top: -4px; width: 112px; height: 150px; background: url('../img/lotus-stems.webp') right top / contain no-repeat; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); pointer-events: none; }
+.yoga-pg .yg-hero .eyebrow, .yoga-pg .yg-hero .yg-name, .yoga-pg .yg-hero .yg-meta { padding-right: 96px; position: relative; }
+.yoga-pg .yg-hero .yg-strip, .yoga-pg .yg-hero .yg-why, .yoga-pg .yg-hero .yg-btns { position: relative; }
+/* pose strip: no wave; four looks to choose from (html[data-strip]) */
+.yoga-pg .yg-hero .yg-strip { background: rgba(28, 16, 34, .34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); border-radius: 16px; }
+html[data-strip="b"] .yoga-pg .yg-hero .yg-strip { background: radial-gradient(55% 60% at 50% 100%, rgba(255, 79, 142, .45), transparent 75%), rgba(28, 16, 34, .3); }
+html[data-strip="c"] .yoga-pg .yg-hero .yg-strip { background: linear-gradient(90deg, transparent, rgba(255, 126, 176, .9) 30%, rgba(90, 168, 255, .9) 70%, transparent) bottom 10px center / 100% 1.5px no-repeat; box-shadow: none; filter: drop-shadow(0 0 4px rgba(255, 126, 176, .5)); }
+html[data-strip="d"] .yoga-pg .yg-hero .yg-strip { background: linear-gradient(90deg, rgba(255, 79, 142, .26), rgba(141, 98, 255, .24), rgba(90, 168, 255, .26)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+/* expandable cards: icon, title + subtitle, chevron in a circle */
+.yg-d { padding: 0; }
+.yg-d summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; cursor: pointer; }
+.yg-d summary::-webkit-details-marker { display: none; }
+.yd-ic { width: 36px; height: 36px; flex: none; border-radius: 12px; display: grid; place-items: center; background: rgba(90, 168, 255, .16); color: #8FD0FF; }
+.yd-ic .ic { width: 19px; height: 19px; }
+.yd-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.yd-t b { font-family: var(--display); font-size: 16px; font-weight: 600; color: #fff; }
+.yd-t small { font-size: 12.5px; color: rgba(255,255,255,.6); }
+.yd-chev { width: 30px; height: 30px; flex: none; border-radius: 15px; display: grid; place-items: center; background: rgba(255,255,255,.08); transition: transform .2s; }
+.yd-chev .ic { width: 16px; height: 16px; color: rgba(255,255,255,.8); }
+.yg-d[open] .yd-chev { transform: rotate(180deg); }
+.yd-list { margin: 0; padding: 0 16px 14px 44px; display: grid; gap: 6px; font-size: 13.5px; color: rgba(255,255,255,.85); }
+.yd-list li::marker { color: #8FD0FF; font-weight: 700; }
+.yd-body { padding: 0 16px 16px; border-top: 1px solid rgba(255,255,255,.08); }
+.yd-body .yg-lbl:first-child { margin-top: 12px; }
+.yd-note { display: flex; gap: 6px; align-items: flex-start; margin: 12px 0 0; font-size: 12px; line-height: 1.4; color: rgba(255,255,255,.55); }
+.yd-note .ic { width: 16px; height: 16px; flex: none; color: #8FD0FF; }
+.yoga-pg .yg-voice select { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 14px; border: 0; background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font: inherit; font-size: 13.5px; }
+.yoga-pg .yg-d summary { display: flex; }
+.yoga-pg .yg-d summary::after { content: none; display: none; }
+.yoga-pg .yg-in ol.yd-list { margin: 0; padding: 2px 16px 14px 66px; font-size: 13.5px; color: rgba(255,255,255,.85); }
+.yoga-pg .yg-in ol.yd-list li { margin: 0; }
+.yoga-pg .yg-hero .ph { inset: -4px -6px auto auto; left: auto; bottom: auto; z-index: 0; }
+.yoga-pg .yg-hero .ph { width: 84px; height: 104px; top: 2px; right: 4px; }
+/* Insights › Sleep and Meds (moved from Wellness) */
+.ins-pg .sec { font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: 0; margin: 8px 0 0 !important; color: #fff; }
+.ins-pg .nights .row { padding: 10px 0; }
+.ins-pg .nights .nd b { color: #fff; }
+.ins-pg .nights .grow b { font-family: var(--dots); font-weight: 800; font-size: 18px; color: #fff; }
+.ins-pg .nights .grow b.soft { font-family: var(--sans); font-weight: 600; font-size: 14px; color: rgba(255,255,255,.5); }
+.ins-pg .list .row small { color: rgba(255,255,255,.62); }
+.ins-pg .row-ic.pill-ic { background: rgba(180, 155, 255, .16); color: #C9B8FF; box-shadow: inset 0 0 0 1px rgba(180, 155, 255, .28); }
+.ins-pg .seg button { padding-left: 6px; padding-right: 6px; }

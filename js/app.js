@@ -100,7 +100,7 @@ function cycleInfo() {
   };
 }
 const MOVE_FOR = { hard: 'Your gym day or next planned session', moderate: 'Your next planned session', easy: 'Home session or short gym session', rest: 'Rest, stretching or a walk' };
-const hg = initWorkouts({ cycle: cycleInfo });
+const hg = initWorkouts({ cycle: cycleInfo, openYoga: () => { ui.yoga = true; renderView(true); } });
 autoFit(() => [document, document.querySelector('.workouts-host')?.shadowRoot].filter(Boolean));
 
 // ---------- views ----------
@@ -146,14 +146,6 @@ function weekStrip(a, center) {
 }
 
 
-function planItems(a) {
-  const c = context(S(), a), t = a.today, r = routines(c)[0];
-  return [
-    { id: 'r:' + r.id, text: r.name, min: r.min || 5, a: 'well', d: 'routines' },
-    { id: 'log', text: "Log today's mood and symptoms", min: 2, a: 'log', d: t, auto: hasLog(t) },
-    { id: 'move', text: MOVE_FOR[c.level], min: c.level === 'rest' ? 15 : c.level === 'easy' ? 30 : 60, a: 'tab', d: 'workouts', v: 'workouts', auto: sessionsOn(t).length > 0 },
-  ];
-}
 
 const LVL_IC = { rest: 'couch', easy: 'leaf', moderate: 'scales', hard: 'flame' };
 function basedOn(c) {
@@ -326,10 +318,12 @@ function topSymptoms(days = 90) {
 
 function viewInsights() {
   const a = A(), s = S();
-  const seg = `<div class="seg"><button class="${ui.insight === 'cycles' ? 'on' : ''}" data-a="insight" data-v="cycles">Cycles</button><button class="${ui.insight === 'story' ? 'on' : ''}" data-a="insight" data-v="story">My story</button></div>`;
+  const seg = `<div class="seg"><button class="${ui.insight === 'cycles' ? 'on' : ''}" data-a="insight" data-v="cycles">Cycles</button><button class="${ui.insight === 'story' ? 'on' : ''}" data-a="insight" data-v="story">My story</button><button class="${ui.insight === 'sleep' ? 'on' : ''}" data-a="insight" data-v="sleep">Sleep</button><button class="${ui.insight === 'meds' ? 'on' : ''}" data-a="insight" data-v="meds">Meds</button></div>`;
   if (ui.insight === 'doctor') ui.insight = 'cycles';
   const page = (sub, body) => `<div class="home ins-pg">${topBar('Insights', sub)}${seg}${body.replace('<div class="spacer"></div>', '')}</div>`;
   if (ui.insight === 'story') return page('Your pattern story', viewStory());
+  if (ui.insight === 'sleep') return page('Your nights', sleepInsight());
+  if (ui.insight === 'meds') return page('How regularly you take them', medsInsight());
   const notes = patternNotes(s, a), st = a.stats, py = periodsPerYear(s, a), top = topSymptoms();
   return page(st ? `Based on ${st.n} completed cycle${st.n > 1 ? 's' : ''}` : 'Grows as you log', `
   ${notes.map(n => `<section class="card pnote"><div class="pn-h">${ic('steth')}<div><small>Worth mentioning to a clinician</small><b>${esc(n.title)}</b></div></div>
@@ -426,39 +420,32 @@ function viewStory() {
   <div class="spacer"></div>`;
 }
 
-function viewWellness() {
-  const tabs = [['yoga', 'Yoga'], ['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep'], ['meds', 'Meds']];
-  if (!tabs.some(t => t[0] === ui.well)) ui.well = 'yoga';
-  const a = A(), c = context(S(), a), pk = c.phase;
-  const seg = `<div class="seg scroll">${tabs.map(([v, l]) => `<button class="${ui.well === v ? 'on' : ''}" data-a="well" data-d="${v}">${l}</button>`).join('')}</div>`;
-  let body = '';
-  if (ui.well === 'yoga') body = yogaPanel(c, S().days[D.today()] || {});
-  else if (ui.well === 'food') {
-    const TAG = { sleep: ['After short sleep', 'sky'], you: ['For what you logged', 'coral'], phase: [`${PHASES[pk].name} phase`, 'ph'] };
-    body = `${basedOn(c)}<section class="card list">${food(c).map(f => `<div class="row"><span class="row-ic nr">${ic(f[2] + '.duo')}</span><div class="grow"><b>${f[0]}</b><small>${f[1]}</small><span class="tags"><em class="t-${TAG[f[3]][1]}">${TAG[f[3]][0]}</em></span></div></div>`).join('')}</section>`;
-  } else if (ui.well === 'routines') {
-    body = basedOn(c) + routines(c).map(r => `<section class="card ritual"><div class="rt-h"><b class="serif">${r.name}</b>${r.min ? `<span class="mins">${r.min} min</span>` : ''}</div><p class="muted rt-why">${r.why}</p><ol>${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>${r.min ? `<button class="btn small soft" data-a="timer" data-min="${r.min}" data-name="${esc(r.name)}">${ic('play.fill')}Start ${r.min}-min timer</button>` : ''}</section>`).join('');
-  } else if (ui.well === 'sleep') {
+function sleepInsight() {
     const s = S(), keys = seriesFor(14).reverse();
-    body = `      ${sleepCard(D.today())}<h2 class="sec">Last 14 nights</h2><section class="card list nights">${keys.map(k => {
+    return `${sleepCard(D.today())}<h2 class="sec">Last 14 nights</h2><section class="card list nights">${keys.map(k => {
         const n = s.sleep[k];
         return `<button class="row" data-a="editSleep" data-d="${k}"><div class="nd"><b>${D.weekday(k)}</b><small>${D.fmt(k)}</small></div>
           <div class="grow">${n ? `<b>${hm(n.asleepMin)}</b><small>${timeOf(n.bed)} → ${timeOf(n.wake)}${n.quality ? ' · ' + ic(['', 'smiley-x-eyes', 'smiley-sad', 'smiley-meh', 'smiley', 'smiley-wink'][n.quality] + '.duo', 'q') : ''}</small>` : '<b class="soft">No sleep</b><small>Tap to add</small>'}</div>
           ${n?.edited ? '<em class="badge">edited</em>' : ''}</button>`;
       }).join('')}</section>`;
-  } else {
+}
+
+function medsInsight() {
     const s = S(), meds = s.meds;
     let sched = 0, taken = 0;
     for (const m of meds.filter(m => m.active !== false)) for (let i = 0; i < 30; i++) {
       const k = D.add(D.today(), -i); if (m.created && k < m.created) continue;
       for (const t of m.times) { if (k === D.today() && slotHour(t) > new Date().toTimeString().slice(0, 5)) continue; sched++; if (s.medLog[k]?.[`${m.id}@${t}`] === 'taken') taken++; }
     }
-    body = `${sched ? `<section class="card wl-adh"><b>${Math.round(taken / sched * 100)}<span>%</span></b><small>of doses taken<br>in the last 30 days</small></section>` : ''}
-      ${medsCard(D.today())}
+    return `${sched ? `<section class="card wl-adh"><b>${Math.round(taken / sched * 100)}<span>%</span></b><small>of doses taken<br>in the last 30 days</small></section>` : ''}
       <h2 class="sec">Your list</h2><section class="card list">${meds.length ? meds.map(m => `<button class="row" data-a="medEdit" data-id="${m.id}"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b><small>${m.dose ? esc(m.dose) + ' · ' : ''}${[...m.times].sort(bySlot).map(esc).join(' · ')}${m.active === false ? ' · paused' : ''}</small></div>${ic('right')}</button>`).join('') : '<p class="muted pad">Nothing added yet.</p>'}</section>
       <button class="btn soft wide" data-a="medEdit">${ic('plus')} Add medication or supplement</button>`;
-  }
-  return `<div class="home wl-pg wl-${ui.well}">${topBar('Wellness', pk === 'unknown' ? D.long(D.today()) : `${PHASES[pk].name} phase`)}${seg}${body}</div>`;
+}
+
+function viewYoga() {
+  const a = A(), c = context(S(), a), pk = c.phase;
+  return `<div class="home yoga-pg"><button class="pg-back" data-a="yogaBack">${ic('left')}<span>Workouts</span></button>
+    ${topBar('Yoga', pk === 'unknown' ? D.long(D.today()) : `${PHASES[pk].name} phase`)}${yogaPanel(c, S().days[D.today()] || {})}</div>`;
 }
 
 // ---------- sheets ----------
@@ -698,7 +685,7 @@ const actions = {
     try { const regs = await navigator.serviceWorker?.getRegistrations() || []; await Promise.all(regs.map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch {}
     location.reload();
   },
-  tab: d => go(d.v),
+  tab: d => { if (d.v === 'workouts') ui.yoga = false; go(d.v); },
   search: () => openSheet(() => searchSheet($('#searchIn')?.value || ''), { tall: true }),
   settings: () => openSheet(settingsSheet, { tall: true }),
   guide: () => openSheet(guideSheet, { tall: true }),
@@ -720,7 +707,7 @@ const actions = {
   },
   toggleRange: () => { ui.showRange = !ui.showRange; renderView(); },
   plan: d => { const t = D.today(), cur = new Set(day(t).plan || []); cur.has(d.id) ? cur.delete(d.id) : cur.add(d.id); setDay(t, { plan: [...cur] }); },
-  well: d => { ui.well = d.d; if (ui.view !== 'wellness') go('wellness'); else renderView(); },
+  yogaBack: () => { ui.yoga = false; renderView(true); },
   med: d => { const t = d.d || D.today(); const log = S().medLog[t] = S().medLog[t] || {}; log[d.k] = log[d.k] === d.v ? undefined : d.v; if (!log[d.k]) delete log[d.k]; save(); },
   medEdit: d => openSheet(() => medSheet(d.id), { tall: true }),
   medDel: d => { S().meds = S().meds.filter(m => m.id !== d.id); save(); closeSheet(); },
@@ -829,11 +816,12 @@ document.addEventListener('submit', e => {
 function renderView(scrollTop) {
   const y = window.scrollY;
   document.documentElement.dataset.tab = ui.view;
-  if (ui.view === 'workouts') {
+  if (ui.view === 'wellness') ui.view = 'today';
+  if (ui.view === 'workouts' && !ui.yoga) {
     if (hg.host.parentNode !== $('#view')) $('#view').replaceChildren(hg.host);
     hg.render();
   } else {
-    const v = { today: viewToday, calendar: viewCalendar, insights: viewInsights, wellness: viewWellness }[ui.view];
+    const v = { today: viewToday, calendar: viewCalendar, insights: viewInsights, workouts: viewYoga }[ui.view];
     $('#view').innerHTML = v();
   }
   window.scrollTo(0, scrollTop ? 0 : y);
@@ -841,7 +829,7 @@ function renderView(scrollTop) {
   const a = A(); document.documentElement.dataset.phase = a.phase || 'unknown';
 }
 function shell() {
-  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['workouts', 'lift', 'Workouts'], ['wellness', 'leaf', 'Wellness'], ['insights', 'chart', 'Insights']];
+  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['workouts', 'lift', 'Workouts'], ['insights', 'chart', 'Insights']];
   document.body.innerHTML = `<main id="view"></main>
   <nav class="tabbar">${tabs.map(([v, i, l]) => `<button data-a="tab" data-v="${v}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
   <div id="sheet"></div>`;

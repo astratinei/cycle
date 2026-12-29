@@ -563,3 +563,4 @@ h1, h2, h3, .sec, .page h1, .hello h1, .tpl h3, .ex-head h2, .sess h1, .backchec
 .cyc { -webkit-backdrop-filter: blur(9px) saturate(1.3); backdrop-filter: blur(9px) saturate(1.3); background: rgba(255,255,255,.08); }
 .hello::after { top: -16px; right: -42px; width: 182px; height: 205px; }
 .hello::after { top: -40px; right: -66px; width: 198px; height: 223px; }
+.c-yoga { --c: #6FA8FF; }

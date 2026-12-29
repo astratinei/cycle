@@ -58,8 +58,20 @@ export function yogaPanel(c, day) {
   const flow = makeFlow(sel.time, sel.minutes, sel.focus, sel.variant);
   const n = variantsFor(sel.time, sel.minutes, sel.focus).length;
   const f = FOCUS.find(x => x[0] === sel.focus);
-  const chip = (k, v, l) => `<button class="chip ygc${sel[k] === v ? ' on' : ''}" data-y="set" data-k="${k}" data-v="${v}">${l}</button>`;
-  return `<section class="card yg-hero photo-card"><i class="ph"></i>
+  const opt = (k, v, inner, cls = '') => `<button class="yo ${cls}${sel[k] === v ? ' on' : ''}" data-y="set" data-k="${k}" data-v="${v}" aria-pressed="${sel[k] === v}">${inner}</button>`;
+  const tog = (on, a, inner, extra = '') => `<button class="yo${on ? ' on' : ''}" data-y="${a}" ${extra} aria-pressed="${!!on}">${inner}</button>`;
+  const paceL = ({ 11: 'Slow', 9: 'Flowing', 7.5: 'Brisk' })[prefs.pace] || 'Flowing';
+  return `<section class="card yg-make">
+      <h3 class="yg-t">Make a flow</h3>
+      <p class="yg-lbl">Time of day</p>
+      <div class="yg-grid g4">${TIMES.map(([v, l, e]) => opt('time', v, `${icon(e + '.duo')}<span>${l}</span>`, 'stk')).join('')}</div>
+      <p class="yg-lbl">Length</p>
+      <div class="yg-grid g5">${LENGTHS.map(m => opt('minutes', m, `<b>${m}</b><span>min</span>`, 'len')).join('')}</div>
+      <p class="yg-lbl">Focus</p>
+      <div class="yg-grid g-focus">${FOCUS.map(([v, l]) => opt('focus', v, `<span>${l}</span>`)).join('')}</div>
+      <p class="yg-fdesc">${esc(f[2])}</p>
+    </section>
+    <section class="card yg-hero photo-card"><i class="ph"></i>
       <small class="eyebrow">${why ? 'Picked for today' : 'Your flow'}</small>
       <h3 class="serif yg-name">${esc(flow.name)}</h3>
       <p class="muted yg-meta">${Math.round(flow.secs / 60)} min · ${f[1]} · ${TIMES.find(t => t[0] === sel.time)[1]}</p>
@@ -67,17 +79,20 @@ export function yogaPanel(c, day) {
       ${why ? `<p class="yg-why">${esc(why)}</p>` : ''}
       <div class="yg-btns"><button class="btn primary" data-y="start">${icon('play.fill')}Start flow</button><button class="btn soft" data-y="shuffle">${icon('shuffle')}Shuffle</button></div>
     </section>
-    <div class="yg-pick"><small class="yg-lbl">Time</small><div class="chips yg-row">${TIMES.map(([v, l, e]) => chip('time', v, `${icon(e + '.duo')}${l}`)).join('')}</div>
-    <small class="yg-lbl">Length</small><div class="chips yg-row">${LENGTHS.map(m => chip('minutes', m, `${m} min`)).join('')}</div>
-    <small class="yg-lbl">Focus</small><div class="chips yg-row">${FOCUS.map(([v, l]) => chip('focus', v, l)).join('')}</div></div>
-    <details class="card yg-in"><summary><b>What's in it</b><small>${n} versions of this combination · ${cat().length} flows in the library</small></summary>
-      <ol>${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
-    <details class="card yg-set"${setOpen ? ' open' : ''}><summary><b>Voice, pace & TV</b><small>${prefs.voiceOn ? 'Voice on' : 'Voice off'} · ${({11: 'Slow', 9: 'Flowing', 7.5: 'Brisk'})[prefs.pace] || 'Flowing'}</small></summary>
-      <div class="chips"><button class="chip ygc${prefs.voiceOn ? ' on' : ''}" data-y="voiceOn">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}Voice ${prefs.voiceOn ? 'on' : 'off'}</button>${[[11, 'Slow'], [9, 'Flowing'], [7.5, 'Brisk']].map(([v, l]) => `<button class="chip ygc${prefs.pace === v ? ' on' : ''}" data-y="pace" data-v="${v}">${l}</button>`).join('')}<button class="chip ygc${prefs.chime ? ' on' : ''}" data-y="chime">${icon('bell')}Chime</button><button class="chip ygc${prefs.breathCue ? ' on' : ''}" data-y="breathCue">${icon('leaf')}Breath sounds</button></div>
-      <div class="chips"><button class="chip ygc${prefs.recorded !== false ? ' on' : ''}" data-y="recorded">Recorded voice</button><button class="chip ygc${prefs.recorded === false ? ' on' : ''}" data-y="recorded">iPhone voice</button></div>
-      <label class="yg-voice"><small>iPhone voice</small><select data-y-voice>${voiceOptions()}</select></label>
-      <small>Softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English → download an Enhanced voice.</small>
-      <small>${icon('television-simple.duo')} On your TV: Control Centre → Screen Mirroring, then turn your phone sideways.</small></details>`;
+    <details class="card yg-d yg-in"><summary><span class="yd-ic">${icon('list-numbers')}</span><span class="yd-t"><b>What's in it</b><small>${flow.segs.length} parts · ${n} versions of this mix</small></span><span class="yd-chev">${icon('caret-down')}</span></summary>
+      <ol class="yd-list">${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
+    <details class="card yg-d yg-set"${setOpen ? ' open' : ''}><summary><span class="yd-ic">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}</span><span class="yd-t"><b>Voice, pace & TV</b><small>${prefs.voiceOn ? 'Voice on' : 'Voice off'} · ${paceL}</small></span><span class="yd-chev">${icon('caret-down')}</span></summary>
+      <div class="yd-body">
+        <p class="yg-lbl">Voice</p>
+        <div class="yg-grid g2">${tog(prefs.voiceOn, 'voiceOn', 'On', 'data-v="1"')}${tog(!prefs.voiceOn, 'voiceOn', 'Off', 'data-v="0"')}</div>
+        <p class="yg-lbl">Pace</p>
+        <div class="yg-grid g3">${[[11, 'Slow'], [9, 'Flowing'], [7.5, 'Brisk']].map(([v, l]) => tog(prefs.pace === v || (!prefs.pace && v === 9), 'pace', l, `data-v="${v}"`)).join('')}</div>
+        <p class="yg-lbl">Voice type</p>
+        <div class="yg-grid g2">${tog(prefs.recorded !== false, 'recorded', 'Recorded', 'data-v="1"')}${tog(prefs.recorded === false, 'recorded', 'iPhone voice', 'data-v="0"')}</div>
+        ${prefs.recorded === false ? `<label class="yg-voice"><select data-y-voice>${voiceOptions()}</select></label>
+        <p class="yd-note">Softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English → download an Enhanced voice.</p>` : ''}
+        <p class="yd-note">${icon('television-simple.duo')} On your TV: Control Centre → Screen Mirroring, then turn your phone sideways.</p>
+      </div></details>`;
 }
 
 let setOpen = false;
@@ -295,8 +310,8 @@ function onClick(e) {
   const a = b.dataset.y;
   if (a === 'set') { const k = b.dataset.k; sel[k] = k === 'minutes' ? +b.dataset.v : b.dataset.v; sel.variant = randVariant(sel.time, sel.minutes, sel.focus); why = ''; opts.rerender(); }
   else if (a === 'shuffle') { sel.variant = randVariant(sel.time, sel.minutes, sel.focus, sel.variant); why = ''; opts.rerender(); }
-  else if (a === 'voiceOn') { prefs.voiceOn = !prefs.voiceOn; savePrefs(); opts.rerender(); }
-  else if (a === 'recorded') { prefs.recorded = prefs.recorded === false; savePrefs(); opts.rerender(); }
+  else if (a === 'voiceOn') { prefs.voiceOn = b.dataset.v ? b.dataset.v === '1' : !prefs.voiceOn; savePrefs(); opts.rerender(); }
+  else if (a === 'recorded') { prefs.recorded = b.dataset.v ? b.dataset.v === '1' : prefs.recorded === false; savePrefs(); opts.rerender(); }
   else if (a === 'pace') { prefs.pace = +b.dataset.v; savePrefs(); opts.rerender(); }
   else if (a === 'breathCue') { prefs.breathCue = !prefs.breathCue; savePrefs(); if (prefs.breathCue) breathCue(0); opts.rerender(); }
   else if (a === 'chime') { prefs.chime = !prefs.chime; savePrefs(); if (prefs.chime) chime(); opts.rerender(); }
