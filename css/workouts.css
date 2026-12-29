@@ -557,3 +557,8 @@ h1, h2, h3, .sec, .page h1, .hello h1, .tpl h3, .ex-head h2, .sess h1, .backchec
 .hello > * { position: relative; z-index: 1; }
 .cyc { position: relative; z-index: 2; }
 *, button, input, label { touch-action: manipulation; } /* v60e: no double-tap zoom on the weight and rep steppers */
+/* v60f: pads tuck under the tab bar and further behind the phase card; both glass layers blur them softly like real frosted glass */
+.subnav { position: relative; z-index: 3; -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); }
+.hello::after { top: -40px; right: -44px; width: 190px; height: 214px; }
+.cyc { -webkit-backdrop-filter: blur(9px) saturate(1.3); backdrop-filter: blur(9px) saturate(1.3); background: rgba(255,255,255,.08); }
+.hello::after { top: -16px; right: -42px; width: 182px; height: 205px; }
