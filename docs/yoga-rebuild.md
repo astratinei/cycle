@@ -25,3 +25,33 @@
    so voice and picture cannot drift apart.
 4. One picture per cue: new pose list (~100, incl. transition shapes), generated in Gemini sheets in the same style.
 5. New narration script: every line listed once, recorded in one ElevenLabs session, cut per line by forced alignment.
+
+## Decisions from Andreea (29 Dec, 23:49)
+- Vinyasa setting with two choices: knees-chest-chin (knees down) or full chaturanga. Every vinyasa uses whichever is chosen.
+- Pictures: generate with her saved Nano Banana style in Gemini (via Claude in Chrome on her laptop). Halos/glow can be added.
+  Animation is a later idea; in the app we can already crossfade between pictures so moves read as one motion.
+
+## Vinyasa (the link between sequences)
+plank → [kneesChestChin | chaturanga] → [babyCobra | upDog] → downDog   (knees option uses babyCobra; full uses upDog)
+
+## Sequence library (each is one continuous chain; picture per line)
+- Sun A: mountain → armsUp → fold → halfLift → fold → step back to plank → VINYASA → downDog (5 breaths) → step forward → halfLift → fold → rise armsUp → prayer
+- Sun B: chair → fold → halfLift → plank → VINYASA → warrior1 R → VINYASA → warrior1 L → VINYASA → downDog → step forward → chair → mountain
+- Moon salutation (side-body, evening): mountain → standingSideBend R/L → goddess → triangle R → pyramid R → lowLunge R → skandasana → lowLunge L → pyramid L → triangle L → goddess → mountain
+- Warrior dance (strength): warrior2 → reverseWarrior → sideAngle → warrior2, flowing on each breath ×3, then humbleWarrior hold → cartwheel hands down → VINYASA
+- Lunge waves (hips): lowLungeHands → crescentLow (arms up) → halfSplit → lowLungeHands ×3 → lizard hold → lowLungeTwist → VINYASA
+- Pilates core series (core): tableTop legs → hundred → rollUp ×5 → singleLegStretch → doubleLegStretch → scissors → crissCross → toeTaps → bridge → childsPose
+- Balance flow: mountain → kneeHold → tree → treeArms → eagle → warrior3 → standingSplitPrep → mountain (both sides)
+- Neck & shoulder release (pain relief): easySeat → earToShoulder → chinToChest → halfNeckCircle → lookOverShoulder → shoulderRollUp → shoulderRollBack → eagleArms → cowFaceArms → threadNeedle → puppy
+- Spine waves: table → cat → cow ×5 → tableCircles → threadNeedle → childReach → sphinx → cobra waves → childsPose
+- Hip openers (floor): figureFour → pigeon → sleepingPigeon → gateKneel → mermaid → cobbler → happyBaby
+- Strength holds: chair → chairTwist → goddess pulses → plank → sidePlank (knee or full) → forearmPlank → boat → locust → bridge single-leg
+- Cool-down: seatedFold → headToKnee → supineTwist → legsUp → savasana
+
+## New pictures needed (existing 67 stay; one picture per pose, mirrored for the other side)
+Vinyasa: chaturanga, kneesChestChin, upDog, cobra, swanDive, stepBackLunge
+Standing: standingSideBend, goddess, goddessArms, triangle, halfMoon, humbleWarrior, chairTwist, kneeHold, treeArms, eagle, standingSplit, skandasana, crescentLow, lowLungeTwist, lizard
+Strength/core: forearmPlank, sidePlank, sidePlankKnee, dolphin, hundred, rollUp, singleLegStretch, doubleLegStretch, scissors, crissCross, toeTaps, swimming, sideLyingLift, singleLegBridge
+Hips/floor: pigeon, sleepingPigeon, gateKneel, mermaid, headToKnee, wideFold, puppy, sphinxTwist
+Neck & shoulders: earToShoulder, chinToChest, halfNeckCircle, lookOverShoulder, shoulderRollUp, shoulderRollBack, eagleArms, cowFaceArms
+= 55 new pictures → 4 Gemini sheets of 16 (last sheet has room to redo any old pose that looked off).
