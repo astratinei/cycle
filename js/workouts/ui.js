@@ -35,12 +35,19 @@ const svg = (name, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-
 // ── session building ─────────────────────────────────────────────────────────
 function stage() { return stageFor(S.settings.planStart); }
 
+// What to aim for on set i today, from last time: one more rep until the top of the range, then more weight.
+function recFor(key, i, excludeId) {
+  const d = EX[key], last = st.lastSets(S, key, excludeId); if (!last?.sets.length) return null;
+  const p = last.sets[i] || last.sets.at(-1), hint = d ? st.progressHint(S, key, excludeId) : null;
+  if (hint?.type === 'up') return { w: hint.weight, r: d.range[0] };
+  if (hint?.type === 'hold') return { w: p.w, r: Math.min(d.range[1], (num(p.r) || 0) + 1) };
+  return { w: p.w, r: p.r };
+}
+
 function buildSession(tpl) {
   const exercises = tpl.exercises.map(({ key, sets }) => {
-    const last = st.lastSets(S, key);
-    const prev = last?.sets || [];
     return { key, sets: Array.from({ length: sets }, (_, i) => {
-      const p = prev[i] || prev[prev.length - 1];
+      const p = recFor(key, i);
       return { w: EX[key].kind === 'load' ? (p?.w ?? '') : '', r: p?.r ?? EX[key].range[0], done: false };
     }) };
   });
@@ -160,7 +167,6 @@ const fmtSet = (key, t) => (EX[key]?.kind === 'load' || (!EX[key] && t.w)) && t.
 const warmSecs = w => { const m = /(\d+)\s*min/.exec(w); return m ? +m[1] * 60 : 0; };
 const warmLeft = wt => wt.target - (wt.acc + (wt.start ? (Date.now() - wt.start) / 1000 : 0));
 const warmClock = wt => { const l = warmLeft(wt); return l >= 0 ? clock(l) : '+' + clock(-l); };
-const SHORT_TIP = { hold: (d) => `Same weight. Add a rep or two until every set reaches ${d.range[1]}.` };
 
 function warmPanel(s, tpl) {
   const wt = s.wt || (s.wt = { target: warmSecs(tpl.warmup.find(warmSecs) || '') || 0, acc: 0, start: null, done: false });
@@ -189,11 +195,11 @@ function warmPanel(s, tpl) {
 
 function exPanel(s, ex, ei, editing) {
   const d = EX[ex.key];
-  const last = st.lastSets(S, ex.key, s.id);
-  const hint = st.progressHint(S, ex.key, s.id);
+  const id = st.exId(ex), last = st.lastSets(S, id, s.id);
+  const hint = d ? st.progressHint(S, ex.key, s.id) : null;
   const lastPills = last ? last.sets.map(t => `<b>${h(fmtSet(ex.key, t))}</b>`).join('') : '';
   const nowPills = ex.sets.map((t, i) => {
-    if (!t.done) return '<b class="todo">–</b>';
+    if (!t.done) { const r = recFor(id, i, s.id); return `<b class="todo">${r ? h(fmtSet(ex.key, r)) : '–'}</b>`; }
     const p = last?.sets[i] || last?.sets.at(-1), wv = num(t.w) || 0, rv = num(t.r) || 0, pw = num(p?.w) || 0, pr = num(p?.r) || 0;
     const cls = !p ? '' : (wv > pw || (wv === pw && rv > pr)) ? 'up' : (wv < pw || (wv === pw && rv < pr)) ? 'down' : 'same';
     return `<b class="${cls}">${h(fmtSet(ex.key, t))}</b>`;
@@ -204,10 +210,11 @@ function exPanel(s, ex, ei, editing) {
       <div class="ex-meta"><span>${ex.sets.length} ${ex.sets.length === 1 ? 'set' : 'sets'}</span>${d ? `<span>${a === b ? a : `${a}–${b}`} ${d.kind === 'time' ? 'sec' : 'reps'}${d.side ? ' per side' : ''}</span>` : ''}${d?.glute ? '<span class="gl">Glutes</span>' : ''}</div>
     </div>
     ${d?.cue ? `<p class="cue">${h(d.cue)}</p>` : ''}
-    ${last ? `<div class="cmp">
+    ${last ? `<div class="cmp" style="--n:${Math.max(last.sets.length, ex.sets.length)}">
       <div class="cmp-r"><span class="cmp-k">Last time<small>${shortDate(last.date)}</small></span><div class="cmp-v">${lastPills}</div></div>
-      <div class="cmp-r now"><span class="cmp-k">Today</span><div class="cmp-v">${nowPills}</div></div>
-      ${hint ? `<div class="cmp-tip ${hint.type}"><p>${h(hint.type === 'hold' ? SHORT_TIP.hold(d) : hint.text)}</p>${hint.weight ? `<button data-act="useW" data-ei="${ei}" data-w="${hint.weight}">Use ${hint.weight} kg</button>` : ''}</div>` : ''}
+      <div class="cmp-r now"><span class="cmp-k">For today${hint?.type === 'up' ? `<small>+${d.inc} kg</small>` : hint?.type === 'hold' ? '<small>+1 rep</small>' : ''}</span><div class="cmp-v">${nowPills}</div></div>
+      ${hint?.type === 'harder' ? `<div class="cmp-tip harder"><p>${h(hint.text)}</p></div>` : ''}
+      ${hint?.weight && ex.sets.some(t => !t.done && num(t.w) !== hint.weight) ? `<div class="cmp-tip up"><p>Time to go up to ${hint.weight} kg.</p><button data-act="useW" data-ei="${ei}" data-w="${hint.weight}">Use ${hint.weight} kg</button></div>` : ''}
       ${last.note ? `<p class="cmp-note">${svg('note')} ${h(last.note)}</p>` : ''}
     </div>` : ''}
     <div class="sets">${ex.sets.map((t, si) => setRow(ex, si, t, ei)).join('')}</div>
@@ -225,7 +232,9 @@ function exPanel(s, ex, ei, editing) {
 }
 
 function finishPanel(s, tpl, editing) {
-  const addOpts = Object.entries(EX).map(([k, v]) => `<option value="${k}">${h(v.name)}</option>`).join('');
+  const mine = [...new Map([...S.sessions, s].flatMap(x => x.exercises || []).filter(e => e.key === 'custom' && e.name).map(e => [e.name.trim().toLowerCase(), e.name.trim()])).values()].sort();
+  const addOpts = (mine.length ? `<optgroup label="Added before">${mine.map(n => `<option value="custom:${h(n)}">${h(n)}</option>`).join('')}</optgroup><optgroup label="From the plan">` : '')
+    + Object.entries(EX).map(([k, v]) => `<option value="${k}">${h(v.name)}</option>`).join('') + (mine.length ? '</optgroup>' : '');
   const doneN = s.exercises.reduce((n, e) => n + e.sets.filter(t => t.done).length, 0);
   return `<section class="panel fin">
     <div class="ex-head"><h2>${editing ? 'Save' : 'Finish'}</h2><div class="ex-meta"><span>${doneN} ${doneN === 1 ? 'set' : 'sets'} ticked</span></div></div>
@@ -271,7 +280,7 @@ function viewSession() {
   <header class="sess c-${colorOf(s)}">
     <button class="back" data-act="go" data-v="${editing ? (s.isNew ? 'past' : 'history') : 'today'}">${svg('left')}<span>Workouts</span></button>
     <div class="sess-top">
-      <div class="sess-t"><h1>${h(s.title)}</h1><p class="sess-k">${editing ? (s.isNew ? `Logging ${shortDate(s.date)}` : 'Editing') : '<i class="pulse"></i>In progress'}</p></div>
+      <div class="sess-t"><h1>${h(s.title)}</h1>${editing ? `<span class="sess-k">${s.isNew ? `Logging ${shortDate(s.date)}` : 'Editing'}</span>` : '<i class="pulse" role="img" aria-label="In progress"></i>'}</div>
       ${editing ? '' : `<div class="timer" data-live="elapsed">${clock((Date.now() - s.startTime) / 1000)}</div>`}
     </div>
     <div class="bar"><i style="width:${total ? (doneN / total) * 100 : 0}%"></i></div>
@@ -611,7 +620,9 @@ root.addEventListener('change', e => {
     const s = cur(); let key = t.value; if (!key) return;
     let entry;
     if (key === 'custom') { const name = prompt('Exercise name'); if (!name) { t.value = ''; return; } entry = { key: 'custom', name: name.trim(), sets: [{ w: '', r: '', done: false }] }; }
-    else { const last = st.lastSets(S, key); const p = last?.sets?.at(-1); entry = { key, sets: Array.from({ length: 3 }, () => ({ w: p?.w ?? '', r: p?.r ?? '', done: false })) }; }
+    else if (key.startsWith('custom:')) { const name = key.slice(7); const last = st.lastSets(S, 'custom:' + name.toLowerCase()); const n = Math.max(1, last?.sets.length || 3);
+      entry = { key: 'custom', name, sets: Array.from({ length: n }, (_, i) => { const p = last?.sets[i] || last?.sets.at(-1); return { w: p?.w ?? '', r: p?.r ?? '', done: false }; }) }; }
+    else { entry = { key, sets: Array.from({ length: 3 }, (_, i) => { const p = recFor(key, i); return { w: p?.w ?? '', r: p?.r ?? '', done: false }; }) }; }
     s.exercises.push(entry); ui.exIdx = s.exercises.length - 1; changed(); render(false);
   }
   if (t.dataset.in === 'planStart' && t.value) { S.settings.planStart = t.value; persist(); render(); }

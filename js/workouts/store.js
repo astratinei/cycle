@@ -48,12 +48,14 @@ export function weekSessions(state, ref = new Date()) {
 }
 
 // Most recent completed sets for an exercise, from any session type.
+// Custom exercises are told apart by name: pass 'custom:<name>' (exId does this).
+export const exId = e => e.key === 'custom' ? 'custom:' + String(e.name || '').trim().toLowerCase() : e.key;
 export function lastSets(state, key, excludeId) {
   const s = [...state.sessions].filter(x => x.completed && x.id !== excludeId)
     .sort((a, b) => b.date.localeCompare(a.date) || (b.startTime || 0) - (a.startTime || 0))
-    .find(x => x.exercises.some(e => e.key === key && e.sets.some(t => t.done)));
+    .find(x => x.exercises.some(e => exId(e) === key && e.sets.some(t => t.done)));
   if (!s) return null;
-  const e = s.exercises.find(x => x.key === key);
+  const e = s.exercises.find(x => exId(x) === key && x.sets.some(t => t.done));
   return { date: s.date, sets: e.sets.filter(t => t.done), note: e.note || '' };
 }
 
