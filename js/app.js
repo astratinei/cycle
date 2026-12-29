@@ -331,15 +331,14 @@ function topSymptoms(days = 90) {
 
 function viewInsights() {
   const a = A(), s = S();
-  const seg = `<div class="seg"><button class="${ui.insight === 'cycles' ? 'on' : ''}" data-a="insight" data-v="cycles">Cycles</button><button class="${ui.insight === 'story' ? 'on' : ''}" data-a="insight" data-v="story">My story</button><button class="${ui.insight === 'doctor' ? 'on' : ''}" data-a="insight" data-v="doctor">Doctor list</button></div>`;
+  const seg = `<div class="seg"><button class="${ui.insight === 'cycles' ? 'on' : ''}" data-a="insight" data-v="cycles">Cycles</button><button class="${ui.insight === 'story' ? 'on' : ''}" data-a="insight" data-v="story">My story</button></div>`;
+  if (ui.insight === 'doctor') ui.insight = 'cycles';
   const page = (sub, body) => `<div class="home ins-pg">${topBar('Insights', sub)}${seg}${body.replace('<div class="spacer"></div>', '')}</div>`;
   if (ui.insight === 'story') return page('Your pattern story', viewStory());
-  if (ui.insight === 'doctor') return page('Questions for your next appointment', viewDoctor());
   const notes = patternNotes(s, a), st = a.stats, py = periodsPerYear(s, a), top = topSymptoms();
   return page(st ? `Based on ${st.n} completed cycle${st.n > 1 ? 's' : ''}` : 'Grows as you log', `
   ${notes.map(n => `<section class="card pnote"><div class="pn-h">${ic('steth')}<div><small>Worth mentioning to a clinician</small><b>${esc(n.title)}</b></div></div>
     <p>${esc(n.body)}</p>
-    <button class="btn small soft" data-a="addQ" data-q="${esc(n.q)}">${ic('clip')} Add to doctor questions</button>
     <div class="pn-l"><button class="link" data-a="goCal">Review my log ${ic('right')}</button><button class="link" data-a="why" data-id="${n.id}">Why am I seeing this? ${ic('right')}</button></div>
     <p class="tiny muted">${ic('info')} Based only on what you've logged. Not a diagnosis.</p></section>`).join('')}
   <div class="tiles">
@@ -432,14 +431,6 @@ function viewStory() {
   <div class="spacer"></div>`;
 }
 
-function viewDoctor() {
-  const qs = S().doctorQs;
-  return `<section class="card list">${qs.length ? qs.map(q => `<div class="row"><button class="check ${q.done ? 'on' : ''}" data-a="qDone" data-id="${q.id}">${q.done ? ic('check') : ''}</button><div class="grow"><b class="${q.done ? 'struck' : ''}">${esc(q.text)}</b><small>Added ${D.fmt(q.createdAt)}</small></div><button class="icon-btn sm" data-a="qDel" data-id="${q.id}">${ic('x')}</button></div>`).join('') : '<p class="muted pad">No questions yet. Add them from pattern notes, or write your own below.</p>'}</section>
-  <div class="addq"><input id="newQ" placeholder="Add your own question…" /><button class="btn small primary" data-a="qAdd">${ic('plus')}</button></div>
-  <button class="btn soft wide" data-a="shareSummary">${ic('clip')} Share summary for my doctor</button>
-  <div class="spacer"></div>`;
-}
-
 function viewWellness() {
   const tabs = [['yoga', 'Yoga'], ['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep & steps'], ['meds', 'Medications']];
   if (!tabs.some(t => t[0] === ui.well)) ui.well = 'yoga';
@@ -500,17 +491,26 @@ function chipRow(group, k, multi) {
   }).join('')}</div>`;
 }
 
+function energyScale(k, d) {
+  const i = OPTS.energy.findIndex(e => e[0] === d.energy), set = i >= 0;
+  return `<section class="en-scale${set ? ' set' : ''}" style="--p:${set ? i / (OPTS.energy.length - 1) : .5}">
+    <div class="en-h"><h3>Energy</h3><b class="en-v">${set ? OPTS.energy[i][1] : 'Drag to log'}</b>${set ? `<button class="en-x" data-a="energyClear" data-d="${k}" aria-label="Clear energy">${ic('x')}</button>` : ''}</div>
+    <input type="range" class="en-r" min="0" max="${OPTS.energy.length - 1}" step="1" value="${set ? i : 2}" data-f="energy" data-d="${k}" aria-label="Energy">
+    <div class="en-l">${OPTS.energy.map(e => `<span>${e[1]}</span>`).join('')}</div>
+  </section>`;
+}
+
 function logSheet(k) {
   const a = A(), d = day(k), cday = cycleDayOf(a, k);
   return `<div class="sh-top"><button class="icon-btn" data-a="close">${ic('x')}</button>
     <div class="sh-nav"><button class="icon-btn sm" data-a="logNav" data-d="${D.add(k, -1)}">${ic('left')}</button><div><b>${k === D.today() ? 'Today' : D.fmt(k, { weekday: 'short', day: 'numeric', month: 'short' })}</b><small>${cday ? 'Cycle day ' + cday : ''}</small></div>
     <button class="icon-btn sm" data-a="logNav" data-d="${D.add(k, 1)}" ${k >= D.today() ? 'disabled' : ''}>${ic('right')}</button></div>
     <button class="icon-btn done" data-a="close">${ic('check')}</button></div>
+  ${energyScale(k, d)}
   <h3 class="sh-h">Bleeding <button class="icon-btn sm" data-a="bleedInfo">${ic('info')}</button></h3>${chipRow('bleed', k)}
   ${d.bleed ? `<h4 class="sh-sub">Flow</h4>${chipRow('flow', k)}` : ''}
   <h3 class="sh-h">Pain</h3>${chipRow('pain', k, true)}
   <h3 class="sh-h">Mood</h3>${chipRow('mood', k, true)}
-  <h3 class="sh-h">Energy</h3><div class="energy">${OPTS.energy.map(([id, l, lv]) => `<button class="en ${d.energy === id ? 'on' : ''}" data-a="chip" data-g="energy" data-v="${id}" data-d="${k}" data-m="0"><span class="batt">${'<i></i>'.repeat(lv)}</span>${l}</button>`).join('')}</div>
   <h3 class="sh-h">Body & mind</h3>${chipRow('body', k, true)}
   <h3 class="sh-h">UTI</h3>${chipRow('uti', k, true)}
   ${(d.uti || []).some(x => ['fever', 'flank', 'blood'].includes(x)) ? '<div class="redflag">' + ic('warning') + ' Fever, back or side pain, or blood in your urine can mean the infection is spreading. Get seen today.</div>' : ''}
@@ -714,6 +714,7 @@ const actions = {
   skipOnboard: () => { S().profile.onboarded = true; save(); closeSheet(); },
   log: (d, el) => { const k = d.d; openSheet(() => logSheet(k), { tall: true }); if (el.dataset.focus) setTimeout(() => $('#note')?.focus(), 350); },
   logNav: d => { if (d.d > D.today()) return; openSheet(() => logSheet(d.d), { tall: true }); },
+  energyClear: d => setDay(d.d, { energy: null }),
   chip: d => {
     const cur = day(d.d);
     if (d.m === '1') { const arr = new Set(cur[d.g] || []); arr.has(d.v) ? arr.delete(d.v) : arr.add(d.v); setDay(d.d, { [d.g]: [...arr] }); }
@@ -785,6 +786,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'searchIn') { const pos = t.selectionStart; drawSheet(); const n = $('#searchIn'); n.focus(); n.setSelectionRange(pos, pos); return; }
+  if (t.dataset.f === 'energy') { const e = OPTS.energy[+t.value], box = t.closest('.en-scale'); box.classList.add('set'); box.style.setProperty('--p', t.value / (OPTS.energy.length - 1)); box.querySelector('.en-v').textContent = e[1]; return; }
   if (t.dataset.f === 'note') { clearTimeout(t._t); t._t = setTimeout(() => setDay(t.dataset.d, { note: t.value }, true), 400); return; }
   if (t.form?.id === 'sleepForm') {
     const f = new FormData(t.form), m = Math.max(0, minutesBetween(f.get('bed'), f.get('wake')) - (+f.get('awake') || 0));
@@ -794,6 +796,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.f === 'sex') setDay(t.dataset.d, { sex: t.checked });
+  if (t.dataset.f === 'energy') { setDay(t.dataset.d, { energy: OPTS.energy[+t.value][0] }); navigator.vibrate?.(8); }
   if (t.id === 'importFile' && t.files[0]) {
     t.files[0].text().then(txt => { try { const hadWorkouts = importJSON(txt); toast('Backup restored'); closeSheet(); if (hadWorkouts) setTimeout(() => location.reload(), 900); } catch (err) { toast(err.message); } });
   }
@@ -846,7 +849,7 @@ function renderView(scrollTop) {
   const a = A(); document.documentElement.dataset.phase = a.phase || 'unknown';
 }
 function shell() {
-  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['workouts', 'lift', 'Workouts'], ['insights', 'chart', 'Insights'], ['wellness', 'leaf', 'Wellness']];
+  const tabs = [['today', 'home', 'Today'], ['calendar', 'cal', 'Calendar'], ['workouts', 'lift', 'Workouts'], ['wellness', 'leaf', 'Wellness'], ['insights', 'chart', 'Insights']];
   document.body.innerHTML = `<main id="view"></main>
   <nav class="tabbar">${tabs.map(([v, i, l]) => `<button data-a="tab" data-v="${v}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
   <div id="sheet"></div>`;

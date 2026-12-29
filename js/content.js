@@ -5,7 +5,7 @@ export const OPTS = {
   flow: [['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy']],
   pain: [['cramps', 'Cramps', 'lightning'], ['pelvic', 'Pelvic pain', 'spiral'], ['headache', 'Headache', 'brain'], ['back', 'Back pain', 'bone'], ['breasts', 'Breast tenderness', 'heart'], ['joints', 'Joint pain', 'sneaker']],
   mood: [['happy', 'Happy', 'smiley'], ['calm', 'Calm', 'leaf'], ['energetic', 'Energetic', 'sparkle'], ['sensitive', 'Sensitive', 'heart-half'], ['sad', 'Sad', 'cloud-rain'], ['anxious', 'Anxious', 'tornado'], ['irritable', 'Irritable', 'pepper'], ['swings', 'Mood swings', 'wave-sine'], ['stressed', 'Stressed', 'gauge'], ['low', 'Low', 'cloud']],
-  energy: [['exhausted', 'Exhausted', 1], ['low', 'Low', 2], ['okay', 'Okay', 3], ['high', 'High', 4]],
+  energy: [['exhausted', 'Exhausted', 1], ['low', 'Low', 2], ['okay', 'Okay', 3], ['good', 'Good', 4], ['high', 'High', 5]],
   uti: [['burning', 'Burning', 'fire'], ['urgency', 'Urgency', 'timer'], ['frequency', 'Peeing often', 'arrows-clockwise'], ['pressure', 'Bladder pressure', 'arrows-in-simple'], ['cloudy', 'Cloudy / smelly urine', 'cloud-fog'], ['blood', 'Blood in urine', 'drop'], ['fever', 'Fever / chills', 'thermometer-hot'], ['flank', 'Back / side pain', 'warning-circle'], ['antibiotics', 'On antibiotics', 'pill']],
   party: [['drinks', 'Drinks', 'martini'], ['party', 'Party / night out', 'confetti'], ['hungover', 'Hungover', 'smiley-melting']],
   libido: [['liblow', 'Low libido', 'snowflake'], ['libnormal', 'Usual libido', 'heart'], ['libhigh', 'High libido', 'flame']],
@@ -14,7 +14,7 @@ export const OPTS = {
 };
 export const label = (group, id) => (OPTS[group].find(o => o[0] === id) || [id, id])[1];
 export const labelAny = id => { for (const g of ['pain', 'mood', 'body', 'uti', 'party', 'libido']) { const o = OPTS[g].find(x => x[0] === id); if (o) return o[1]; } return id; };
-export const ENERGY_SCORE = { exhausted: 20, low: 42, okay: 66, high: 90 };
+export const ENERGY_SCORE = { exhausted: 20, low: 42, okay: 66, good: 78, high: 90 };
 export const MOOD_DELTA = { happy: 6, calm: 5, energetic: 6, sensitive: -2, sad: -6, anxious: -6, irritable: -4, swings: -4, stressed: -5, low: -6 };
 
 export const BLEED_INFO = [
