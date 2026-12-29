@@ -1262,3 +1262,60 @@ html:root .home .hm-sleep { background: radial-gradient(90% 120% at 100% 100%, r
 .hm-med.on .hm-pic { opacity: 1; color: #fff; background: linear-gradient(135deg, #C77DFF, #8D62FF); box-shadow: 0 0 12px -2px rgba(160, 100, 255, .7); }
 .tabbar button.on { background: linear-gradient(135deg, #E04FB4, #9B5CEB); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 6px 20px -6px rgba(255, 60, 180, .75); }
 .tabbar button.on .ic, .tabbar button.on span { color: #fff; }
+
+/* ===== v59 Calendar: same look as Home ===== */
+.cal-pg .hm-top h1 { font-size: clamp(24px, 7vw, 30px); }
+.cal-pg .hm-top h1 .light { font-weight: 400; color: rgba(255,255,255,.5); }
+.cal-pg .calendar { padding: 10px 8px 10px; }
+.cal-top { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; }
+.cal-top .icon-btn { width: 36px; height: 36px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.cal-today { min-height: 32px; padding: 0 16px; border: 0; border-radius: 16px; font: 650 13px var(--sans); color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.cal-pg .cal-h span { color: rgba(255,255,255,.55); }
+/* phase bands: same jewel colours as the rest of the app */
+.cal-pg .t-menstrual { --tint: rgba(255, 79, 142, .3); } .cal-pg .t-follicular { --tint: rgba(76, 211, 174, .26); }
+.cal-pg .t-ovulatory { --tint: rgba(242, 192, 99, .28); } .cal-pg .t-luteal { --tint: rgba(160, 120, 255, .3); }
+.cal-pg .cd.tint.tp::after { background: repeating-linear-gradient(135deg, var(--tint) 0 4px, transparent 4px 8px); }
+.cal-pg .cd.p b { background: radial-gradient(circle at 35% 30%, #FF7FC0, #F2479C); box-shadow: 0 0 12px -2px rgba(255, 70, 160, .7); }
+.cal-pg .cd.p.pl.pr b { background: transparent; box-shadow: none; }
+.cal-pg .cd.p::before { background: linear-gradient(90deg, #F2479C, #F2479C); box-shadow: 0 0 14px -4px rgba(255, 70, 160, .7); }
+/* predicted period = Home's rose stripes */
+.cal-pg .cd.est b { background: repeating-linear-gradient(135deg, rgba(255, 79, 142, .42) 0 4px, rgba(255, 79, 142, .1) 4px 8px); box-shadow: inset 0 0 0 1.5px rgba(255, 130, 180, .85); color: #fff; }
+/* today = Home's glowing pink dot; selected day = white ring */
+.cal-pg .cd.today b { background: radial-gradient(circle at 35% 30%, #FF8AD6, #FF3FAF); color: #fff; box-shadow: 0 0 10px #FF4FBF, 0 0 22px rgba(255, 60, 180, .6); }
+.cal-pg .cd.sel b { box-shadow: 0 0 0 2px #fff; }
+.cal-pg .cd.today.sel b { box-shadow: 0 0 0 2px #170B1E, 0 0 0 4px #fff, 0 0 22px rgba(255, 60, 180, .6); }
+.cal-pg .cd i { color: #C9B8FF; }
+/* day card */
+.cal-pg .daycard { padding: 16px; }
+.cal-pg .dc-top b { font-family: var(--display); font-size: 17px; font-weight: 600; }
+.cal-pg .dc-top small { color: rgba(255,255,255,.6); }
+.cal-log { flex: none; color: #fff; background: linear-gradient(135deg, rgba(255, 79, 191, .62), rgba(180, 92, 240, .5)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 8px 22px -8px rgba(255, 60, 180, .6); }
+.cal-log .ic { color: #fff; }
+.cal-pg .daycard .mini { background: rgba(255,255,255,.09); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); color: rgba(255,255,255,.9); }
+.cal-pg .daycard p.muted { color: rgba(255,255,255,.55); }
+.cal-pg .dc-h { color: #fff; }
+.cal-pg .dc-h .ic { color: #8FD0FF; filter: drop-shadow(0 0 4px rgba(80, 160, 255, .7)); }
+.cal-pg .dc-w .ic { color: #8FF0D2; filter: none; }
+/* colour key */
+.cal-pg details.key summary b { font-family: var(--display); font-size: 16px; font-weight: 600; color: #fff; }
+.cal-pg .k.tod { background: radial-gradient(circle at 35% 30%, #FF8AD6, #FF3FAF); box-shadow: 0 0 8px rgba(255, 60, 180, .7); }
+.cal-pg .k.est { background: repeating-linear-gradient(135deg, rgba(255, 79, 142, .55) 0 2px, rgba(255, 79, 142, .1) 2px 4px); box-shadow: inset 0 0 0 1.5px rgba(255, 130, 180, .85); }
+.cal-pg .key-g, .cal-pg .key-ph { color: rgba(255,255,255,.82); }
+.cal-pg .t-follicular { --tint: rgba(76, 211, 174, .34); } .cal-pg .t-ovulatory { --tint: rgba(255, 196, 92, .4); } .cal-pg .t-luteal { --tint: rgba(160, 120, 255, .34); } .cal-pg .t-menstrual { --tint: rgba(255, 79, 142, .36); }
+.cal-pg .key-ph .sw { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.cal-pg .cd.p b { background: #F2479C; box-shadow: none; }
+.cal-pg .cd.p:not(.pl):not(.pr) b { box-shadow: 0 0 12px -2px rgba(255, 70, 160, .7); }
+.cal-pg .t-ovulatory { --tint: rgba(255, 206, 112, .5); }
+.cal-pg .t-ovulatory { --tint: rgba(255, 196, 84, .62); }
+/* v59b: markers sit in one row right under the day's circle */
+.cal-pg .cd { height: 56px; }
+.cal-pg .cd .mk { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 2px; height: 10px; margin-top: 2px; }
+.cal-pg .cd .mk i { width: 4px; height: 4px; border-radius: 2px; background: #C9B8FF; }
+.cal-pg .cd .mk em { position: static; display: grid; margin-left: 1px; }
+.cal-pg .cd .mk .ic { width: 10px; height: 10px; }
+.cal-pg .cd .mk .ux { color: #FFB25C; }
+.cal-pg .k.uxk { color: #FFB25C; }
+/* active tab: electric blue instead of pink-purple */
+.tabbar button.on { background: linear-gradient(135deg, #5AA8FF, #4F5DFF); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 6px 22px -6px rgba(70, 140, 255, .85); }
+/* v59b: one smooth pre-blended background image instead of separate CSS glows (no visible orbs) */
+html:root body::before { background: url('../img/bg-mesh.webp') center / cover no-repeat, #160A1D; }

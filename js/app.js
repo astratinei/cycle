@@ -18,7 +18,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 58;
+const APP_VERSION = 59;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -106,6 +106,12 @@ autoFit(() => [document, document.querySelector('.workouts-host')?.shadowRoot].f
 // ---------- views ----------
 function header(title, sub = '') {
   return `<header class="top"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>
+    <div class="top-actions"><button class="icon-btn" data-a="search" aria-label="Search">${ic('search')}</button>
+    <button class="icon-btn" data-a="settings" aria-label="Profile and settings">${ic('user')}</button></div></header>`;
+}
+
+function topBar(title, sub = '') {
+  return `<header class="hm-top"><div class="hm-hello">${sub ? `<p class="hm-date">${sub}</p>` : ''}<h1>${title}</h1></div>
     <div class="top-actions"><button class="icon-btn" data-a="search" aria-label="Search">${ic('search')}</button>
     <button class="icon-btn" data-a="settings" aria-label="Profile and settings">${ic('user')}</button></div></header>`;
 }
@@ -264,7 +270,7 @@ function viewCalendar() {
     const ph = phaseOn(s, a, k), phPrev = col > 0 && d > 1 ? phaseOn(s, a, D.add(k, -1)) : null, phNext = col < 6 && d < dim ? phaseOn(s, a, D.add(k, 1)) : null;
     const same = (x, y) => x && y && x.phase === y.phase && x.pred === y.pred;
     const tint = ph ? ` tint t-${ph.phase}${ph.pred ? ' tp' : ''}${same(ph, phPrev) ? '' : ' tl'}${same(ph, phNext) ? '' : ' tr'}` : '';
-    cells += `<button class="${cls}${tint}" data-a="calSel" data-d="${k}"><b>${d}</b><i>${n ? '•'.repeat(Math.min(3, n)) : ''}</i>${dd.sex ? `<em class="sx">${ic('heart.fill')}</em>` : ''}${dd.uti?.length ? `<em class="ux">${ic('diamond.fill')}</em>` : ''}${dd.party?.length ? `<em class="px">${ic('martini.fill')}</em>` : ''}</button>`;
+    cells += `<button class="${cls}${tint}" data-a="calSel" data-d="${k}"><b>${d}</b><span class="mk">${'<i></i>'.repeat(Math.min(3, n))}${dd.sex ? `<em class="sx">${ic('heart.fill')}</em>` : ''}${dd.uti?.length ? `<em class="ux">${ic('flame.fill')}</em>` : ''}${dd.party?.length ? `<em class="px">${ic('martini.fill')}</em>` : ''}</span></button>`;
   }
   const k = ui.calSel, dd = s.days[k] || {}, cday = cycleDayOf(a, k);
   const bits = [];
@@ -275,26 +281,25 @@ function viewCalendar() {
   { const ml = s.medLog[k] || {}, tk = Object.values(ml).filter(v => v === 'taken').length; if (tk) bits.push({ raw: `${ic('pill')} ${tk} taken` }); }
   if (dd.energy) bits.push('Energy: ' + label('energy', dd.energy));
   if (dd.sex) bits.push('Intercourse');
-  const sl = s.sleep[k], st = s.steps[k];
+  const sl = s.sleep[k];
   const sub = a.last ? `${a.prediction || a.inPeriod ? 'Cycle day' : 'Day'} ${a.cycleDay}${a.prediction && !a.prediction.late ? ' · period ' + rangeFmt(a.prediction.from, a.prediction.to) : ''}` : 'Tap a day to log it';
-  return `${header(`${D.parse(first).toLocaleDateString('en-GB', { month: 'long' })} <span class="light">${y}</span>`, sub)}
-  <div class="cal-nav"><button class="icon-btn" data-a="calMove" data-n="-1">${ic('left')}</button><button class="btn small soft" data-a="calToday">Today</button><button class="icon-btn" data-a="calMove" data-n="1">${ic('right')}</button></div>
-  <section class="card calendar"><div class="cal-h">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="cal-g">${cells}</div></section>
+  return `<div class="home cal-pg">${topBar(`${D.parse(first).toLocaleDateString('en-GB', { month: 'long' })} <span class="light">${y}</span>`, sub)}
+  <section class="card calendar"><div class="cal-top"><button class="icon-btn" data-a="calMove" data-n="-1" aria-label="Previous month">${ic('left')}</button><button class="cal-today" data-a="calToday">Today</button><button class="icon-btn" data-a="calMove" data-n="1" aria-label="Next month">${ic('right')}</button></div><div class="cal-h">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="cal-g">${cells}</div></section>
   <section class="card daycard">
     <div class="dc-top"><div><b>${D.long(k)}</b><small>${cday ? 'Cycle day ' + cday : ''}${(() => { const p = phaseOn(s, a, k); return p ? ` · ${PHASES[p.phase].name}${p.pred || p.phase !== 'menstrual' ? ' (estimate)' : ''}` : ''; })()}${est.has(k) ? ' · estimated period' : ''}${fer.get(k) === 'ovu' ? ' · estimated ovulation' : fer.get(k) ? ' · fertile window (estimate)' : ''}</small></div>
-      <button class="btn small soft" data-a="log" data-d="${k}">${ic('plus')} Log this day</button></div>
+      <button class="btn small cal-log" data-a="log" data-d="${k}">${ic('plus')} Log this day</button></div>
     <p class="${bits.length ? '' : 'muted'}">${bits.length ? bits.map(b => `<span class="mini">${b.raw ?? esc(b)}</span>`).join('') : 'Nothing logged'}</p>
     ${dd.fromHealth ? '<p class="tiny muted">Bleeding imported from Apple Health</p>' : ''}
     ${dd.note ? `<p class="note-q">“${esc(dd.note)}”</p>` : ''}
     ${sessionsOn(k).length ? `<div class="dc-h dc-w">${sessionsOn(k).map(w => `<button class="plain" data-a="tab" data-v="workouts">${ic('lift')} ${esc(w.title)}${w.minutes ? ` · ${w.minutes} min` : ''}</button>`).join('')}</div>` : ''}
-    ${(sl || st != null) ? `<div class="dc-h">${sl ? `<button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} ${hm(sl.asleepMin)} <small>${timeOf(sl.bed)}→${timeOf(sl.wake)}</small>${sl.edited ? ' <em class="badge">edited</em>' : ''}</button>` : ''}${st != null ? `<span>${ic('feet')} ${nf(st)} steps</span>` : ''}</div>` : `<div class="dc-h"><button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} Add sleep</button></div>`}
+    ${sl ? `<div class="dc-h">${sl ? `<button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} ${hm(sl.asleepMin)} <small>${timeOf(sl.bed)}→${timeOf(sl.wake)}</small>${sl.edited ? ' <em class="badge">edited</em>' : ''}</button>` : ''}</div>` : `<div class="dc-h"><button class="plain" data-a="editSleep" data-d="${k}">${ic('moon')} Add sleep</button></div>`}
   </section>
   <details class="card key"><summary><b>What the colours mean</b></summary><div class="key-g">
     <span><i class="k per"></i>Period</span><span><i class="k wd"></i>Withdrawal bleed</span><span><i class="k spot"></i>Spotting / other bleeding</span>
-    <span><i class="k est"></i>Estimated period</span>${a.fertile ? '<span><i class="k fert"></i>Fertile window (estimate)</span><span><i class="k ovu"></i>Ovulation (estimate)</span>' : ''}<span><i class="k tod"></i>Today</span><span><i class="k dots">•••</i>Logged symptoms or notes</span><span><i class="k sxk">${ic('heart.fill')}</i>Intercourse</span><span><i class="k uxk">${ic('diamond.fill')}</i>UTI symptoms</span><span><i class="k pxk">${ic('martini.fill')}</i>Drinks / party</span></div>
+    <span><i class="k est"></i>Estimated period</span>${a.fertile ? '<span><i class="k fert"></i>Fertile window (estimate)</span><span><i class="k ovu"></i>Ovulation (estimate)</span>' : ''}<span><i class="k tod"></i>Today</span><span><i class="k dots">•••</i>Logged symptoms or notes</span><span><i class="k sxk">${ic('heart.fill')}</i>Intercourse</span><span><i class="k uxk">${ic('flame.fill')}</i>UTI symptoms</span><span><i class="k pxk">${ic('martini.fill')}</i>Drinks / party</span></div>
     <div class="key-ph">${PHASE_ORDER.map(p => `<span><i class="sw t-${p}"></i>${PHASES[p].name}</span>`).join('')}<span><i class="sw t-luteal tp"></i>Predicted</span></div>
     <p class="tiny muted">Phase colours are estimates. Striped = predicted.</p></details>
-  <div class="spacer"></div>`;
+  </div>`;
 }
 
 function cycleChart(a) {
