@@ -5,7 +5,7 @@ import { resolve, blend, drawFigure } from './figure.js';
 import { photoFor } from './photos.js';
 import { clipFor } from './voiceclips.js';
 const pic = (k, cls = '') => { const src = photoFor(k); return src ? `<img class="yp-photo ${cls}" src="${src}" alt="">` : drawFigure(pose(k)); };
-import { makeFlow, catalog, TIMES, LENGTHS, FOCUS, VARIANTS } from './flows.js';
+import { makeFlow, catalog, TIMES, LENGTHS, FOCUS, VARIANTS, BREATH } from './flows.js';
 import { icon } from '../icons.js';
 
 const KEY = 'cycle.yoga';
@@ -50,8 +50,17 @@ const strip = flow => {
   const seen = new Set(), picks = [];
   for (const s of flow.steps) if (!seen.has(s.p) && !s.bridge && s.p !== 'kneesBent' && s.p !== 'savasana') { seen.add(s.p); picks.push(s); }
   const step = Math.max(1, Math.floor(picks.length / 6));
-  return picks.filter((_, i) => i % step === 0).slice(0, 6).map(s => `<span class="yg-mini${s.m ? ' flip' : ''}">${pic(s.p)}</span>`).join('');
+  return BREATH_SVG + picks.filter((_, i) => i % step === 0).slice(0, 6).map(s => `<span class="yg-mini${s.m ? ' flip' : ''}">${pic(s.p)}</span>`).join('');
 };
+// An inhale/exhale wave: two strands that swell and narrow, crossing like a slow spiral, over a glowing floor line.
+const BREATH_SVG = (() => {
+  const W = 1200, mid = 58, pts = (sign, ph) => { let d = ''; for (let x = 0; x <= W; x += 6) { const env = 0.55 + 0.45 * Math.sin(x / W * Math.PI * 4 - Math.PI / 2); const y = mid + sign * 15 * env * Math.sin(x / 100 * Math.PI + ph); d += (x ? ' L' : 'M') + x + ' ' + y.toFixed(1); } return d; };
+  return `<svg class="yg-breath" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+    <linearGradient id="ygbr" x1="0" x2="1"><stop offset="0" stop-color="#FF7EB0" stop-opacity="0"/><stop offset=".15" stop-color="#FF7EB0"/><stop offset=".5" stop-color="#B49BFF"/><stop offset=".85" stop-color="#6FA8FF"/><stop offset="1" stop-color="#6FA8FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="ygfl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0"><stop offset="0" stop-color="#FF7EB0" stop-opacity="0"/><stop offset=".2" stop-color="#FF7EB0" stop-opacity=".9"/><stop offset=".8" stop-color="#6FA8FF" stop-opacity=".9"/><stop offset="1" stop-color="#6FA8FF" stop-opacity="0"/></linearGradient></defs>
+    <g class="ybw"><path d="${pts(1, 0)}" stroke="url(#ygbr)" class="s1"/><path d="${pts(-1, 0)}" stroke="url(#ygbr)" class="s2"/></g>
+    <path d="M0 81 L600 81" stroke="url(#ygfl)" class="fl"/></svg>`;
+})();
 
 export function yogaPanel(c, day) {
   if (!sel) { sel = suggest(c, day || {}); why = sel.why; }
@@ -61,6 +70,7 @@ export function yogaPanel(c, day) {
   const opt = (k, v, inner, cls = '') => `<button class="yo ${cls}${sel[k] === v ? ' on' : ''}" data-y="set" data-k="${k}" data-v="${v}" aria-pressed="${sel[k] === v}">${inner}</button>`;
   const tog = (on, a, inner, extra = '') => `<button class="yo${on ? ' on' : ''}" data-y="${a}" ${extra} aria-pressed="${!!on}">${inner}</button>`;
   const paceL = ({ 11: 'Slow', 9: 'Flowing', 7.5: 'Brisk' })[prefs.pace] || 'Flowing';
+  const parts = []; for (const st of flow.steps) { const nm = st.seg === 'Transition' && parts.length ? parts.at(-1)[0] : st.seg; const sec = st.b * BREATH; if (parts.length && parts.at(-1)[0] === nm) parts.at(-1)[1] += sec; else parts.push([nm, sec]); }
   return `<section class="card yg-make">
       <h3 class="yg-t">Make a flow</h3>
       <p class="yg-lbl">Time of day</p>
@@ -71,28 +81,28 @@ export function yogaPanel(c, day) {
       <div class="yg-grid g-focus">${FOCUS.map(([v, l]) => opt('focus', v, `<span>${l}</span>`)).join('')}</div>
       <p class="yg-fdesc">${esc(f[2])}</p>
     </section>
-    <section class="card yg-hero photo-card"><i class="ph"></i>
-      <small class="eyebrow">${why ? 'Picked for today' : 'Your flow'}</small>
-      <h3 class="serif yg-name">${esc(flow.name)}</h3>
-      <p class="muted yg-meta">${Math.round(flow.secs / 60)} min · ${f[1]} · ${TIMES.find(t => t[0] === sel.time)[1]}</p>
+    <section class="card yg-hero yg-flow">
+      <div class="yg-top"><i class="yg-leaves" aria-hidden="true"></i><div class="yg-txt">
+        <small class="yg-k">${why ? 'Picked for today' : 'Your flow'}</small>
+        <h3 class="yg-name">${esc(flow.name)}</h3>
+        <p class="yg-meta">${Math.round(flow.secs / 60)} min · ${f[1]} · ${TIMES.find(t => t[0] === sel.time)[1]}</p>
+        ${why ? `<p class="yg-why">${esc(why)}</p>` : ''}</div></div>
       <div class="yg-strip">${strip(flow)}</div>
-      ${why ? `<p class="yg-why">${esc(why)}</p>` : ''}
       <div class="yg-btns"><button class="btn primary" data-y="start">${icon('play.fill')}Start flow</button><button class="btn soft" data-y="shuffle">${icon('shuffle')}Shuffle</button></div>
     </section>
-    <details class="card yg-d yg-in"><summary><span class="yd-ic">${icon('list-numbers')}</span><span class="yd-t"><b>What's in it</b><small>${flow.segs.length} parts · ${n} versions of this mix</small></span><span class="yd-chev">${icon('caret-down')}</span></summary>
-      <ol class="yd-list">${flow.segs.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>
-    <details class="card yg-d yg-set"${setOpen ? ' open' : ''}><summary><span class="yd-ic">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}</span><span class="yd-t"><b>Voice, pace & TV</b><small>${prefs.voiceOn ? 'Voice on' : 'Voice off'} · ${paceL}</small></span><span class="yd-chev">${icon('caret-down')}</span></summary>
-      <div class="yd-body">
-        <p class="yg-lbl">Voice</p>
-        <div class="yg-grid g2">${tog(prefs.voiceOn, 'voiceOn', 'On', 'data-v="1"')}${tog(!prefs.voiceOn, 'voiceOn', 'Off', 'data-v="0"')}</div>
-        <p class="yg-lbl">Pace</p>
-        <div class="yg-grid g3">${[[11, 'Slow'], [9, 'Flowing'], [7.5, 'Brisk']].map(([v, l]) => tog(prefs.pace === v || (!prefs.pace && v === 9), 'pace', l, `data-v="${v}"`)).join('')}</div>
-        <p class="yg-lbl">Voice type</p>
-        <div class="yg-grid g2">${tog(prefs.recorded !== false, 'recorded', 'Recorded', 'data-v="1"')}${tog(prefs.recorded === false, 'recorded', 'iPhone voice', 'data-v="0"')}</div>
-        ${prefs.recorded === false ? `<label class="yg-voice"><select data-y-voice>${voiceOptions()}</select></label>
-        <p class="yd-note">Softer voice: iPhone Settings → Accessibility → Spoken Content → Voices → English → download an Enhanced voice.</p>` : ''}
-        <p class="yd-note">${icon('television-simple.duo')} On your TV: Control Centre → Screen Mirroring, then turn your phone sideways.</p>
-      </div></details>`;
+    <section class="card yg-more">
+      <details class="yg-acc"><summary><span class="ya-ic">${icon('list-numbers')}</span><span class="ya-t"><b>What's in it</b><small>${parts.length} parts</small></span><span class="ya-chev">${icon('caret-down')}</span></summary>
+        <ol class="ya-tl">${parts.map(([nm, sec]) => `<li><span>${esc(nm)}</span><em>${sec >= 60 ? Math.round(sec / 60) + ' min' : Math.round(sec) + ' sec'}</em></li>`).join('')}</ol></details>
+      <details class="yg-acc yg-set"${setOpen ? ' open' : ''}><summary><span class="ya-ic">${icon(prefs.voiceOn ? 'speaker-high' : 'speaker-slash')}</span><span class="ya-t"><b>Voice & pace</b><small>${prefs.voiceOn ? (prefs.recorded !== false ? 'Recorded voice' : 'iPhone voice') : 'Voice off'} · ${paceL}</small></span><span class="ya-chev">${icon('caret-down')}</span></summary>
+        <div class="ya-body">
+          <div class="ya-row"><span>Voice</span><div class="ya-seg">${tog(prefs.voiceOn, 'voiceOn', 'On', 'data-v="1"')}${tog(!prefs.voiceOn, 'voiceOn', 'Off', 'data-v="0"')}</div></div>
+          <div class="ya-row"><span>Pace</span><div class="ya-seg">${[[11, 'Slow'], [9, 'Flowing'], [7.5, 'Brisk']].map(([v, l]) => tog(prefs.pace === v || (!prefs.pace && v === 9), 'pace', l, `data-v="${v}"`)).join('')}</div></div>
+          <div class="ya-row"><span>Voice type</span><div class="ya-seg">${tog(prefs.recorded !== false, 'recorded', 'Recorded', 'data-v="1"')}${tog(prefs.recorded === false, 'recorded', 'iPhone', 'data-v="0"')}</div></div>
+          ${prefs.recorded === false ? `<label class="ya-voice"><select data-y-voice>${voiceOptions()}</select></label>
+          <p class="ya-note">For a softer voice: iPhone Settings › Accessibility › Spoken Content › Voices › English, then download an Enhanced voice.</p>` : ''}
+          <p class="ya-note">${icon('television-simple.duo')}<span>To watch on your TV, use Screen Mirroring from Control Centre and turn your phone sideways.</span></p>
+        </div></details>
+    </section>`;
 }
 
 let setOpen = false;
