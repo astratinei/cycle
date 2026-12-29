@@ -1320,3 +1320,4 @@ html:root .home .hm-sleep { background: radial-gradient(90% 120% at 100% 100%, r
 /* v59b: one smooth pre-blended background image instead of separate CSS glows (no visible orbs) */
 html:root body::before { background: url('../img/bg-mesh.webp') center / cover no-repeat, #160A1D; }
 html, body { overflow-x: clip; } /* v60d: decorations may bleed past the screen edge without making the page scroll sideways */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; } /* v60e: no double-tap zoom when tapping + and − quickly */

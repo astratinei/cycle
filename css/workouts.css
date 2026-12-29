@@ -556,3 +556,4 @@ h1, h2, h3, .sec, .page h1, .hello h1, .tpl h3, .ex-head h2, .sess h1, .backchec
 .hello::after { right: -40px; top: -14px; transform: none; width: 168px; height: 189px; z-index: 0; filter: drop-shadow(0 10px 24px rgba(0,0,0,.4)); }
 .hello > * { position: relative; z-index: 1; }
 .cyc { position: relative; z-index: 2; }
+*, button, input, label { touch-action: manipulation; } /* v60e: no double-tap zoom on the weight and rep steppers */
