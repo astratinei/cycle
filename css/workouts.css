@@ -359,3 +359,81 @@ h1, h2, h3, .sec, .page h1, .hello h1, .tpl h3, .ex-head h2, .sess h1, .backchec
 .hello { position: relative; }
 .hello::after { content: ''; position: absolute; right: -4px; top: -6px; width: 84px; height: 126px; background: url('../img/lotus-leaves.webp') center top / contain no-repeat; pointer-events: none; }
 .hello .stage { padding-right: 84px; }
+
+/* ════════════ v60: same look as the new Home and Calendar ════════════ */
+:host { --frost: rgba(255,255,255,.07); --frostline: inset 0 0 0 1px rgba(255,255,255,.13), inset 0 1px 0 rgba(255,255,255,.14);
+  --blue: linear-gradient(135deg, #5AA8FF, #4F5DFF); --blueglow: 0 6px 22px -6px rgba(70, 140, 255, .85);
+  --pinkbtn: linear-gradient(135deg, rgba(255, 79, 191, .62), rgba(180, 92, 240, .5)); }
+/* header like Home: green dot + date, title, hairline */
+.hello { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.hello .kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: rgba(255,255,255,.66); }
+.hello .kicker::before { content: ''; width: 7px; height: 7px; border-radius: 4px; background: #4CD3AE; box-shadow: 0 0 8px rgba(76, 211, 174, .9); }
+.hello h1 { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: clamp(24px, 7vw, 30px); letter-spacing: -.01em; margin: 2px 0 6px; }
+.stage { font-size: 13.5px; color: rgba(255,255,255,.75); line-height: 1.4; } .stage strong { color: #fff; }
+.hello::after { top: -10px; width: 78px; height: 112px; }
+.page h1 { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 28px; }
+/* sub-tabs: frosted bar, active = electric blue like the menu bar */
+.subnav { background: var(--frost); box-shadow: var(--frostline); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); margin-bottom: 14px; }
+.subnav button.on { background: var(--blue); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), var(--blueglow); }
+/* every card: the same frosted glass as Home */
+.backcheck, .cyc, .warm, .cal, .set, .lock-setup, .warn, .card, .tpl { background: var(--frost); box-shadow: var(--frostline); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); border-radius: 24px; }
+.set { border-radius: 18px; }
+.cyc { padding: 12px 16px; }
+.cyc.lv-rest, .cyc.lv-easy, .cyc.lv-hard, .cyc.lv-moderate { box-shadow: var(--frostline); }
+.cyc-h { color: #fff; } .cyc-h::before { content: ''; width: 7px; height: 7px; border-radius: 4px; background: #C9B8FF; box-shadow: 0 0 8px rgba(180, 155, 255, .9); }
+.cyc.lv-hard .cyc-h::before { background: #FF7EB0; box-shadow: 0 0 8px rgba(255, 79, 142, .9); }
+.cyc.lv-rest .cyc-h::before, .cyc.lv-easy .cyc-h::before { background: #4CD3AE; box-shadow: 0 0 8px rgba(76, 211, 174, .9); }
+.cyc-a { color: rgba(255,255,255,.75); font-size: 13.5px; }
+.backcheck { padding: 16px; }
+.backcheck h2 { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 600; letter-spacing: 0; }
+.backcheck p { font-size: 13px; margin: 2px 0 12px; color: rgba(255,255,255,.6); }
+.seg button { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); border-radius: 16px; padding: 10px 6px; }
+.seg button[aria-pressed="true"] { background: var(--blue); box-shadow: var(--blueglow); color: #fff; }
+/* glute card = Home's hero glass with a pink glow in the middle */
+.glass { background: radial-gradient(60% 70% at 18% 30%, rgba(255, 79, 142, .4), transparent 75%), radial-gradient(60% 70% at 100% 100%, rgba(141, 98, 255, .3), transparent 75%), var(--frost); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.16); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); border-radius: 24px; }
+.ticks i { background: rgba(255,255,255,.12); }
+.ticks i.on { background: linear-gradient(180deg, #FFC6E2, #FF4FA8); box-shadow: 0 0 10px rgba(255, 80, 170, .75); }
+.wd.now span { color: #fff; }
+/* section titles like Home card titles */
+.sec { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0; margin: 22px 0 10px; }
+/* session rows: neutral glass; the colour lives in a dot and the Start button */
+.tpl { padding: 12px 12px 12px 16px; border-radius: 22px; }
+.tpl h3 { display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; font-size: 16.5px; font-weight: 600; letter-spacing: 0; }
+.tpl h3::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 4px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.tpl p { font-size: 13px; color: rgba(255,255,255,.6); margin-left: 16px; }
+.c-crimson { --c: #FF5FAE; } .c-olive { --c: #4CD3AE; } .c-plum, .c-berry { --c: #A98BFF; } .c-forest { --c: #4CD3AE; }
+.start { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 75%, #fff 10%), color-mix(in srgb, var(--c) 70%, #4F2A8A)); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 6px 18px -6px var(--c); padding: 9px 18px; }
+.past-link { color: #8FD0FF; }
+.acts button { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); padding: 10px 16px; }
+.acts button[aria-pressed="true"] { background: var(--blue); box-shadow: var(--blueglow); }
+/* history: same calendar language as the Calendar page */
+.cal { padding: 12px; }
+.cal-h h2 { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0; }
+.cal-h button { width: 36px; height: 36px; border-radius: 18px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); color: #fff; }
+.day { border-radius: 99px; }
+.day.has { background: rgba(255,255,255,.12); }
+.day.sel { background: radial-gradient(circle at 35% 30%, #FF8AD6, #FF3FAF); box-shadow: 0 0 10px #FF4FBF, 0 0 22px rgba(255, 60, 180, .5); }
+.card { padding: 0 14px; }
+.card h3 { font-family: 'Outfit', sans-serif; font-weight: 600; }
+.mini-tags span { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+/* live session */
+.sess { background: rgba(22, 12, 32, .55); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 -1px 0 rgba(255,255,255,.12); }
+.sess h1 { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 28px; }
+.bar i { background: linear-gradient(90deg, #FF5FAE, #5AA8FF); box-shadow: 0 0 8px rgba(90, 168, 255, .6); }
+.chip.on { background: var(--blue); color: #fff; box-shadow: var(--blueglow); }
+.set.done { background: radial-gradient(80% 120% at 100% 50%, rgba(255, 79, 142, .28), transparent 70%), var(--frost); }
+.pager button:last-child, .final .primary { background: var(--pinkbtn); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 8px 26px -8px rgba(255, 60, 180, .6); }
+/* rest timer: electric blue glass */
+.rest { background: radial-gradient(80% 140% at 0% 50%, rgba(90, 140, 255, .45), transparent 70%), rgba(30, 24, 70, .78); box-shadow: inset 0 0 0 1px rgba(160, 190, 255, .3), 0 12px 30px -10px rgba(70, 140, 255, .6); }
+.rest span { text-shadow: 0 0 12px rgba(120, 180, 255, .8); }
+.rest button:last-child { background: var(--blue); color: #fff; box-shadow: var(--blueglow); }
+.cyc.lv-rest, .cyc.lv-easy, .cyc.lv-hard { border-left: 0; }
+/* history rows: dot instead of side bar, title size like the session rows */
+.card-h { padding: 12px 0 12px 2px; }
+.card-h::before { content: none; }
+.card h3 { display: flex; align-items: center; gap: 8px; font-size: 16.5px; letter-spacing: 0; }
+.card h3::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 4px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.card-h p { margin-left: 16px; color: rgba(255,255,255,.6); }
+.card-b { padding-left: 2px; }
+.cards { margin-top: 14px; }
+.legend { color: rgba(255,255,255,.7); }
