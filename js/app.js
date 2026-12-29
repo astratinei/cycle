@@ -18,7 +18,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 61;
+const APP_VERSION = 62;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -173,11 +173,6 @@ function medRows(t) {
       <button class="tag ${v === 'taken' ? 'on' : ''}" data-a="med" data-d="${t}" data-k="${k}" data-v="taken">${v === 'taken' ? ic('check') + ' Taken' : 'Took it'}</button>
       <button class="tag ghost ${v === 'skipped' ? 'on-skip' : ''}" data-a="med" data-d="${t}" data-k="${k}" data-v="skipped">Skip</button></div>`;
   }).join('')).join('');
-}
-function medsToday(t) {
-  const rows = medRows(t);
-  if (!rows) return '';
-  return `<h2 class="sec">Medications today</h2><section class="card list meds">${rows}<p class="tiny muted">Missed one? Take today's when you can. Past days: open it in Log this day.</p></section>`;
 }
 
 function rodieCard(a, c) {
@@ -432,7 +427,7 @@ function viewStory() {
 }
 
 function viewWellness() {
-  const tabs = [['yoga', 'Yoga'], ['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep & steps'], ['meds', 'Medications']];
+  const tabs = [['yoga', 'Yoga'], ['food', 'Food'], ['routines', 'Routines'], ['sleep', 'Sleep'], ['meds', 'Meds']];
   if (!tabs.some(t => t[0] === ui.well)) ui.well = 'yoga';
   const a = A(), c = context(S(), a), pk = c.phase;
   const seg = `<div class="seg scroll">${tabs.map(([v, l]) => `<button class="${ui.well === v ? 'on' : ''}" data-a="well" data-d="${v}">${l}</button>`).join('')}</div>`;
@@ -445,14 +440,11 @@ function viewWellness() {
     body = basedOn(c) + routines(c).map(r => `<section class="card ritual"><div class="rt-h"><b class="serif">${r.name}</b>${r.min ? `<span class="mins">${r.min} min</span>` : ''}</div><p class="muted rt-why">${r.why}</p><ol>${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>${r.min ? `<button class="btn small soft" data-a="timer" data-min="${r.min}" data-name="${esc(r.name)}">${ic('play.fill')}Start ${r.min}-min timer</button>` : ''}</section>`).join('');
   } else if (ui.well === 'sleep') {
     const s = S(), keys = seriesFor(14).reverse();
-    body = `<section class="card hs-sync"><div class="grow"><b>Apple Health</b><small>${s.lastSync ? 'Synced ' + ago(s.lastSync) : 'Not connected yet'} · your edits are never overwritten</small></div>
-      ${s.lastSync ? `<button class="btn small primary" data-a="sync">${ic('sync')} Sync</button>` : ''}<button class="btn small soft" data-a="guide">${s.lastSync ? 'Setup' : 'Connect'}</button></section>
-      <section class="card list nights">${keys.map(k => {
-        const n = s.sleep[k], st = s.steps[k];
+    body = `      ${sleepCard(D.today())}<h2 class="sec">Last 14 nights</h2><section class="card list nights">${keys.map(k => {
+        const n = s.sleep[k];
         return `<button class="row" data-a="editSleep" data-d="${k}"><div class="nd"><b>${D.weekday(k)}</b><small>${D.fmt(k)}</small></div>
           <div class="grow">${n ? `<b>${hm(n.asleepMin)}</b><small>${timeOf(n.bed)} → ${timeOf(n.wake)}${n.quality ? ' · ' + ic(['', 'smiley-x-eyes', 'smiley-sad', 'smiley-meh', 'smiley', 'smiley-wink'][n.quality] + '.duo', 'q') : ''}</small>` : '<b class="soft">No sleep</b><small>Tap to add</small>'}</div>
-          ${n ? `<em class="badge ${n.edited ? '' : n.source === 'health' ? 'hb' : 'mb'}">${n.edited ? 'edited' : n.source === 'health' ? 'Health' : 'manual'}</em>` : ''}
-          <span class="stp">${st != null ? ic('feet') + nf(st) : ''}</span></button>`;
+          ${n?.edited ? '<em class="badge">edited</em>' : ''}</button>`;
       }).join('')}</section>`;
   } else {
     const s = S(), meds = s.meds;
@@ -461,12 +453,12 @@ function viewWellness() {
       const k = D.add(D.today(), -i); if (m.created && k < m.created) continue;
       for (const t of m.times) { if (k === D.today() && slotHour(t) > new Date().toTimeString().slice(0, 5)) continue; sched++; if (s.medLog[k]?.[`${m.id}@${t}`] === 'taken') taken++; }
     }
-    body = `${sched ? `<section class="card soft-note"><span class="pillnum big">${Math.round(taken / sched * 100)}%</span><small class="muted"> taken, last 30 days</small></section>` : ''}
-      ${medsToday(D.today()) || ''}
+    body = `${sched ? `<section class="card wl-adh"><b>${Math.round(taken / sched * 100)}<span>%</span></b><small>of doses taken<br>in the last 30 days</small></section>` : ''}
+      ${medsCard(D.today())}
       <h2 class="sec">Your list</h2><section class="card list">${meds.length ? meds.map(m => `<button class="row" data-a="medEdit" data-id="${m.id}"><span class="row-ic pill-ic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b><small>${m.dose ? esc(m.dose) + ' · ' : ''}${[...m.times].sort(bySlot).map(esc).join(' · ')}${m.active === false ? ' · paused' : ''}</small></div>${ic('right')}</button>`).join('') : '<p class="muted pad">Nothing added yet.</p>'}</section>
       <button class="btn soft wide" data-a="medEdit">${ic('plus')} Add medication or supplement</button>`;
   }
-  return `${header('Wellness', pk === 'unknown' ? '' : `${PHASES[pk].name} phase`)}${seg}${body}<div class="spacer"></div>`;
+  return `<div class="home wl-pg wl-${ui.well}">${topBar('Wellness', pk === 'unknown' ? D.long(D.today()) : `${PHASES[pk].name} phase`)}${seg}${body}</div>`;
 }
 
 // ---------- sheets ----------
