@@ -1125,3 +1125,140 @@ html[data-theme="night"] body::before { background: linear-gradient(180deg, rgba
 
 /* v56: soft glowing wave behind the pose figures, on top of the strip's own tint and border */
 .yg-hero .yg-strip { background: url('../img/wave.webp') center / 100% 100% no-repeat, rgba(28, 16, 34, .34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); border-radius: 16px; }
+
+/* ===== v58 Home redesign: shared layout (options a/b/c only change the look) ===== */
+.home { display: flex; flex-direction: column; gap: 12px; }
+.home > * { margin: 0 !important; }
+#view:has(.home) { padding-bottom: calc(104px + var(--safe-b)); }
+.hm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hm-hello { min-width: 0; }
+.hm-date { margin: 0; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; color: rgba(255,255,255,.66); }
+.hm-top h1 { margin: 2px 0 0; font-family: var(--display); font-weight: 500; font-size: clamp(21px, 6.2vw, 26px); letter-spacing: -.01em; white-space: nowrap; }
+.hm-top h1 em { font-style: normal; font-weight: 650; }
+.hm-top .top-actions { display: flex; gap: 8px; flex: none; }
+.home .hero { padding: 18px 16px 14px; }
+.hm-phase { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; margin-bottom: 4px; }
+.hm-ph-l { display: inline-flex; align-items: center; gap: 8px; }
+.hm-ph { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 34px; line-height: 1.05; letter-spacing: -.02em; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: #fff; }
+.hm-guess { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.85); padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.hm-short { font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,.78); letter-spacing: .01em; }
+.home .hm-next { align-items: center; gap: 12px; }
+.hm-cal { width: 40px; height: 40px; flex: none; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.hm-cal .ic { width: 22px; height: 22px; margin: 0 !important; color: #fff; }
+/* note */
+.home .card.rodie { display: grid; grid-template-columns: 104px minmax(0, 1fr); }
+.home .rd-name { font-family: var(--display); font-size: 16px; font-weight: 600; color: #FFC6E2; margin-bottom: 6px; letter-spacing: .005em; }
+.home .rd-bubble .rd-lead { font-size: 15.5px; line-height: 1.4; color: #fff; }
+.home .rd-bubble p:not(.rd-lead) { font-size: 13.5px; color: rgba(255,255,255,.7); }
+.home .hm-why { grid-column: 1 / -1; margin: 0 !important; padding: 10px 16px 12px !important; border-top: 1px solid rgba(255,255,255,.1); font-size: 12px !important; line-height: 1.4; color: rgba(255,255,255,.58) !important; }
+/* actions */
+.hm-acts { gap: 10px; }
+.hm-acts .btn { height: 52px; font-size: 15px; font-weight: 650; border-radius: 26px; }
+.hm-per { background: rgba(255, 79, 142, .2); color: #FFE0EC; box-shadow: inset 0 0 0 1px rgba(255, 120, 170, .55); }
+.hm-sym { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.hm-per .ic { color: #FF7EB0; }
+/* week strip: predicted days match the calendar's soft rose stripes */
+.home .wd.is-est b { background: repeating-linear-gradient(135deg, rgba(255, 79, 142, .42) 0 4px, rgba(255, 79, 142, .1) 4px 8px); box-shadow: inset 0 0 0 1.5px rgba(255, 130, 180, .85); color: #fff; }
+/* sleep */
+.hm-sleep { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; align-items: end; padding: 16px; text-align: left; width: 100%; color: inherit; font: inherit; }
+.hm-k { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: #AFC0FF; }
+.hm-k .ic { width: 16px; height: 16px; }
+.hm-hrs { display: block; margin: 8px 0 2px; font-family: var(--dots); font-weight: 800; font-size: 34px; line-height: 1; color: #fff; letter-spacing: .01em; }
+.hm-sl-l small { font-size: 12px; color: rgba(255,255,255,.6); }
+.hm-bars { position: relative; height: 78px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding-bottom: 16px; }
+.hm-bar { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+.hm-bar i { display: block; width: 100%; max-width: 14px; border-radius: 6px; background: rgba(143, 168, 255, .55); }
+.hm-bar.now i { background: linear-gradient(180deg, #B8C6FF, #6F8DFF); box-shadow: 0 0 14px rgba(111, 141, 255, .7); }
+.hm-bar.none i { background: none; box-shadow: inset 0 0 0 1.5px rgba(143, 168, 255, .4); }
+.hm-bar.ed i { background: rgba(143, 168, 255, .35); }
+.hm-bar em { position: absolute; bottom: -16px; font-style: normal; font-size: 10px; font-weight: 600; color: rgba(255,255,255,.5); }
+.hm-bar.now em { color: #fff; }
+.hm-goal { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(175, 192, 255, .45); margin-bottom: 16px; }
+/* medications */
+.hm-meds { padding: 14px 16px 10px; }
+.hm-mh { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+.hm-mh b { font-family: var(--display); font-size: 17px; font-weight: 600; }
+.hm-mh span { font-size: 12.5px; color: rgba(255,255,255,.6); }
+.hm-slot { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.09); }
+.hm-mh + .hm-slot { border-top: 0; }
+.hm-sic { width: 38px; height: 38px; flex: none; border-radius: 14px; display: grid; place-items: center; background: rgba(242, 192, 99, .16); color: #F2C063; }
+.hm-sic .ic { width: 20px; height: 20px; }
+.hm-slot b { display: block; font-size: 14px; font-weight: 650; margin-bottom: 6px; }
+.hm-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.hm-pill { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 11px; border-radius: 16px; border: 0; font: 600 13px var(--sans); color: rgba(255,255,255,.9); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.hm-pill .ic { width: 14px; height: 14px; }
+.hm-pill.on { color: #CFF7EA; background: rgba(76, 211, 174, .2); box-shadow: inset 0 0 0 1px rgba(76, 211, 174, .55); }
+.hm-pill.skip { color: rgba(255,255,255,.45); text-decoration: line-through; background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.hm-all { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 0; font: 700 13px var(--sans); color: #2A1A04; background: #F2C063; }
+.hm-ok { flex: none; width: 34px; height: 34px; border-radius: 17px; display: grid; place-items: center; background: rgba(76, 211, 174, .22); color: #4CD3AE; }
+.hm-slot.done .hm-sic { background: rgba(76, 211, 174, .14); color: #4CD3AE; }
+.hm-hint { margin: 2px 0 0; font-size: 11.5px; color: rgba(255,255,255,.45); }
+.hm-journal { display: flex; align-items: center; gap: 12px; }
+.hm-jic { width: 38px; height: 38px; flex: none; border-radius: 14px; display: grid; place-items: center; background: rgba(180, 155, 255, .18); color: #C9B8FF; }
+.hm-jic .ic { width: 20px; height: 20px; margin: 0 !important; }
+
+/* ===== Home look (was option A) · Frosted dusk: dark plum night with soft colour glows, see-through frosted cards, frosted header bar ===== */
+html:root body::before { background:
+  radial-gradient(55% 32% at 12% 6%, rgba(255, 79, 142, .32), transparent 70%),
+  radial-gradient(50% 36% at 100% 30%, rgba(141, 98, 255, .34), transparent 70%),
+  radial-gradient(60% 30% at 0% 72%, rgba(31, 181, 150, .2), transparent 70%),
+  radial-gradient(50% 30% at 100% 95%, rgba(229, 176, 78, .16), transparent 70%),
+  #170B1E; }
+html:root .home .card, html:root .home .week { background: rgba(255,255,255,.07); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.13), inset 0 1px 0 rgba(255,255,255,.14); }
+html:root .hm-top { position: sticky; top: 0; z-index: 5; margin: calc(-16px - var(--safe-t)) -18px 0 !important; padding: calc(var(--safe-t) + 14px) 18px 12px; background: rgba(23, 11, 30, .55); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 -1px 0 rgba(255,255,255,.1); }
+
+
+/* v58 option refinements */
+html { --pc: 180, 155, 255; }
+html[data-phase="menstrual"] { --pc: 255, 79, 142; } html[data-phase="follicular"] { --pc: 76, 211, 174; } html[data-phase="ovulatory"] { --pc: 242, 192, 99; }
+.hm-hrs.none { font-family: var(--display); font-weight: 500; font-size: 30px; color: rgba(255,255,255,.5); }
+html:root .home .hero { background: radial-gradient(60% 42% at 50% 44%, rgba(var(--pc), .42), transparent 75%), rgba(255,255,255,.06); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.16); }
+html:root .home .hero::after { display: none; }
+
+/* ===== v58b: chosen direction = Frosted dusk (A) with Phase sky's header, green accents, glowy Log period, electric sleep, classic meds rows ===== */
+html:root body::before { background:
+  radial-gradient(55% 30% at 8% 4%, rgba(255, 79, 142, .32), transparent 70%),
+  radial-gradient(45% 24% at 100% 10%, rgba(76, 211, 174, .24), transparent 72%),
+  radial-gradient(50% 34% at 100% 38%, rgba(141, 98, 255, .32), transparent 70%),
+  radial-gradient(60% 28% at 0% 66%, rgba(141, 98, 255, .16), transparent 70%),
+  radial-gradient(120% 34% at 50% 104%, rgba(31, 181, 150, .5), rgba(31, 181, 150, .16) 55%, transparent 80%),
+  linear-gradient(180deg, #170B1E 0%, #170B1E 55%, #0F1A1C 100%); }
+html:root .hm-top { position: static; margin: 0 !important; padding: 0 0 12px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,.12); }
+.hm-date { display: inline-flex; align-items: center; gap: 7px; }
+.hm-date::before { content: ''; width: 7px; height: 7px; border-radius: 4px; background: #4CD3AE; box-shadow: 0 0 8px rgba(76, 211, 174, .9); }
+html:root .hm-cal { background: rgba(76, 211, 174, .16); box-shadow: inset 0 0 0 1px rgba(76, 211, 174, .4); }
+html:root .hm-cal .ic { color: #8FF0D2; }
+/* Log period: soft glow, white text */
+.hm-per { color: #fff; background: linear-gradient(135deg, rgba(255, 79, 191, .62), rgba(180, 92, 240, .5)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 8px 26px -8px rgba(255, 60, 180, .6); }
+.hm-per .ic { color: #fff; }
+/* sleep: the purple card from before, with electric glowing blue bars */
+html:root .home .hm-sleep { background: radial-gradient(90% 120% at 100% 100%, rgba(90, 140, 255, .45), transparent 70%), linear-gradient(160deg, rgba(130, 110, 255, .55), rgba(80, 60, 200, .38)); box-shadow: inset 0 0 0 1px rgba(180, 190, 255, .28), 0 12px 32px -14px rgba(90, 120, 255, .6); }
+.hm-k { color: #fff; }
+.hm-sl-l small { color: rgba(255,255,255,.75); }
+.hm-hrs.none { color: rgba(255,255,255,.7); }
+.hm-bar i { background: linear-gradient(180deg, #8FD0FF, #4F7BFF); box-shadow: 0 0 10px rgba(80, 160, 255, .75); }
+.hm-bar.now i { background: linear-gradient(180deg, #D4F0FF, #5AA8FF); box-shadow: 0 0 16px rgba(110, 190, 255, 1), 0 0 4px #fff; }
+.hm-bar.ed i { background: linear-gradient(180deg, #8FD0FF, #4F7BFF); opacity: .7; }
+.hm-bar.none i { box-shadow: inset 0 0 0 1.5px rgba(160, 200, 255, .5); background: none; }
+.hm-bar em { color: rgba(255,255,255,.65); }
+.hm-goal { border-top-color: rgba(200, 225, 255, .5); }
+/* medications: classic rows, a tiny gold slot icon, one "Took it" toggle */
+.hm-sh { display: flex; align-items: center; gap: 6px; margin: 10px 0 2px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.8); }
+.hm-sh .ic { width: 18px; height: 18px; color: #F2C063; }
+.hm-med { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.hm-med:last-child { border-bottom: 0; }
+.hm-pic { width: 34px; height: 34px; flex: none; border-radius: 17px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #C77DFF, #8D62FF); box-shadow: 0 0 12px -2px rgba(160, 100, 255, .7); }
+.hm-pic .ic { width: 18px; height: 18px; }
+.hm-med b { display: block; font-size: 15px; font-weight: 650; }
+.hm-med small { display: block; font-size: 12px; color: rgba(255,255,255,.55); }
+.hm-took { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 14px; border: 0; border-radius: 16px; font: 650 13px var(--sans); color: rgba(255,255,255,.85); background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.hm-took .ic { width: 14px; height: 14px; }
+.hm-med.on .hm-took { color: #D8FFF2; background: rgba(76, 211, 174, .24); box-shadow: inset 0 0 0 1px rgba(76, 211, 174, .6); }
+.hm-med.on .hm-pic { opacity: .55; box-shadow: none; }
+.hm-meds { padding-bottom: 8px; }
+.hm-mh { margin-bottom: 0; }
+/* v58c: med pill icon stays dim until ticked; active tab is a solid pink-purple pill with white icon and label, glow only behind it */
+.hm-pic { color: #C9B8FF; background: rgba(180, 155, 255, .16); box-shadow: inset 0 0 0 1px rgba(180, 155, 255, .28); }
+.hm-med.on .hm-pic { opacity: 1; color: #fff; background: linear-gradient(135deg, #C77DFF, #8D62FF); box-shadow: 0 0 12px -2px rgba(160, 100, 255, .7); }
+.tabbar button.on { background: linear-gradient(135deg, #E04FB4, #9B5CEB); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 6px 20px -6px rgba(255, 60, 180, .75); }
+.tabbar button.on .ic, .tabbar button.on span { color: #fff; }

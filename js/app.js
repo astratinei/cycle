@@ -18,7 +18,7 @@ if (!S().profile.medSlots) {
 const ui = { view: 'today', calMonth: D.today().slice(0, 7), calSel: D.today(), insight: 'cycles', story: 'week', well: 'yoga', showRange: false, sheet: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const APP_VERSION = 57;
+const APP_VERSION = 58;
 const A = () => analyze(S());
 // medication times: named moments of the day (or an exact HH:MM / free text)
 const SLOTS = [['Morning', '08:00', 'sun-horizon'], ['With breakfast', '08:30', 'coffee'], ['Midday', '12:00', 'sun'], ['With lunch', '13:00', 'bowl-food'], ['Afternoon', '15:30', 'cloud-sun'], ['With dinner', '19:00', 'fork-knife'], ['Evening', '20:30', 'moon'], ['Bedtime', '22:30', 'bed']];
@@ -139,23 +139,6 @@ function weekStrip(a, center) {
   return h + '</div>';
 }
 
-function healthCard(t) {
-  const s = S(), sl = s.sleep[t], st = s.steps[t], goal = s.profile.stepsGoal || 8000;
-  const pct = st ? Math.min(100, Math.round(st / goal * 100)) : 0;
-  return `<section class="card hs">
-    <button class="hs-cell sleep" data-a="editSleep" data-d="${t}">
-      <span class="hs-k">${ic('moon')} Last night ${sl?.edited ? '<em class="badge">edited</em>' : ''}</span>
-      ${sl ? `<b>${hm(sl.asleepMin)}</b><small>${timeOf(sl.bed)} → ${timeOf(sl.wake)}${sl.quality ? ' · ' + ic(['', 'smiley-x-eyes', 'smiley-sad', 'smiley-meh', 'smiley', 'smiley-wink'][sl.quality] + '.duo', 'q') : ''}</small>` : `<b class="soft">—</b><small>Tap to add or fix</small>`}
-    </button>
-    <div class="hs-cell steps">
-      <span class="hs-k">${ic('feet')} Steps today</span>
-      <b>${st != null ? nf(st) : '—'}</b>
-      <div class="bar"><i style="width:${pct}%"></i></div><small>${pct}% of ${nf(goal)}</small>
-    </div>
-    <div class="hs-foot"><span class="muted">${s.lastSync ? 'Synced ' + ago(s.lastSync) : 'Apple Health not connected yet'}</span>
-      ${s.lastSync ? `<span class="btns"><button class="btn small soft" data-a="sync">${ic('sync')} Sync</button><button class="btn small primary" data-a="importClip">Import</button></span>` : `<button class="btn small" data-a="guide">Connect</button>`}</div>
-  </section>`;
-}
 
 function planItems(a) {
   const c = context(S(), a), t = a.today, r = routines(c)[0];
@@ -170,16 +153,6 @@ const LVL_IC = { rest: 'couch', easy: 'leaf', moderate: 'scales', hard: 'flame' 
 function basedOn(c) {
   const ph = PHASES[c.phase];
   return `<div class="based"><span class="ph-${c.phase}">${ph.name}</span><span class="sl-${c.sl.level ? c.sl.level.replace(' ', '') : 'none'}">${ic('moon')} ${c.sl.has ? hm(c.sl.min) : 'no sleep data'}</span>${c.energy ? `<span>Energy: ${label('energy', c.energy).toLowerCase()}</span>` : ''}</div>`;
-}
-function todayFor(a, c) {
-  const fd = food(c), rt = routines(c), done = sessionsOn(a.today);
-  return `<section class="card for-today">
-    <div class="ft-h"><span class="lvl lvl-${c.level}">${ic(LVL_IC[c.level] + '.duo')} ${LEVEL_NAME[c.level]}</span></div>
-    ${basedOn(c)}
-    <button class="ft-row" data-a="tab" data-v="workouts"><span class="ft-ic mv">${ic('barbell.duo')}</span><div class="grow"><small>Move</small><b>${done.length ? `Done: ${esc(done.map(w => w.title).join(', '))}` : MOVE_FOR[c.level]}</b></div>${ic('right')}</button>
-    <button class="ft-row" data-a="well" data-d="food"><span class="ft-ic nr">${ic(fd[0][2] + '.duo')}</span><div class="grow"><small>Eat</small><b>${fd[0][0]}</b></div>${ic('right')}</button>
-    <button class="ft-row" data-a="well" data-d="routines"><span class="ft-ic rt">${ic('moon-stars.duo')}</span><div class="grow"><small>Routine</small><b>${rt[0].name}</b></div>${ic('right')}</button>
-  </section>`;
 }
 
 function medRows(t) {
@@ -208,46 +181,69 @@ function rodieCard(a, c) {
   return `<section class="card rodie rd-${r.mood}">
     <div class="rd-av lotus-av" aria-hidden="true"></div>
     <div class="rd-bubble"><b class="rd-name">A note for today</b><p class="rd-lead">${esc(r.lead)}</p>${r.lines.slice(0, 2).map(l => `<p>${esc(l)}</p>`).join('')}
-      ${r.why ? `<p class="rd-why">${esc(r.why)}</p>` : ''}</div>
+</div>
+      ${r.why ? `<p class="rd-why hm-why">${esc(r.why)}</p>` : ''}
   </section>`;
+}
+
+function sleepCard(t) {
+  const s = S(), sl = s.sleep[t];
+  const ks = Array.from({ length: 7 }, (_, i) => D.add(t, i - 6));
+  const vals = ks.map(k => s.sleep[k]?.asleepMin || 0), have = vals.filter(Boolean);
+  const top = Math.max(540, ...vals), avg = have.length ? Math.round(have.reduce((x, y) => x + y, 0) / have.length) : 0;
+  const bars = ks.map((k, i) => `<span class="hm-bar ${k === t ? 'now' : ''} ${vals[i] ? '' : 'none'} ${s.sleep[k]?.edited ? 'ed' : ''}"><i style="height:${vals[i] ? Math.max(8, Math.round(vals[i] / top * 100)) : 6}%"></i><em>${D.weekday(k).slice(0, 1)}</em></span>`).join('');
+  return `<button class="card hm-sleep" data-a="editSleep" data-d="${t}">
+    <div class="hm-sl-l"><span class="hm-k">${ic('moon')} Last night${sl?.edited ? ' <em class="badge">edited</em>' : ''}</span>
+      <b class="hm-hrs ${sl ? '' : 'none'}">${sl ? hm(sl.asleepMin) : 'No data'}</b>
+      <small>${sl ? `${timeOf(sl.bed)} → ${timeOf(sl.wake)}` : 'Tap to add'}${avg ? ` · avg ${hm(avg)}` : ''}</small></div>
+    <div class="hm-bars" aria-hidden="true"><i class="hm-goal" style="bottom:${Math.round(420 / top * 100)}%"></i>${bars}</div>
+  </button>`;
+}
+function medsCard(t) {
+  const s = S(), meds = s.meds.filter(m => m.active !== false && (!m.created || m.created <= t || t >= D.add(D.today(), -60)));
+  if (!meds.length) return '';
+  const log = s.medLog[t] || {}, groups = {};
+  for (const m of meds) for (const time of m.times) (groups[time] = groups[time] || []).push(m);
+  let all = 0, taken = 0;
+  const slots = Object.keys(groups).sort(bySlot).map(time => `<h4 class="hm-sh">${ic(slotIcon(time) + '.duo')} ${esc(time)}</h4>` + groups[time].map(m => {
+    const k = `${m.id}@${time}`, on = log[k] === 'taken'; all++; if (on) taken++;
+    return `<div class="hm-med ${on ? 'on' : ''}"><span class="hm-pic">${ic('pill')}</span><div class="grow"><b>${esc(m.name)}</b>${m.dose ? `<small>${esc(m.dose)}</small>` : ''}</div>
+      <button class="hm-took" data-a="med" data-d="${t}" data-k="${k}" data-v="taken" aria-pressed="${on}">${on ? ic('check') + ' Taken' : 'Took it'}</button></div>`;
+  }).join('')).join('');
+  return `<section class="card hm-meds"><div class="hm-mh"><b>Medications</b><span>${taken} of ${all} taken</span></div>${slots}</section>`;
 }
 
 function viewToday() {
   const a = A(), t = a.today, s = S();
   const pk = a.phase || 'unknown', ph = PHASES[pk];
-  const notes = patternNotes(s, a);
-  const plan = planItems(a), done = day(t).plan || [], ctx = context(s, a);
+  const notes = patternNotes(s, a), ctx = context(s, a);
   const since = a.last ? (a.last.kind === 'withdrawal' ? 'withdrawal bleed' : 'last period') : '';
-  return `
-  <header class="top greet"><div><p class="sub">${D.long(t)}</p><h1>${greeting()}${s.profile.name ? `, <em>${esc(s.profile.name)}</em>` : ''}</h1></div>
-    <div class="top-actions"><button class="icon-btn" data-a="search">${ic('search')}</button><button class="icon-btn" data-a="settings">${ic('user')}</button></div></header>
+  try { document.documentElement.dataset.phase = pk; } catch {}
+  return `<div class="home">
+  <header class="hm-top"><div class="hm-hello"><p class="hm-date">${D.long(t)}</p><h1>${greeting()}${s.profile.name ? `, <em>${esc(s.profile.name)}</em>` : ''}</h1></div>
+    <div class="top-actions"><button class="icon-btn" data-a="search" aria-label="Search">${ic('search')}</button><button class="icon-btn" data-a="settings" aria-label="Profile and settings">${ic('user')}</button></div></header>
   <section class="hero ph-${pk}">
-    <div class="hero-top"><span class="phase-pill">${ph.name}${a.phaseConf === 'symptoms' ? ' <i class="guess">guessed</i>' : a.phaseConf === 'likely' ? ' <i class="guess">likely</i>' : ''}</span><span class="hero-short">${ph.short}</span></div>
+    ${a.last ? `<div class="hm-phase"><div class="hm-ph-l"><span class="hm-ph">${ph.name}</span></div><span class="hm-short">${ph.short}</span></div>` : ''}
     <div class="ring-wrap">${ring(a)}
       <div class="ring-center">${a.last ? `
         <span class="rc-k">${a.prediction || a.inPeriod ? 'Cycle day' : 'Day'}</span><span class="rc-num">${a.cycleDay}</span>
         ${a.prediction && !a.prediction.late ? '' : `<span class="rc-pill">since your ${since} · ${D.fmt(a.last.start)}</span>`}` : '<span class="rc-k">Start by logging<br>your last period</span>'}</div>
     </div>
-    ${a.mode === 'empty' ? '<p class="hero-line">Log your last period and your cycle ring fills in.</p>' : ''}
-        <div class="legend"><span><i class="lg per"></i>Period</span>${a.prediction && !a.prediction.late ? '<span><i class="lg est"></i>Estimated</span>' : ''}${a.fertile ? '<span><i class="lg fert"></i>Fertile window</span>' : ''}<span><i class="lg tod"></i>Today</span></div>
-${a.prediction && !a.prediction.late ? `<div class="hero-foot">${ic('calendar-heart')}<div><b>Next period likely ${rangeFmt(a.prediction.from, a.prediction.to)}</b><small>${a.prediction.basis}</small></div></div>` : ''}
+    <div class="legend"><span><i class="lg per"></i>Period</span>${a.prediction && !a.prediction.late ? '<span><i class="lg est"></i>Estimated</span>' : ''}${a.fertile ? '<span><i class="lg fert"></i>Fertile window</span>' : ''}<span><i class="lg tod"></i>Today</span></div>
+    ${a.prediction && !a.prediction.late ? `<div class="hero-foot hm-next"><span class="hm-cal">${ic('calendar-heart')}</span><div><b>Next period likely ${rangeFmt(a.prediction.from, a.prediction.to)}</b><small>${a.prediction.basis}</small></div></div>` : ''}
   </section>
   ${rodieCard(a, ctx)}
   ${a.prediction && !a.prediction.late ? '' : predictionCard(a)}
-  <div class="two">
-    <button class="btn primary big" data-a="quickPeriod">${ic('drop')} ${day(t).bleed === 'period' ? 'Period logged' : 'Log period'}</button>
-    <button class="btn soft big" data-a="log" data-d="${t}">${ic('plus')} Add symptoms</button>
+  <div class="two hm-acts">
+    <button class="btn big hm-per" data-a="quickPeriod">${ic('drop')} ${day(t).bleed === 'period' ? 'Period logged' : 'Log period'}</button>
+    <button class="btn big hm-sym" data-a="log" data-d="${t}">${ic('plus')} Add symptoms</button>
   </div>
   ${weekStrip(a, t)}
-  ${healthCard(t)}
+  ${sleepCard(t)}
   ${notes.length ? `<button class="card notice" data-a="goInsights">${ic('steth')}<div class="grow"><small>Worth mentioning to a clinician</small><b>${esc(notes[0].title)}${notes.length > 1 ? ` + ${notes.length - 1} more` : ''}</b></div>${ic('right')}</button>` : ''}
-  <h2 class="sec">For today</h2>
-  ${todayFor(a, ctx)}
-  <button class="card notice yg-today photo-card" data-a="well" data-d="yoga"><i class="ph"></i><span class="ft-ic yg">${ic('person-simple-tai-chi.duo')}</span><div class="grow"><small>Yoga</small><b>A flowing practice picked for today</b></div>${ic('right')}</button>
-  ${medsToday(t)}
-  <h2 class="sec">Today's journal</h2>
-  <button class="card journal" data-a="log" data-d="${t}" data-focus="note">${ic('edit')}<div class="grow"><b>${day(t).note ? 'Your entry' : "Write today's entry"}</b><small>${day(t).note ? esc(day(t).note.slice(0, 120)) : 'How are you feeling today?'}</small></div>${ic('right')}</button>
-  <div class="spacer"></div>`;
+  ${medsCard(t)}
+  <button class="card journal hm-journal" data-a="log" data-d="${t}" data-focus="note"><span class="hm-jic">${ic('edit')}</span><div class="grow"><b>${day(t).note ? "Today's entry" : "Write today's entry"}</b><small>${day(t).note ? esc(day(t).note.slice(0, 120)) : 'How are you feeling today?'}</small></div>${ic('right')}</button>
+  </div>`;
 }
 
 function viewCalendar() {
