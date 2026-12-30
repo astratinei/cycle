@@ -1592,10 +1592,12 @@ html[data-strip="d"] .yoga-pg .yg-hero .yg-strip { background: linear-gradient(9
 /* ── v63b: yoga page tidy ── */
 .yg-grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .yg-more .yg-acc, .yg-more details.yg-acc { margin: 0; }
-/* leaves: tall, top right of the flow card, fully inside it; the stems fade out exactly where the glass strip begins */
+/* leaves: option A placement (top right, filling the corner), 8% smaller and fully inside the card.
+   The picture is drawn at a fixed 208px tall from the top; the box ends at the glass strip, so only the stems below the
+   lowest leaf (161px down) fade out, finishing exactly where the strip begins. */
 .yg-flow { position: relative; overflow: hidden; }
-.yg-top { display: block; position: relative; min-height: 0; margin-bottom: 12px; }
-.yg-leaves { position: absolute; right: 0; top: -12px; bottom: -12px; width: 172px; min-height: 0; margin: 0; z-index: 0;
-  background: url('../img/lotus-stems.webp') right top / auto 122% no-repeat; filter: drop-shadow(0 8px 16px rgba(0,0,0,.35));
-  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, transparent 100%); }
-.yg-txt { position: relative; z-index: 1; max-width: 62%; }
+.yg-top { display: block; position: relative; min-height: 140px; margin-bottom: 12px; }
+.yg-leaves { position: absolute; right: -26px; top: -26px; bottom: -12px; width: 155px; min-height: 0; margin: 0; z-index: 0;
+  background: url('../img/lotus-stems.webp') right top / auto 208px no-repeat; filter: drop-shadow(0 8px 16px rgba(0,0,0,.35));
+  -webkit-mask-image: linear-gradient(180deg, #000 164px, transparent 100%); mask-image: linear-gradient(180deg, #000 164px, transparent 100%); }
+.yg-txt { position: relative; z-index: 1; max-width: 64%; }
