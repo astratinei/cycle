@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION when you change any file so phones pick up the update.
-const VERSION = 'cycle-v67';
+const VERSION = 'cycle-v68';
 // Pose pictures and voice clips are cached the first time they are used (not all at install, which is heavy on a phone),
 // in their own cache that survives app updates. Bump MEDIA when the pictures or clips themselves change.
 const MEDIA = 'cycle-media-2';

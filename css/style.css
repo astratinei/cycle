@@ -1609,3 +1609,13 @@ html[data-strip="d"] .yoga-pg .yg-hero .yg-strip { background: linear-gradient(9
 @media (prefers-reduced-motion: reduce) { .yp::before { animation: none; } }
 .yp-breath { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(40, 26, 50, .55); }
 .yp-halo b { scale: .84; opacity: .7; will-change: auto; }
+
+/* ── v68: smooth picture changes and a clean halo on iPhone ── */
+.yp-fig .yp-photo { animation: none; opacity: 1; transition: opacity .55s ease; }
+.yp-fig .yp-photo.pre { opacity: 0; }
+.yp-fig .yp-photo.out { opacity: 0; transition: opacity .6s ease .15s; }
+.yp-fig .yp-photo.m, .yp-fig .yp-photo.m.out { transform: scale(-1.2, 1.2); }
+/* the ring and its glow are one gradient that fades to fully clear before the box edge, so no square can show */
+.yp-halo b { height: 96%; border: 0; box-shadow: none; border-radius: 0;
+  background: radial-gradient(closest-side, transparent 64%, rgba(255, 130, 205, .08) 76%, rgba(255, 140, 210, .3) 84.5%,
+    rgba(255, 228, 248, .95) 87%, rgba(255, 140, 210, .32) 89.5%, rgba(255, 130, 205, .08) 95%, transparent 100%); }

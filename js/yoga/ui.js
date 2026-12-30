@@ -223,6 +223,26 @@ function begin() {
   P.raf = requestAnimationFrame(frame);
 }
 
+// Pictures: load the next one a step ahead, and only swap once it is decoded, as a crossfade (no pop, no dip).
+// Each picture carries its own mirroring, so the figure never squishes through a flip.
+function preload(step) {
+  const u = step && photoFor(step.p); if (!u || !P) return;
+  P.pre ||= []; if (P.pre.some(x => x.src.endsWith(u))) return;
+  const im = new Image(); im.decoding = 'async'; im.src = u; im.decode?.().catch(() => {});
+  P.pre.push(im); if (P.pre.length > 3) P.pre.shift();
+}
+function swapPhoto(fig, src, m) {
+  fig.querySelector('svg')?.remove();
+  const img = new Image(); img.className = 'yp-photo pre' + (m ? ' m' : ''); img.alt = ''; img.decoding = 'async'; img.src = src;
+  const token = (P.swap = (P.swap || 0) + 1);
+  (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => {
+    if (!P || P.swap !== token || !fig.isConnected) return; // a newer picture is already on its way
+    const olds = fig.querySelectorAll('.yp-photo:not(.pre)');
+    fig.appendChild(img); img.getBoundingClientRect(); img.classList.remove('pre');
+    olds.forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 900); });
+  });
+}
+
 function stepAt(t) { let i = 0; while (i + 1 < P.starts.length && P.starts[i + 1] <= t) i++; return i; }
 
 function enter(i) {
@@ -233,10 +253,10 @@ function enter(i) {
   const side = /\bright\b/.test(s.c) ? 'right side' : /\bleft\b/.test(s.c) ? 'left side' : '';
   P.$('.yp-seg').textContent = s.seg === 'Transition' ? 'Flowing on' : `${s.seg}${side && s.seg !== 'Rest' ? ' · ' + side : ''}`;
   const nx = P.flow.steps[i + 1]; P.$('.yp-next').textContent = nx ? `Next: ${POSES[nx.p].n}` : 'Last one';
-  P.$('.yp-figwrap').classList.toggle('flip', !!s.m);
   // breath: half-breath steps follow their cue word; longer holds start on an inhale
   P.breath0 = /^exhale/i.test(s.c) ? 1 : /^inhale/i.test(s.c) ? 0 : s.b === 0.5 ? (prev && P.breathPrev === 0 ? 1 : 0) : 0;
   P.breathPrev = s.b === 0.5 ? P.breath0 : 1;
+  preload(P.flow.steps[i + 1]);
   say(s.c, s.b * prefs.pace * (P.flow.tempo || 1) >= 9 && s.d ? s.d : '', P.cut); P.cut = false;
   if (s.seg === 'Rest' && prev && prev.seg !== 'Rest') chime(true);
 }
@@ -256,15 +276,11 @@ function frame(now) {
     const key = k < 1 ? `${P.i}:${k.toFixed(3)}` : `${P.i}:done`;
     const src = photoFor(s.p), fig = P.$('.yp-fig');
     if (src) {
-      if (src !== P.src) {
-        fig.querySelector('svg')?.remove();
-        const olds = fig.querySelectorAll('.yp-photo');
-        olds.forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 700); });
-        fig.insertAdjacentHTML('beforeend', `<img class="yp-photo${olds.length ? ' late' : ''}" src="${src}" alt="">`);
-        P.src = src; P.drawn = '';
-      }
+      const key = src + (s.m ? '|m' : '');
+      if (key !== P.src) { P.src = key; P.drawn = ''; P.$('.yp-figwrap').classList.remove('flip'); swapPhoto(fig, src, s.m); }
     } else {
       if (P.src) { fig.innerHTML = ''; P.src = null; }
+      P.$('.yp-figwrap').classList.toggle('flip', !!s.m);
       if (key !== P.drawn) { fig.innerHTML = drawFigure(P.q); P.drawn = key; }
     }
     // breath pacer
@@ -279,7 +295,9 @@ function frame(now) {
     P.$('.yp-time').textContent = `${fmt(P.total - P.t)} left`;
   } else if (P.$('.yp-fig').innerHTML === '') {
     const src0 = photoFor(P.flow.steps[0].p);
-    P.$('.yp-fig').innerHTML = src0 ? `<img class="yp-photo" src="${src0}" alt="">` : drawFigure(P.q); P.src = src0 || null;
+    const s0 = P.flow.steps[0];
+    P.$('.yp-fig').innerHTML = src0 ? `<img class="yp-photo${s0.m ? ' m' : ''}" src="${src0}" alt="">` : drawFigure(P.q); P.src = src0 ? src0 + (s0.m ? '|m' : '') : null;
+    preload(s0); preload(P.flow.steps[1]);
     P.$('.yp-pose').textContent = 'Get ready'; P.$('.yp-cue').textContent = 'Step onto your mat.'; P.ready = true; P.el.classList.add('ready');
     P.$('.yp-time').textContent = `${fmt(P.total)} left`;
   }
