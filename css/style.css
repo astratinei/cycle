@@ -1601,3 +1601,11 @@ html[data-strip="d"] .yoga-pg .yg-hero .yg-strip { background: linear-gradient(9
   background: url('../img/lotus-stems.webp') right top / auto 208px no-repeat; filter: drop-shadow(0 8px 16px rgba(0,0,0,.35));
   -webkit-mask-image: linear-gradient(180deg, #000 164px, transparent 100%); mask-image: linear-gradient(180deg, #000 164px, transparent 100%); }
 .yg-txt { position: relative; z-index: 1; max-width: 64%; }
+
+/* ── v67: lighter player for iPhone — the background drifts (no turning, no huge layer), no blur behind the breath pill,
+   the halo is moved with scale/opacity only ── */
+.yp::before { left: -10%; top: -10%; width: 120%; height: 120%; translate: none; will-change: auto; animation: ypDrift2 60s ease-in-out infinite alternate; }
+@keyframes ypDrift2 { 0% { transform: translate(-3%, -2%) scale(1); } 50% { transform: translate(2%, 3%) scale(1.06); } 100% { transform: translate(3%, -2%) scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .yp::before { animation: none; } }
+.yp-breath { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(40, 26, 50, .55); }
+.yp-halo b { scale: .84; opacity: .7; will-change: auto; }

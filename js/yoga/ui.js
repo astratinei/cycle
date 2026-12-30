@@ -5,7 +5,7 @@ import { resolve, blend, drawFigure } from './figure.js';
 import { photoFor } from './photos.js';
 import { clipFor } from './voiceclips.js';
 import { breathSound } from './breathsound.js';
-const pic = (k, cls = '') => { const src = photoFor(k); return src ? `<img class="yp-photo ${cls}" src="${src}" alt="">` : drawFigure(pose(k)); };
+const pic = (k, cls = '', small = false) => { const src = photoFor(k, small); return src ? `<img class="yp-photo ${cls}" src="${src}" alt="" decoding="async">` : drawFigure(pose(k)); };
 import { makeFlow, TIMES, LENGTHS, FOCUS, VARIANTS, BREATH, VINYASA, stepSecs } from './flows.js';
 import { icon } from '../icons.js';
 
@@ -51,7 +51,7 @@ const strip = flow => {
   const seen = new Set(), picks = [];
   for (const s of flow.steps) if (!seen.has(s.p) && !s.bridge && s.p !== 'kneesBent' && s.p !== 'savasana') { seen.add(s.p); picks.push(s); }
   const step = Math.max(1, Math.floor(picks.length / 6));
-  return BREATH_SVG + picks.filter((_, i) => i % step === 0).slice(0, 6).map(s => `<span class="yg-mini${s.m ? ' flip' : ''}">${pic(s.p)}</span>`).join('');
+  return BREATH_SVG + picks.filter((_, i) => i % step === 0).slice(0, 6).map(s => `<span class="yg-mini${s.m ? ' flip' : ''}">${pic(s.p, '', true)}</span>`).join('');
 };
 // An inhale/exhale wave: two strands that swell and narrow, crossing like a slow spiral, over a glowing floor line.
 const BREATH_SVG = (() => {
@@ -271,7 +271,8 @@ function frame(now) {
     const half = prefs.pace * (P.flow.tempo || 1) / 2, n = Math.floor(into / half), ph = (P.breath0 + n) % 2, f = ease((into % half) / half);
     const bk = P.i + ':' + n; if (bk !== P.bk) { P.bk = bk; if (P.playing && s.seg !== 'Rest') breathCue(ph); }
     // halo: fills on the inhale, empties on the exhale (0 = empty, 1 = full)
-    P.$('.yp-halo').style.setProperty('--b', (ph === 0 ? f : 1 - f).toFixed(3));
+    const hb = ph === 0 ? f : 1 - f, ring = P.ring ||= P.$('.yp-halo b');
+    ring.style.scale = (0.68 + 0.32 * hb).toFixed(3); ring.style.opacity = (0.42 + 0.58 * hb).toFixed(3);
     const word = s.seg === 'Rest' ? 'Breathe' : ph === 0 ? 'Inhale' : 'Exhale', bw = P.$('.yp-breath b');
     if (bw.textContent !== word) { bw.textContent = word; P.$('.yp-breath').dataset.ph = ph; }
     P.$('.yp-bar i').style.width = `${(P.t / P.total * 100).toFixed(2)}%`;
