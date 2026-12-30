@@ -55,3 +55,10 @@ Strength/core: forearmPlank, sidePlank, sidePlankKnee, dolphin, hundred, rollUp,
 Hips/floor: pigeon, sleepingPigeon, gateKneel, mermaid, headToKnee, wideFold, puppy, sphinxTwist
 Neck & shoulders: earToShoulder, chinToChest, halfNeckCircle, lookOverShoulder, shoulderRollUp, shoulderRollBack, eagleArms, cowFaceArms
 = 55 new pictures → 4 Gemini sheets of 16 (last sheet has room to redo any old pose that looked off).
+
+
+## Andreea's choices (30 Dec, 08:55)
+- Chaturanga default: **full** (plank → chaturanga → upward dog); knees-chest-chin → baby cobra stays available as a setting.
+- Vinyasa: **lots**, a proper vinyasa-class feel, mornings, middays and evenings too.
+- Pace: **dance-like during the day** (mostly continuous movement, few holds, arm waves); **slower dance-like at morning and bedtime**.
+- Never: **headstand / inversions**.

@@ -77,7 +77,7 @@ export function yogaPanel(c, day) {
       <p class="yg-lbl">Time of day</p>
       <div class="yg-grid g4">${TIMES.map(([v, l, e]) => opt('time', v, `${icon(e + '.duo')}<span>${l}</span>`, 'stk')).join('')}</div>
       <p class="yg-lbl">Length</p>
-      <div class="yg-grid g5">${LENGTHS.map(m => opt('minutes', m, `<b>${m}</b><span>min</span>`, 'len')).join('')}</div>
+      <div class="yg-grid g3">${LENGTHS.map(m => opt('minutes', m, `<b>${m}</b><span>min</span>`, 'len')).join('')}</div>
       <p class="yg-lbl">Focus</p>
       <div class="yg-grid g-focus">${FOCUS.map(([v, l]) => opt('focus', v, `<span>${l}</span>`)).join('')}</div>
       <p class="yg-fdesc">${esc(f[2])}</p>

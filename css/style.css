@@ -1588,3 +1588,17 @@ html[data-strip="d"] .yoga-pg .yg-hero .yg-strip { background: linear-gradient(9
 @keyframes ypDrift { 0% { rotate: 0deg; scale: 1; } 50% { rotate: 38deg; scale: 1.14; } 100% { rotate: -22deg; scale: 1.05; } }
 @media (prefers-reduced-motion: reduce) { .yp::before { animation: none; } }
 @media (orientation: landscape) { .yp, html[data-theme="night"] .yp { background-image: none; } }
+
+/* ── v63b: yoga page tidy ── */
+.yg-grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.yg-more .yg-acc, .yg-more details.yg-acc { margin: 0; }
+/* leaves, option A: tall, bleeding off the card's top-right corner; title text to its left; stems run down behind the glass strip */
+html[data-lv="a"] .yg-flow { position: relative; overflow: hidden; }
+html[data-lv="a"] .yg-top { display: block; min-height: 0; margin-bottom: 12px; }
+html[data-lv="a"] .yg-leaves { position: absolute; right: -26px; top: -14px; width: 168px; height: 226px; min-height: 0; margin: 0; z-index: 0; background-position: right top; background-size: contain; }
+html[data-lv="a"] .yg-txt { max-width: 64%; }
+/* option B: one tall column on the left that runs the full height of the title block and down behind the strip, bleeding off the left edge */
+html[data-lv="b"] .yg-flow { position: relative; overflow: hidden; }
+html[data-lv="b"] .yg-top { grid-template-columns: 112px minmax(0, 1fr); }
+html[data-lv="b"] .yg-leaves { position: absolute; left: -34px; top: -10px; width: 170px; height: 262px; min-height: 0; margin: 0; z-index: 0; background-position: left top; background-size: contain; }
+html[data-lv="b"] .yg-txt { grid-column: 2; position: relative; z-index: 1; } html[data-lv="b"] .yg-top { margin-bottom: 18px; }
