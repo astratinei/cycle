@@ -1,8 +1,8 @@
 // Breath cues, quiet and under the voice. ph 0 = inhale, 1 = exhale; dur = length of that half-breath in seconds.
-// 'bowl'  – a soft singing-bowl swell: higher on the inhale, lower on the exhale ('bowlLow' a fourth deeper)
+// 'bowl'  – a soft singing-bowl swell: higher on the inhale, lower on the exhale
 // 'ocean' – a filtered noise swell, like breathing through the nose: brightens on the inhale, darkens on the exhale
 // 'pluck' – a warm two-note pluck (kalimba-like): up on the inhale, down on the exhale
-export const BREATH_SOUNDS = [['bowl', 'Singing bowl'], ['bowlLow', 'Low bowl'], ['ocean', 'Ocean breath'], ['pluck', 'Soft pluck']];
+export const BREATH_SOUNDS = [['bowl', 'Singing bowl'], ['ocean', 'Ocean breath'], ['pluck', 'Soft pluck']];
 
 const noiseBuf = new WeakMap();
 function noise(ctx) {
@@ -30,10 +30,10 @@ function tone(ctx, out, t, f, g, decay, attack = 0.012) {
 }
 
 export function breathSound(ctx, kind, ph, dur = 4.5, out = ctx.destination, t = ctx.currentTime) {
-  if (kind === 'bowl' || kind === 'bowlLow') {
+  if (kind === 'bowl') {
     // soft-mallet singing bowl: slow swell instead of a strike, low partials only, a gentle beat from a detuned pair.
-    // inhale a fourth above the exhale. 'bowlLow' is the same bowl a fourth lower.
-    const base = kind === 'bowlLow' ? 220 : 293.66, f = ph === 0 ? base : base * 0.749, d = Math.min(7, dur + 2.5);
+    // inhale a fourth above the exhale
+    const base = 293.66, f = ph === 0 ? base : base * 0.749, d = Math.min(7, dur + 2.5);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.5; lp.connect(out);
     tone(ctx, lp, t, f, 0.06, d, 0.14); tone(ctx, lp, t, f * 1.006, 0.04, d, 0.16);
     tone(ctx, lp, t, f * 2.0, 0.008, d * 0.55, 0.2); tone(ctx, lp, t, f * 2.76, 0.004, d * 0.35, 0.18);

@@ -1579,3 +1579,12 @@ html[data-strip="d"] .yoga-pg .yg-hero .yg-strip { background: linear-gradient(9
   box-shadow: 0 0 18px rgba(255, 140, 210, .35), inset 0 0 12px rgba(255, 180, 230, .15); transition: box-shadow .8s ease; }
 .yp-breath[data-ph="0"] { box-shadow: 0 0 26px rgba(255, 140, 210, .55), inset 0 0 14px rgba(255, 180, 230, .22); }
 .yp-breath b, .yp .yp-breath b { color: #fff; min-width: 0; text-align: center; font-size: 17px; letter-spacing: .01em; }
+
+/* ── v63: player background — one softly blended field (pink, blue, green) that drifts and turns very slowly ── */
+.yp, html[data-theme="night"] .yp { background: #150F1B; isolation: isolate; overflow: hidden; }
+.yp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 116vmax; height: 116vmax; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(16, 12, 20, .34), rgba(16, 12, 20, .34)), url('../img/bg-yoga.webp') center / cover;
+  translate: -50% -50%; animation: ypDrift 90s ease-in-out infinite alternate; will-change: rotate, scale; }
+@keyframes ypDrift { 0% { rotate: 0deg; scale: 1; } 50% { rotate: 38deg; scale: 1.14; } 100% { rotate: -22deg; scale: 1.05; } }
+@media (prefers-reduced-motion: reduce) { .yp::before { animation: none; } }
+@media (orientation: landscape) { .yp, html[data-theme="night"] .yp { background-image: none; } }
