@@ -1592,13 +1592,10 @@ html[data-strip="d"] .yoga-pg .yg-hero .yg-strip { background: linear-gradient(9
 /* ── v63b: yoga page tidy ── */
 .yg-grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .yg-more .yg-acc, .yg-more details.yg-acc { margin: 0; }
-/* leaves, option A: tall, bleeding off the card's top-right corner; title text to its left; stems run down behind the glass strip */
-html[data-lv="a"] .yg-flow { position: relative; overflow: hidden; }
-html[data-lv="a"] .yg-top { display: block; min-height: 0; margin-bottom: 12px; }
-html[data-lv="a"] .yg-leaves { position: absolute; right: -26px; top: -14px; width: 168px; height: 226px; min-height: 0; margin: 0; z-index: 0; background-position: right top; background-size: contain; }
-html[data-lv="a"] .yg-txt { max-width: 64%; }
-/* option B: one tall column on the left that runs the full height of the title block and down behind the strip, bleeding off the left edge */
-html[data-lv="b"] .yg-flow { position: relative; overflow: hidden; }
-html[data-lv="b"] .yg-top { grid-template-columns: 112px minmax(0, 1fr); }
-html[data-lv="b"] .yg-leaves { position: absolute; left: -34px; top: -10px; width: 170px; height: 262px; min-height: 0; margin: 0; z-index: 0; background-position: left top; background-size: contain; }
-html[data-lv="b"] .yg-txt { grid-column: 2; position: relative; z-index: 1; } html[data-lv="b"] .yg-top { margin-bottom: 18px; }
+/* leaves: tall, top right of the flow card, fully inside it; the stems fade out exactly where the glass strip begins */
+.yg-flow { position: relative; overflow: hidden; }
+.yg-top { display: block; position: relative; min-height: 0; margin-bottom: 12px; }
+.yg-leaves { position: absolute; right: 0; top: -12px; bottom: -12px; width: 172px; min-height: 0; margin: 0; z-index: 0;
+  background: url('../img/lotus-stems.webp') right top / auto 122% no-repeat; filter: drop-shadow(0 8px 16px rgba(0,0,0,.35));
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, transparent 100%); }
+.yg-txt { position: relative; z-index: 1; max-width: 62%; }
