@@ -5,6 +5,8 @@
 // VIN('cue') is a vinyasa: plank (with that cue) → chaturanga or knees-chest-chin → upward dog or baby cobra → down dog.
 // Positions: S standing, D down dog, T tabletop, R on your belly, Q seated, U on your back.
 
+import { clipSecs } from './voiceclips.js';
+
 const st = (p, c, b = 0.5, d = '', m = 0) => ({ p, c, b, d, m });
 const wave = (n, ...steps) => Array.from({ length: n }, () => steps).flat();
 const VIN = (c = 'Inhale, step back to plank.') => ({ vin: 1, c });
@@ -292,9 +294,10 @@ function route(a, b) {
 const RANK = { S: 6, D: 5, T: 4, R: 3, Q: 2, U: 1 };
 export const BREATH = 9; // seconds per full breath at the default pace
 
-// How long a line takes to say (recorded voice or iPhone voice), so a picture never changes before its line is finished.
+// How long a line takes to say, so a picture never changes before its line is finished: the recorded clip's real length
+// (played at 0.9x speed), or an estimate from the word count for lines without a clip.
 const words = t => (t ? t.trim().split(/\s+/).length : 0);
-export const talkSecs = t => (t ? 0.44 * words(t) + 0.5 : 0);
+export const talkSecs = t => { if (!t) return 0; const c = clipSecs(t); return c ? c / 0.9 : 0.5 * words(t) + 0.6; };
 // Each step lasts its breaths, or as long as its words take if that is longer. The detail line is only spoken in holds.
 export function stepSecs(s, pace = BREATH, tempo = 1) {
   const base = s.b * pace * tempo;
