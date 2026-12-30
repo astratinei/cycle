@@ -4,13 +4,14 @@ import { POSES } from './poses.js';
 import { resolve, blend, drawFigure } from './figure.js';
 import { photoFor } from './photos.js';
 import { clipFor } from './voiceclips.js';
+import { breathSound } from './breathsound.js';
 const pic = (k, cls = '') => { const src = photoFor(k); return src ? `<img class="yp-photo ${cls}" src="${src}" alt="">` : drawFigure(pose(k)); };
 import { makeFlow, catalog, TIMES, LENGTHS, FOCUS, VARIANTS, BREATH } from './flows.js';
 import { icon } from '../icons.js';
 
 const KEY = 'cycle.yoga';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let prefs = { voiceOn: true, voice: '', pace: 9, chime: true, recorded: true, breathCue: true };
+let prefs = { voiceOn: true, voice: '', pace: 9, chime: true, recorded: true, breathCue: true, breathSound: 'bowl' };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // v2 pace: everything a little slower (old 8/7/6 → 11/9/7.5)
 if (!prefs.pv) { prefs.pace = ({ 8: 11, 7: 9, 6: 7.5 })[prefs.pace] || 9; prefs.pv = 2; }
@@ -160,18 +161,12 @@ function chime(big) {
   } catch {}
 }
 
-// Soft rising tone on each inhale, falling on each exhale: quiet, under the voice.
+// Breath sound on each inhale and exhale (see breathsound.js), quiet, under the voice.
 function breathCue(ph) {
   if (!prefs.breathCue) return;
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
-    const t = actx.currentTime, lo = 349.2, hi = 523.3, [a, b] = ph === 0 ? [lo, hi] : [hi, lo];
-    for (const [mult, g] of [[1, 0.075], [2, 0.018], [3, 0.006]]) {
-      const o = actx.createOscillator(), v = actx.createGain(); o.type = 'sine';
-      o.frequency.setValueAtTime(a * mult, t); o.frequency.exponentialRampToValueAtTime(b * mult, t + 0.9);
-      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + 0.25); v.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
-      o.connect(v).connect(actx.destination); o.start(t); o.stop(t + 1.9);
-    }
+    breathSound(actx, prefs.breathSound || 'bowl', ph, prefs.pace / 2);
   } catch {}
 }
 
@@ -199,12 +194,12 @@ function openPlayer(flow) {
 
 function begin() {
   const el = P.el;
-  el.innerHTML = `<div class="yp-stage"><div class="yp-figwrap"><div class="yp-fig"></div></div></div>
+  el.innerHTML = `<div class="yp-stage"><div class="yp-figwrap"><div class="yp-halo" aria-hidden="true"><i></i><i></i><b></b></div><div class="yp-floor" aria-hidden="true"></div><div class="yp-fig"></div></div></div>
     <div class="yp-side">
       <small class="yp-seg"></small>
       <h2 class="yp-pose serif"></h2>
       <p class="yp-cue"></p>
-      <div class="yp-breath"><span class="yp-ring"><i></i></span><b></b></div>
+      <div class="yp-breath"><b></b></div>
       <small class="yp-next"></small>
     </div>
     <div class="yp-foot">
@@ -273,9 +268,10 @@ function frame(now) {
     // breath pacer
     const half = prefs.pace / 2, n = Math.floor(into / half), ph = (P.breath0 + n) % 2, f = ease((into % half) / half);
     const bk = P.i + ':' + n; if (bk !== P.bk) { P.bk = bk; if (P.playing && s.seg !== 'Rest') breathCue(ph); }
-    const sc = ph === 0 ? 0.55 + 0.45 * f : 1 - 0.45 * f;
-    P.$('.yp-ring i').style.transform = `scale(${sc.toFixed(3)})`;
-    P.$('.yp-breath b').textContent = s.seg === 'Rest' ? 'Breathe' : ph === 0 ? 'Inhale' : 'Exhale';
+    // halo: fills on the inhale, empties on the exhale (0 = empty, 1 = full)
+    P.$('.yp-halo').style.setProperty('--b', (ph === 0 ? f : 1 - f).toFixed(3));
+    const word = s.seg === 'Rest' ? 'Breathe' : ph === 0 ? 'Inhale' : 'Exhale', bw = P.$('.yp-breath b');
+    if (bw.textContent !== word) { bw.textContent = word; P.$('.yp-breath').dataset.ph = ph; }
     P.$('.yp-bar i').style.width = `${(P.t / P.total * 100).toFixed(2)}%`;
     P.$('.yp-time').textContent = `${fmt(P.total - P.t)} left`;
   } else if (P.$('.yp-fig').innerHTML === '') {
