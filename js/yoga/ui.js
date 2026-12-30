@@ -6,19 +6,17 @@ import { photoFor } from './photos.js';
 import { clipFor } from './voiceclips.js';
 import { breathSound } from './breathsound.js';
 const pic = (k, cls = '') => { const src = photoFor(k); return src ? `<img class="yp-photo ${cls}" src="${src}" alt="">` : drawFigure(pose(k)); };
-import { makeFlow, catalog, TIMES, LENGTHS, FOCUS, VARIANTS, BREATH } from './flows.js';
+import { makeFlow, TIMES, LENGTHS, FOCUS, VARIANTS, BREATH, VINYASA, stepSecs } from './flows.js';
 import { icon } from '../icons.js';
 
 const KEY = 'cycle.yoga';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let prefs = { voiceOn: true, voice: '', pace: 9, chime: true, recorded: true, breathCue: true, breathSound: 'bowl' };
+let prefs = { voiceOn: true, voice: '', pace: 9, chime: true, recorded: true, breathCue: true, breathSound: 'bowl', vin: 'full' };
 try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 // v2 pace: everything a little slower (old 8/7/6 → 11/9/7.5)
 if (!prefs.pv) { prefs.pace = ({ 8: 11, 7: 9, 6: 7.5 })[prefs.pace] || 9; prefs.pv = 2; }
 const savePrefs = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 
-let CAT = null;
-const cat = () => (CAT ||= catalog());
 const R = {}; const pose = id => (R[id] ||= resolve(POSES[id]));
 let opts = { rerender: () => {}, onDone: () => {}, toast: () => {} };
 let sel = null, why = '';
@@ -26,7 +24,9 @@ let sel = null, why = '';
 export function initYoga(o) { Object.assign(opts, o); document.addEventListener('click', onClick); }
 
 function timeNow() { const h = new Date().getHours() + new Date().getMinutes() / 60; return h >= 5 && h < 11 ? 'morning' : h < 17 ? 'midday' : h < 21.5 ? 'evening' : 'bedtime'; }
-const variantsFor = (t, m, f) => cat().filter(x => x.time === t && x.minutes === m && x.focus === f).map(x => x.variant);
+// The distinct variations of one time/length/focus, worked out only when needed (building every flow up front is slow on a phone).
+const VAR = {};
+const variantsFor = (t, m, f) => (VAR[t + m + f] ||= (() => { const seen = new Set(), out = []; for (let v = 0; v < VARIANTS; v++) { const sig = makeFlow(t, m, f, v).steps.map(s => s.p + s.m).join(','); if (!seen.has(sig)) { seen.add(sig); out.push(v); } } return out; })());
 const randVariant = (t, m, f, not) => { const v = variantsFor(t, m, f).filter(x => x !== not); return v.length ? v[Math.floor(Math.random() * v.length)] : 0; };
 
 // What would suit today, from the log, sleep and phase.
@@ -65,13 +65,13 @@ const BREATH_SVG = (() => {
 
 export function yogaPanel(c, day) {
   if (!sel) { sel = suggest(c, day || {}); why = sel.why; }
-  const flow = makeFlow(sel.time, sel.minutes, sel.focus, sel.variant);
+  const flow = makeFlow(sel.time, sel.minutes, sel.focus, sel.variant, { vin: prefs.vin });
   const n = variantsFor(sel.time, sel.minutes, sel.focus).length;
   const f = FOCUS.find(x => x[0] === sel.focus);
   const opt = (k, v, inner, cls = '') => `<button class="yo ${cls}${sel[k] === v ? ' on' : ''}" data-y="set" data-k="${k}" data-v="${v}" aria-pressed="${sel[k] === v}">${inner}</button>`;
   const tog = (on, a, inner, extra = '') => `<button class="yo${on ? ' on' : ''}" data-y="${a}" ${extra} aria-pressed="${!!on}">${inner}</button>`;
   const paceL = ({ 11: 'Slow', 9: 'Flowing', 7.5: 'Brisk' })[prefs.pace] || 'Flowing';
-  const parts = []; for (const st of flow.steps) { const nm = st.seg === 'Transition' && parts.length ? parts.at(-1)[0] : st.seg; const sec = st.b * BREATH; if (parts.length && parts.at(-1)[0] === nm) parts.at(-1)[1] += sec; else parts.push([nm, sec]); }
+  const parts = []; for (const st of flow.steps) { const nm = st.seg === 'Transition' && parts.length ? parts.at(-1)[0] : st.seg; const sec = st.sec; if (parts.length && parts.at(-1)[0] === nm) parts.at(-1)[1] += sec; else parts.push([nm, sec]); }
   return `<section class="card yg-make">
       <h3 class="yg-t">Make a flow</h3>
       <p class="yg-lbl">Time of day</p>
@@ -98,6 +98,7 @@ export function yogaPanel(c, day) {
         <div class="ya-body">
           <div class="ya-row"><span>Voice</span><div class="ya-seg">${tog(prefs.voiceOn, 'voiceOn', 'On', 'data-v="1"')}${tog(!prefs.voiceOn, 'voiceOn', 'Off', 'data-v="0"')}</div></div>
           <div class="ya-row"><span>Pace</span><div class="ya-seg">${[[11, 'Slow'], [9, 'Flowing'], [7.5, 'Brisk']].map(([v, l]) => tog(prefs.pace === v || (!prefs.pace && v === 9), 'pace', l, `data-v="${v}"`)).join('')}</div></div>
+          <div class="ya-row"><span>Vinyasa</span><div class="ya-seg">${VINYASA.map(([v, l]) => tog((prefs.vin || 'full') === v, 'vin', l, `data-v="${v}"`)).join('')}</div></div>
           <div class="ya-row"><span>Voice type</span><div class="ya-seg">${tog(prefs.recorded !== false, 'recorded', 'Recorded', 'data-v="1"')}${tog(prefs.recorded === false, 'recorded', 'iPhone', 'data-v="0"')}</div></div>
           ${prefs.recorded === false ? `<label class="ya-voice"><select data-y-voice>${voiceOptions()}</select></label>
           <p class="ya-note">For a softer voice: iPhone Settings › Accessibility › Spoken Content › Voices › English, then download an Enhanced voice.</p>` : ''}
@@ -166,12 +167,14 @@ function breathCue(ph) {
   if (!prefs.breathCue) return;
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
-    breathSound(actx, prefs.breathSound || 'bowl', ph, prefs.pace / 2);
+    breathSound(actx, prefs.breathSound || 'bowl', ph, prefs.pace * (P?.flow?.tempo || 1) / 2);
   } catch {}
 }
 
 // ── player ────────────────────────────────────────────────────────────────────
 let P = null, wake = null;
+// A step lasts its breaths at your pace (slower at morning and bedtime), or as long as its line takes to say, whichever is longer.
+const dur = s => stepSecs(s, prefs.pace, P?.flow?.tempo || 1);
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const ease = t => 0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, t))) / 2;
 
@@ -179,7 +182,7 @@ function openPlayer(flow) {
   const el = document.createElement('div'); el.id = 'yoga'; el.className = 'yp';
   document.body.appendChild(el);
   P = { flow, el, i: -1, t: 0, playing: false, last: 0, from: pose(flow.steps[0].p), q: pose(flow.steps[0].p), stepStart: 0, raf: 0, starts: [], drawn: '', recorded: recordedFor(flow) };
-  let acc = 0; for (const s of flow.steps) { P.starts.push(acc); acc += s.b * prefs.pace; } P.total = acc;
+  let acc = 0; for (const s of flow.steps) { P.starts.push(acc); acc += dur(s); } P.total = acc;
   el.innerHTML = `<div class="yp-intro">
       <div class="yp-fig big">${pic('easySeat')}</div>
       <small class="eyebrow">${Math.round(P.total / 60)} min · ${FOCUS.find(f => f[0] === flow.focus)[1]}</small>
@@ -225,7 +228,6 @@ function stepAt(t) { let i = 0; while (i + 1 < P.starts.length && P.starts[i + 1
 function enter(i) {
   const s = P.flow.steps[i], prev = P.flow.steps[i - 1];
   P.from = P.q; P.i = i; P.stepStart = P.starts[i];
-  const dur = s.b * prefs.pace;
   P.$('.yp-pose').textContent = POSES[s.p].n;
   P.$('.yp-cue').textContent = s.c;
   const side = /\bright\b/.test(s.c) ? 'right side' : /\bleft\b/.test(s.c) ? 'left side' : '';
@@ -235,7 +237,7 @@ function enter(i) {
   // breath: half-breath steps follow their cue word; longer holds start on an inhale
   P.breath0 = /^exhale/i.test(s.c) ? 1 : /^inhale/i.test(s.c) ? 0 : s.b === 0.5 ? (prev && P.breathPrev === 0 ? 1 : 0) : 0;
   P.breathPrev = s.b === 0.5 ? P.breath0 : 1;
-  say(s.c, dur >= 9 && s.d ? s.d : '', P.cut); P.cut = false;
+  say(s.c, s.b * prefs.pace * (P.flow.tempo || 1) >= 9 && s.d ? s.d : '', P.cut); P.cut = false;
   if (s.seg === 'Rest' && prev && prev.seg !== 'Rest') chime(true);
 }
 
@@ -247,9 +249,9 @@ function frame(now) {
   if (P.t >= 0) {
     const i = stepAt(P.t);
     if (i !== P.i) enter(i);
-    const s = P.flow.steps[P.i], dur = s.b * prefs.pace, into = P.t - P.stepStart;
+    const s = P.flow.steps[P.i], into = P.t - P.stepStart;
     if (P.ready) { P.ready = false; P.el.classList.remove('ready'); }
-    const k = ease(into / Math.min(2.6, dur * 0.8));
+    const k = ease(into / Math.min(2.6, dur(s) * 0.8));
     P.q = blend(P.from, pose(s.p), k);
     const key = k < 1 ? `${P.i}:${k.toFixed(3)}` : `${P.i}:done`;
     const src = photoFor(s.p), fig = P.$('.yp-fig');
@@ -266,7 +268,7 @@ function frame(now) {
       if (key !== P.drawn) { fig.innerHTML = drawFigure(P.q); P.drawn = key; }
     }
     // breath pacer
-    const half = prefs.pace / 2, n = Math.floor(into / half), ph = (P.breath0 + n) % 2, f = ease((into % half) / half);
+    const half = prefs.pace * (P.flow.tempo || 1) / 2, n = Math.floor(into / half), ph = (P.breath0 + n) % 2, f = ease((into % half) / half);
     const bk = P.i + ':' + n; if (bk !== P.bk) { P.bk = bk; if (P.playing && s.seg !== 'Rest') breathCue(ph); }
     // halo: fills on the inhale, empties on the exhale (0 = empty, 1 = full)
     P.$('.yp-halo').style.setProperty('--b', (ph === 0 ? f : 1 - f).toFixed(3));
@@ -321,7 +323,8 @@ function onClick(e) {
   else if (a === 'pace') { prefs.pace = +b.dataset.v; savePrefs(); opts.rerender(); }
   else if (a === 'breathCue') { prefs.breathCue = !prefs.breathCue; savePrefs(); if (prefs.breathCue) breathCue(0); opts.rerender(); }
   else if (a === 'chime') { prefs.chime = !prefs.chime; savePrefs(); if (prefs.chime) chime(); opts.rerender(); }
-  else if (a === 'start') openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant));
+  else if (a === 'vin') { prefs.vin = b.dataset.v === 'knees' ? 'knees' : 'full'; savePrefs(); opts.rerender(); }
+  else if (a === 'start') openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant, { vin: prefs.vin }));
   else if (a === 'begin') begin();
   else if (a === 'close') closePlayer();
   else if (a === 'toggle' && P) { P.playing = !P.playing; b.innerHTML = icon(P.playing ? 'pause.fill' : 'play.fill'); if (!P.playing) stopVoice(); else { const s = P.flow.steps[P.i]; if (s) say(s.c, '', true); } }
@@ -331,5 +334,5 @@ function onClick(e) {
 }
 
 // For quick links from elsewhere in the app (e.g. "try a flow" on Today).
-export function startSuggested(c, day) { sel = sel || suggest(c, day || {}); openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant)); }
+export function startSuggested(c, day) { sel = sel || suggest(c, day || {}); openPlayer(makeFlow(sel.time, sel.minutes, sel.focus, sel.variant, { vin: prefs.vin })); }
 export { VARIANTS };
